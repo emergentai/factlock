@@ -1,0 +1,50 @@
+{
+  "name": "factlock",
+  "version": "0.1.0",
+  "description": "Incremental, evidence-checked code audits. Cache every slow or LLM step against the exact inputs it read, and re-run only what changed.",
+  "keywords": [
+    "audit",
+    "llm",
+    "claude",
+    "static-analysis",
+    "incremental",
+    "cache",
+    "code-review",
+    "ci"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "factlock": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "check": "npm run build && npm run typecheck && vitest run",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

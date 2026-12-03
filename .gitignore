@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.factlock/
+*.log
+.DS_Store

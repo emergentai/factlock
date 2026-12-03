@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (before 1.0, minor versions may break the API).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-02
+
+First public release, extracted from an internal API audit tool.
+
+### Added
+
+- Runner: staged extraction, content-addressed Fact cache with `file`, `slice` and `pinned` dependencies, stale fallback on failure, dry runs and extract-only runs.
+- Shared LLM budget with per-worker reservation, so parallel workers cannot overshoot it.
+- `askClaude`: read-only Claude Code workers whose read files become dependencies and whose unbacked citations mark the answer `suspect`.
+- Finding history (`since`, `resolved`, `supersedes`), waivers with owners and expiry, and a baseline file.
+- CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
+- Examples: `todo-issues` (code only) and `doc-comments` (LLM).
