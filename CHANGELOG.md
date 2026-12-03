@@ -4,9 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
-- `BENCHMARKS.md` and `bench/`: the CASTLE vulnerability benchmark and a 40-commit replay of jq's history.
+- Benchmarks: [`BENCHMARKS.md`](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md) and `bench/`, with the CASTLE vulnerability benchmark and a 40-commit replay of jq's history. Highlights are in the README.
 
 ## [0.1.0] - 2026-12-02
 

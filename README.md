@@ -11,7 +11,27 @@ Evaluate doc-comments: 217 targets · 2 fail, 215 pass · 2 open findings
 
 The first run pays for everything. After that, an edit to one file costs one LLM call, and a rerun on the same commit costs nothing and gives byte-identical results.
 
-**Benchmarked:** on the [CASTLE](https://arxiv.org/abs/2503.09433) vulnerability benchmark, a factlock check with Claude Sonnet 5.5 scores 949–962, level with the best LLMs in the paper (954–977) and well above every static analyzer (≤ 661), with the best precision (70%) of any tool with useful recall. Replaying 40 commits of [jq](https://github.com/jqlang/jq), factlock made 93% fewer LLM calls and spent 86% less than re-reviewing every file at each commit. See [BENCHMARKS.md](BENCHMARKS.md).
+## Benchmark highlights
+
+**Accuracy: as good as the best LLM setups, with fewer false alarms.** On [CASTLE](https://arxiv.org/abs/2503.09433) (TASE 2025: 250 C programs, 25 CWEs), using the paper's own prompt and scoring:
+
+| Tool | CASTLE Score (max 1,250) | Precision | Recall |
+|---|---:|---:|---:|
+| **factlock + Claude Sonnet 5.5** (2 runs) | **949 / 962** | **70%** | 86–87% |
+| GPT-o3 Mini · GPT-o1 · DeepSeek R1 · GPT-4o *(paper)* | 954–977 | 47–63% | 76–90% |
+| Best static analyzer, ESBMC *(paper)* | 661 | 62% | 35% |
+| CodeQL · Semgrep · SonarQube *(paper)* | 511–634 | 24–48% | 23–29% |
+
+**Cost: you pay for what changed, not for the codebase.** Replaying the last 40 commits of [jq](https://github.com/jqlang/jq) with the same security review:
+
+| | LLM calls | LLM cost | Wall time |
+|---|---:|---:|---:|
+| Re-review every file at every commit | 719 | $53.32 | ~69 min |
+| **factlock** | **49** (−93%) | **$7.44** (−86%) | **32 min** |
+
+Along the way, five of jq's own security fixes (an integer overflow in the tokenizer, a table over-read, unbounded import recursion, …) resolved findings that factlock had reported *before* the fix landed. A rerun on an unchanged commit costs $0 and gives identical results.
+
+Method, caveats and the full tables: [BENCHMARKS.md](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md). Everything is reproducible from [`bench/`](https://github.com/emergentai/factlock/tree/main/bench).
 
 ## Why
 
@@ -79,7 +99,7 @@ flowchart LR
 | **Finding** | Something to fix, identified by `check\|target\|locus\|rule\|discriminator`. Never a line number. |
 | **State** | `open`, `resolved`, `waived` or `baselined`. A target's status is `pass`, `fail`, `unknown` or `n/a`, and is *unconfirmed* or *stale* when it rests on doubtful evidence. |
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains the runner and the store in detail.
+[ARCHITECTURE.md](https://github.com/emergentai/factlock/blob/main/ARCHITECTURE.md) explains the runner and the store in detail.
 
 ## Writing a check
 
