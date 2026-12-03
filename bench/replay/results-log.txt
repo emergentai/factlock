@@ -1,4 +1,0 @@
- 0 5a015deae3 files 18 changed all · LLM calls 18 · $1.553 · 103.0s · open 36 (+36 / -0)  Fix NUL truncation in program files loaded with -f
- 1 63751f8a9f files 18 changed 1 · LLM calls 1 · $0.000 · 1.2s · open 36 (+0 / -0)  Fix signed-int overflow in `tokenadd` to prevent buffer over
- 2 33d7bce321 files 18 changed 1 · LLM calls 2 · $0.000 · 1.2s · open 36 (+0 / -0)  Avoid stack overflow when freeing deeply nested values
- 3 532ccea608 files 18 changed 1 · LLM calls 2 · $0.000 · 1.2s · open 36 (+0 / -0)  Limit recursive object merge depth to prevent stack overflow

@@ -11,6 +11,8 @@ Evaluate doc-comments: 217 targets · 2 fail, 215 pass · 2 open findings
 
 The first run pays for everything. After that, an edit to one file costs one LLM call, and a rerun on the same commit costs nothing and gives byte-identical results.
 
+**Benchmarked:** on the [CASTLE](https://arxiv.org/abs/2503.09433) vulnerability benchmark, a factlock check with Claude Sonnet 5.5 scores 949–962, level with the best LLMs in the paper (954–977) and well above every static analyzer (≤ 661), with the best precision (70%) of any tool with useful recall. Replaying 40 commits of [jq](https://github.com/jqlang/jq), factlock made 93% fewer LLM calls and spent 86% less than re-reviewing every file at each commit. See [BENCHMARKS.md](BENCHMARKS.md).
+
 ## Why
 
 Linters are fast because each rule is cheap and deterministic. Many checks worth having are neither:

@@ -1,0 +1,40 @@
+ 0 5a015deae3 files 18 changed all · LLM calls 18 · $0.774 · 105.6s · open 36 (+36 / -0)  Fix NUL truncation in program files loaded with -f
+ 1 63751f8a9f files 18 changed 1 · LLM calls 1 · $0.120 · 43.7s · open 38 (+3 / -1)  Fix signed-int overflow in `tokenadd` to prevent buffer over
+ 2 33d7bce321 files 18 changed 1 · LLM calls 1 · $0.220 · 65.7s · open 38 (+2 / -2)  Avoid stack overflow when freeing deeply nested values
+ 3 532ccea608 files 18 changed 1 · LLM calls 1 · $0.230 · 70.7s · open 40 (+3 / -1)  Limit recursive object merge depth to prevent stack overflow
+ 4 9761ceb7d6 files 18 changed 2 · LLM calls 2 · $0.301 · 74.0s · open 40 (+3 / -3)  Reject numeric literals longer than DEC_MAX_DIGITS (99999999
+ 5 9d223f153c files 18 changed 2 · LLM calls 2 · $0.264 · 68.2s · open 43 (+6 / -3)  Reject embedded NUL bytes in module import paths
+ 6 f58787c418 files 18 changed 1 · LLM calls 1 · $0.077 · 33.1s · open 44 (+3 / -2)  Detect circular module imports to prevent stack overflow
+ 7 7122866869 files 18 changed 3 · LLM calls 3 · $0.605 · 79.3s · open 41 (+5 / -8)  Guard deep structural equality and comparison recursion (#35
+ 8 a829f678f3 files 18 changed 1 · LLM calls 1 · $0.248 · 71.3s · open 40 (+0 / -1)  Fix one-byte over-read in BASE64_DECODE_TABLE (#3547)
+ 9 df924eae91 files 18 changed 1 · LLM calls 1 · $0.021 · 7.9s · open 41 (+1 / -0)  Fix undefined pointer arithmetic in UTF-8 helpers
+10 e987df0d46 files 18 changed 1 · LLM calls 1 · $0.014 · 7.2s · open 41 (+0 / -0)  Fix heap-buffer-overflow in raw file loading
+11 46d1da3094 files 18 changed 2 · LLM calls 2 · $0.499 · 77.2s · open 44 (+6 / -3)  Tighten string length bounds and propagate invalid jv in imp
+12 579e6f76cf files 18 changed 1 · LLM calls 1 · $0.082 · 20.1s · open 43 (+0 / -1)  Cast char to unsigned char before passing to isspace (#3574)
+13 f1f39b42e3 files 18 changed 1 · LLM calls 1 · $0.258 · 76.9s · open 44 (+1 / -0)  Advance past the whole codepoint after a zero-width regex ma
+14 fbee8f48ba files 18 changed 1 · LLM calls 1 · $0.121 · 46.4s · open 42 (+2 / -4)  Reject raw NUL bytes in the parser instead of silently trunc
+15 17b411837d files 18 changed 1 · LLM calls 1 · $0.270 · 82.3s · open 43 (+2 / -1)  Fix strftime-related functions on NetBSD. (#3579)
+16 6aeafff056 files 18 changed 1 · LLM calls 1 · $0.272 · 82.4s · open 42 (+2 / -3)  Fix gmtime and localtime on negative timestamps with fractio
+17 dd409de28d files 18 changed 1 · LLM calls 1 · $0.057 · 19.3s · open 42 (+0 / -0)  Use WriteConsoleW() in priv_fwrite() too (#3607)
+18 e371bfaa92 files 18 changed 2 · LLM calls 2 · $0.402 · 72.3s · open 43 (+3 / -2)  Implement `range/3` in C for consistent error handling (#326
+19 12cdd950e9 files 18 changed 1 · LLM calls 1 · $0.080 · 36.9s · open 41 (+1 / -3)  Register imported libraries in dependency order (#3620)
+20 df24981307 files 18 changed 2 · LLM calls 2 · $0.281 · 61.5s · open 37 (+3 / -7)  Fix reduce to preserve its input across init backtracking (#
+21 32580f5d83 files 18 changed 1 · LLM calls 1 · $0.232 · 70.0s · open 38 (+3 / -2)  Prefer getentropy() over arc4random() to seed the string has
+22 a19efdd45d files 18 changed 0 · LLM calls 0 · $0.000 · 0.1s · open 38 (+0 / -0)  Parse `?//` as `?` and `//` outside destructuring patterns (
+23 fd25c3e720 files 19 changed 2 · LLM calls 2 · $0.277 · 75.1s · open 36 (+0 / -2)  Parse the full ISO 8601 grammar in `fromdateiso8601` (#3617)
+24 e001deb4cf files 19 changed 3 · LLM calls 3 · $0.266 · 61.1s · open 37 (+3 / -2)  Strip UTF-8 BOM at the start of each input file (#3657)
+25 a8e6d5f871 files 19 changed 1 · LLM calls 1 · $0.106 · 38.7s · open 34 (+1 / -4)  Fix undefined behavior on out-of-range array index in has() 
+26 04042494cf files 19 changed 1 · LLM calls 1 · $0.093 · 26.1s · open 34 (+0 / -0)  Exit with the given status for negative `halt_error` codes (
+27 a5323a369c files 19 changed 1 · LLM calls 1 · $0.144 · 45.2s · open 36 (+3 / -1)  Fix assertion failure on too many parameters in a nested fun
+28 b904884b94 files 19 changed 1 · LLM calls 1 · $0.057 · 19.7s · open 36 (+0 / -0)  Improve performance of string output (#3643)
+29 80fc7a169d files 19 changed 1 · LLM calls 1 · $0.117 · 42.2s · open 36 (+2 / -2)  Skip to the next RS after a parse error in --seq mode (#3654
+30 6b53f80311 files 19 changed 1 · LLM calls 1 · $0.245 · 71.6s · open 37 (+2 / -1)  Fix strftime/1 and strflocaltime/1 to allow an empty result 
+31 633ae6058a files 19 changed 1 · LLM calls 1 · $0.081 · 19.2s · open 37 (+0 / -0)  Disable colored output on a dumb terminal (#3552)
+32 852c4d6096 files 19 changed 2 · LLM calls 2 · $0.153 · 55.5s · open 38 (+1 / -0)  Improve performance of UTF-8 validation (#3675)
+33 afa23a53cd files 19 changed 1 · LLM calls 1 · $0.166 · 32.9s · open 37 (+2 / -3)  Keep the sign of zero when negating a number literal (#3662)
+34 bd56a74562 files 19 changed 1 · LLM calls 1 · $0.078 · 16.8s · open 37 (+0 / -0)  Fix halt_error adding a newline to non-string output (#3694)
+35 864d769d88 files 19 changed 1 · LLM calls 1 · $0.187 · 35.5s · open 36 (+1 / -2)  Implement ascii_downcase and ascii_upcase in C (#3689)
+36 ac35c7dcbb files 19 changed 1 · LLM calls 1 · $0.249 · 73.0s · open 35 (+0 / -1)  Default the day of the month to 1 in `strptime/1` (#3679)
+37 70c9dc516f files 19 changed 1 · LLM calls 1 · $0.019 · 7.4s · open 34 (+0 / -1)  Keep characters after a truncated UTF-8 sequence (#3690)
+38 77953d8c8d files 19 changed 1 · LLM calls 1 · $0.263 · 78.3s · open 34 (+0 / -0)  Implement drem with remainder on all platforms (#3704)
+39 5c001b18d7 files 19 changed 1 · LLM calls 1 · $0.277 · 84.1s · open 38 (+4 / -0)  Fix mktime/0 to allow the last two seconds of 1969 (#3671)

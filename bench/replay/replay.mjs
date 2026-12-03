@@ -1,7 +1,7 @@
 // Replays the last N commits of jq that touch src/*.c, running factlock at each one, and records
 // what each run cost against what a from-scratch review of every file would have cost.
 //
-//   node replay.mjs [N=40]
+//   node replay.mjs [N=40] && node analyze.mjs
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

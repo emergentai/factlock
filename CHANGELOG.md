@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- `BENCHMARKS.md` and `bench/`: the CASTLE vulnerability benchmark and a 40-commit replay of jq's history.
+
 ## [0.1.0] - 2026-12-02
 
 First public release, extracted from an internal API audit tool.
