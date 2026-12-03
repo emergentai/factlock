@@ -12,6 +12,7 @@ export { fileDep, sliceDep, pinnedDep, sliceRef, parseSliceRef } from './facts.t
 export {
   execute,
   defaultStatus,
+  cacheVersion,
   inScope,
   validateChecks,
   TARGET_EXTRACTOR,

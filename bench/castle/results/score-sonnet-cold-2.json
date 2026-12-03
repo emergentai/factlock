@@ -1,0 +1,27 @@
+{
+  "label": "claude-sonnet-5-5-run2",
+  "run": "2026-12-03T01-44-17-680Z",
+  "llm_cost_usd": 1.425890299999999,
+  "all_findings": {
+    "castle_score": 962,
+    "tp": 139,
+    "tn": 71,
+    "fp": 60,
+    "fn": 21,
+    "precision": 0.698,
+    "recall": 0.869,
+    "accuracy": 0.722,
+    "tests_scored": 250
+  },
+  "evidence_checked_only": {
+    "castle_score": 962,
+    "tp": 139,
+    "tn": 71,
+    "fp": 60,
+    "fn": 21,
+    "precision": 0.698,
+    "recall": 0.869,
+    "accuracy": 0.722,
+    "tests_scored": 250
+  }
+}

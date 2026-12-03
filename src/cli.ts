@@ -12,7 +12,13 @@ import {
 import { gitHead } from './git.ts';
 import { ProgressBar } from './progress.ts';
 import { renderExplain, renderReport, reportData } from './report.ts';
-import { execute, TARGET_EXTRACTOR, TARGET_VERSION } from './runner.ts';
+import {
+  cacheVersion,
+  DEFAULT_MODEL,
+  execute,
+  TARGET_EXTRACTOR,
+  TARGET_VERSION,
+} from './runner.ts';
 import { Store } from './store.ts';
 import { findingDisplay, groupBy } from './util.ts';
 import { loadBaseline, loadWaivers, writeBaseline } from './waivers.ts';
@@ -239,7 +245,9 @@ async function main(argv: string[]): Promise<number> {
     case 'gc':
       return withStore((store) => {
         const live = new Map<string, string>([[TARGET_EXTRACTOR, TARGET_VERSION]]);
-        for (const c of config.checks) for (const ex of c.extractors) live.set(ex.id, ex.version);
+        const model = config.model ?? process.env.FACTLOCK_MODEL ?? DEFAULT_MODEL;
+        for (const c of config.checks)
+          for (const ex of c.extractors) live.set(ex.id, cacheVersion(ex, model));
         const keep = v.keep ? positiveInt('--keep', v.keep) : 3;
         const r = store.gc(live, keep);
         err(`Deleted ${r.facts} Facts and ${r.blobs} blob files.`);

@@ -195,6 +195,16 @@ describe('runner', () => {
     ]);
   });
 
+  it('re-asks LLM extractors when the model changes, but keeps code Facts', async () => {
+    await h.run([fakeCheck(calls)], TARGETS, { model: 'a' });
+    calls = { read: 0, judge: 0 };
+    await h.run([fakeCheck(calls)], TARGETS, { model: 'b' });
+    expect(calls).toEqual({ read: 0, judge: 1 });
+    calls = { read: 0, judge: 0 };
+    await h.run([fakeCheck(calls)], TARGETS, { model: 'a' });
+    expect(calls).toEqual({ read: 0, judge: 0 });
+  });
+
   it('invalidates every Fact of an extractor whose version is bumped', async () => {
     await h.run([fakeCheck(calls)], TARGETS);
     calls = { read: 0, judge: 0 };

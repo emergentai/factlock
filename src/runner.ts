@@ -28,6 +28,13 @@ export const TARGET_VERSION = '1';
 
 export const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
+/**
+ * The version a Fact is cached under. An LLM extractor's answers depend on the model, so the
+ * model is part of its key: switching models re-asks instead of reusing another model's answers.
+ */
+export const cacheVersion = (ex: Pick<Extractor, 'version' | 'producer'>, model: string): string =>
+  ex.producer === 'llm' ? `${ex.version}@${model}` : ex.version;
+
 export interface ProgressState {
   /** 1-based. */
   stageIndex: number;
@@ -295,7 +302,7 @@ export async function execute(
       for (const subject of [...subjects].sort()) {
         const hit =
           ex.cached && !opts.noCache
-            ? newestValid(store, checker, ex.id, ex.version, subject)
+            ? newestValid(store, checker, ex.id, cacheVersion(ex, ctx.model), subject)
             : undefined;
         if (hit) {
           facts.set({
@@ -348,7 +355,7 @@ export async function execute(
         ? null
         : store.putFact({
             extractor: ex.id,
-            version: ex.version,
+            version: cacheVersion(ex, ctx.model),
             subject,
             producer: ex.producer,
             model: res.model,
@@ -383,7 +390,7 @@ export async function execute(
       if (error === BUDGET_EXHAUSTED) summary.budgetStopped = true;
       summary.failed.push({ extractor: ex.id, subject, error });
       log(`  ${ex.id} ${subject}: ${error}`);
-      const old = store.facts(ex.id, ex.version, subject)[0];
+      const old = store.facts(ex.id, cacheVersion(ex, ctx.model), subject)[0];
       if (old)
         facts.set({
           key: old.blob,
