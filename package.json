@@ -15,11 +15,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kavins14/factlock.git"
+    "url": "git+https://github.com/emergentai/factlock.git"
   },
-  "homepage": "https://github.com/kavins14/factlock#readme",
+  "homepage": "https://github.com/emergentai/factlock#readme",
   "bugs": {
-    "url": "https://github.com/kavins14/factlock/issues"
+    "url": "https://github.com/emergentai/factlock/issues"
   },
   "type": "module",
   "bin": {
