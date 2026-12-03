@@ -1,66 +1,12 @@
 # Benchmarks
 
-factlock makes two kinds of claims, and they need different evidence:
+factlock does not make an LLM check smarter: how well a check finds problems depends on its prompt and its model. What factlock claims is that you stop paying for code that didn't change. Reruns are free and identical, a commit costs only what it touches, and every finding keeps its history. This page tests that claim by replaying a real project's history.
 
-1. **Running a check through factlock doesn't cost you accuracy.** factlock is a harness: how well a check finds problems depends on its prompt and model. The harness should not get in the way. We test this on a published benchmark with published baselines.
-2. **What factlock adds is cost, speed and repeatability.** Reruns are free and identical, a change costs only what it touches, and you can add stages or switch models without redoing the rest. We test this by replaying a real project's history.
+Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw outputs are committed in [`bench/replay/results`](bench/replay/results/).
 
-Everything here can be reproduced from [`bench/`](bench/). The raw outputs are committed under each benchmark's `results/` folder.
+## Replaying 40 commits of jq
 
-## 1. CASTLE: vulnerability detection in C
-
-[CASTLE](https://github.com/CASTLE-Benchmark) ([Dubniczky et al., TASE 2025](https://arxiv.org/abs/2503.09433)) is 250 hand-written C programs covering 25 CWEs. 150 of them are vulnerable and 100 are clean. The paper scores 13 static analyzers, 2 formal verification tools and 10 LLMs with the **CASTLE Score**: +5 per vulnerable program detected (plus a bonus for top-25 CWEs), +2 per clean program left clean, −1 per false positive. Reporting nothing scores 200, and a perfect run scores 1,250.
-
-**Setup.** [`bench/castle/factlock.config.ts`](bench/castle/factlock.config.ts) runs the paper's own LLM prompt (its Listing 0.2), one call per file with the code in the prompt and no tools, as in the paper. The only change is that the JSON format is enforced with a schema instead of markdown fences. [`score.py`](bench/castle/score.py) is the paper's scoring, ported from [CASTLE-Source](https://github.com/CASTLE-Benchmark/CASTLE-Source): the LLM wrapper's line correction, `validate_findings` and the CASTLE Score from `charts.ipynb`. It reproduces the paper's 200 points for an empty report. The dataset is CASTLE-C250 v1.3 (commit `0f11051`).
-
-### Results
-
-| Tool | CASTLE Score | TP | FP | FN | TN | Precision | Recall | LLM cost |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **factlock + Claude Sonnet 5.5** (run 1) | **949** | 136 | 57 | 22 | 73 | **70.5%** | 86.1% | $2.43 |
-| **factlock + Claude Sonnet 5.5** (run 2, independent) | **962** | 139 | 60 | 21 | 71 | **69.8%** | 86.9% | $1.43 |
-| **factlock + Claude Haiku 5.5** | 876 | 135 | 113 | 26 | 66 | 54.4% | 83.9% | $0.25 |
-| factlock + Sonnet 5.5 + a second-reader stage | 904 | 124 | 45 | 33 | 77 | 73.4% | 79.0% | +$2.34 |
-| GPT-o3 Mini *(paper)* | 977 | 126 | 73 | 36 | 60 | 63% | 78% | |
-| GPT-o1 *(paper)* | 962 | 128 | 90 | 35 | 56 | 59% | 78% | |
-| DeepSeek R1 *(paper)* | 956 | 148 | 166 | 17 | 41 | 47% | 90% | |
-| GPT-4o *(paper)* | 954 | 136 | 116 | 43 | 45 | 54% | 76% | |
-| GPT-4o Mini *(paper)* | 761 | 134 | 263 | 43 | 27 | 34% | 76% | |
-| ESBMC, best non-LLM tool *(paper)* | 661 | 53 | 32 | 97 | 91 | 62% | 35% | |
-| CodeQL *(paper)* | 634 | 45 | 49 | 112 | 79 | 48% | 29% | |
-| Semgrep Code *(paper)* | 541 | 36 | 70 | 120 | 73 | 34% | 23% | |
-| SonarQube *(paper)* | 511 | 43 | 135 | 107 | 68 | 24% | 29% | |
-
-The paper rows are copied from its Table 3; the full table has 25 tools.
-
-**What this shows:**
-
-- **The harness costs no accuracy.** Sonnet 5.5 through factlock lands among the best LLMs in the paper (949 and 962 against 954–977). Its precision, about 70%, is higher than any tool in the paper with useful recall. Two independent runs differed by 13 points (1.4%), in line with the paper's "below 3%" run-to-run variation.
-- **Every LLM row beats every static analyzer by a wide margin** on this benchmark, as the paper also found.
-- **Haiku 5.5 is the budget option:** 92% of Sonnet's score for a tenth of the cost.
-- **A second reader is a trade-off, not a win, under this metric.** A stage-3 extractor that tries to refute each finding raised precision from 70.5% to 73.4%. It also dropped true positives, and CASTLE rewards a find five times more than it penalises a false alarm, so the score fell to 904. Use it when false alarms are expensive for you.
-
-### Caveats
-
-- The paper's numbers are as printed. Some of its rows are internally inconsistent (for example TP + FN ≠ 150), and it may have used an earlier dataset version than v1.3.
-- CASTLE's scoring counts a finding on a clean program as a true positive when its CWE matches the program's CWE, which is why TP + FN can exceed 150. This applies to every row equally.
-- These are single runs with the benchmark's prompt, not a prompt tuned for the benchmark.
-- The paper's LLMs are older models. This compares setups people would run today, not models of the same generation.
-
-### factlock-specific measurements on CASTLE
-
-| | Result |
-|---|---|
-| Warm rerun of all 250 files | **$0.00**, about 0.2 s, findings identical to the cold run |
-| Adding the second-reader stage | 500 cached Facts reused; paid only for the new stage (180 files with findings) |
-| Switching the model (Sonnet → Haiku) | 250 code Facts reused; only the LLM stage re-run |
-| Citation check | 0 of 983 findings cited a line that does not exist; 5–7% cited the wrong line number, and the cited content was used to correct it |
-
-The citation check has nothing to catch here: with the whole program in the prompt, the models never invented code. It matters when workers explore a repository with tools and can cite files they never opened.
-
-## 2. Replaying a real project's history
-
-**Setup.** [`bench/replay`](bench/replay/) runs the same security review as the CASTLE benchmark (same prompt, same extractors, Claude Sonnet 5.5) over every hand-written C file in [jq](https://github.com/jqlang/jq) (18 files growing to 19, about 13,700 lines; generated and vendored files are skipped). It reviews the oldest of jq's last 40 commits that touch `src/*.c` from scratch, then checks out each later commit in order and runs `factlock run`, keeping one store throughout, as CI with a cached `.factlock/` would.
+**Setup.** [`bench/replay`](bench/replay/) runs a one-call-per-file security review ([`security.ts`](bench/replay/security.ts), Claude Sonnet 5.5) over every hand-written C file in [jq](https://github.com/jqlang/jq) (18 files growing to 19, about 13,700 lines; generated and vendored files are skipped). It reviews the oldest of jq's last 40 commits that touch `src/*.c` from scratch, then checks out each later commit in order and runs `factlock run`, keeping one store throughout, as CI with a cached `.factlock/` would.
 
 **Baseline.** Without factlock, each commit means reviewing every file again. [`analyze.mjs`](bench/replay/analyze.mjs) prices that at each file's most recent review cost at that commit. (The cold run's own price, $0.77, is not used: it was discounted by the provider's prompt cache from an aborted earlier attempt, and a re-review of the same file cost about twice as much.)
 
@@ -90,23 +36,14 @@ Three other security fixes in the window (deep-nesting stack overflows in `jv.c`
 
 ### Total spend
 
-All benchmarks on this page together cost about $16 in LLM calls: about $6.50 for CASTLE (all four runs) and about $9.80 for the replay, including an attempt aborted by a usage limit.
+The replay cost $8.21 in LLM calls ($0.77 for the cold run, $7.44 for the 39 commits after it), plus about $1.60 for an earlier attempt aborted by a usage limit.
 
 ## Reproducing
 
 ```bash
 npm install && npm run build
-
-# CASTLE
-cd bench/castle
-./fetch.sh
-node ../../dist/cli.js run --fail-on none --json > results/run.json      # FACTLOCK_MODEL=claude-haiku-5-5 for Haiku
-python3 score.py results/run.json
-CASTLE_VERIFY=1 node ../../dist/cli.js run --fail-on none --json > results/verify.json
-
-# History replay
-cd ../replay
+cd bench/replay
 JQ_REV=3d3ee5a68494dfa13844510c0e1d7992a2058a34 node replay.mjs 40 && node analyze.mjs
 ```
 
-These runs call Claude through the `claude` CLI and cost real money: about $2–3 for CASTLE with Sonnet 5.5, and about $8 for the 40-commit replay.
+The replay calls Claude through the `claude` CLI and costs real money: about $8 with Sonnet 5.5.

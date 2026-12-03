@@ -1,9 +1,9 @@
-// factlock replaying a real project's history: the CASTLE security review (same prompt and
-// extractors as bench/castle) over every C source file of jq, commit by commit.
+// factlock replaying a real project's history: a security review of every hand-written C source
+// file of jq, commit by commit. See BENCHMARKS.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'factlock';
-import { security } from '../castle/factlock.config.ts';
+import { security } from './security.ts';
 
 // Generated (bison/flex) and vendored files are not reviewed.
 const SKIP = new Set(['src/parser.c', 'src/lexer.c', 'src/jv_dtoa.c']);

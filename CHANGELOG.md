@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-03
+
+### Changed
+
+- Benchmarks now cover only the jq history replay, which measures what factlock itself adds. The CASTLE accuracy run measured the model more than factlock and was removed.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

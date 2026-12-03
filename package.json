@@ -1,6 +1,6 @@
 {
   "name": "factlock",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Incremental, evidence-checked code audits. Cache every slow or LLM step against the exact inputs it read, and re-run only what changed.",
   "keywords": [
     "audit",
