@@ -148,6 +148,15 @@ describe('runClaude', () => {
     expect(r).toMatchObject({ ok: false, costUsd: 0, error: 'run budget exhausted' });
   });
 
+  it('recognises a usage-limit result as a provider limit', async () => {
+    const dir = tmpDir('llm');
+    const line = JSON.stringify({ type: 'result', is_error: true, api_error: 'usage_limit_reached', result: "You've hit your 5-hour limit · resets 1am", total_cost_usd: 0 });
+    fs.writeFileSync(path.join(dir, 'out.jsonl'), `${line}\n`);
+    fakeClaude(dir, `cat >/dev/null\ncat ${dir}/out.jsonl`);
+    const r = await runClaude(args(dir));
+    expect(r).toMatchObject({ ok: false, limited: true });
+  });
+
   it('accepts JSON in the plain result text', async () => {
     const dir = tmpDir('llm');
     const line = JSON.stringify({ type: 'result', result: '```json\n{"a":1}\n```', total_cost_usd: 0.01 });

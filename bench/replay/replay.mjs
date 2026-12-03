@@ -37,6 +37,9 @@ for (const [i, sha] of commits.entries()) {
   const ms = Date.now() - t0;
   if (r.status !== 0) throw new Error(`run failed at ${sha}: ${r.stderr}`);
   const data = JSON.parse(r.stdout);
+  // A step whose extraction failed (e.g. a provider limit) is not a measurement: stop.
+  const failed = /· (\d+) failed ·/.exec(r.stderr);
+  if (failed && failed[1] !== '0') throw new Error(`extraction failed at ${sha}:\n${r.stderr}`);
   const llm = Number(/extracted [^\n]*security-review (\d+)/.exec(r.stderr)?.[1] ?? 0);
   const fs_ = data.findings;
   steps.push({

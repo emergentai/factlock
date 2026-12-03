@@ -20,7 +20,8 @@ import {
  */
 
 const READ_TOOLS = ['Read', 'Grep', 'Glob'];
-const LIMIT_RE = /hit your (session|usage|weekly) limit|usage limit reached|rate limit/i;
+const LIMIT_RE =
+  /hit your [\w -]*limit|usage limit reached|usage_limit_reached|rate[ _]limit/i;
 const TIMEOUT_MS = 20 * 60 * 1000;
 /** How long a worker gets to exit after SIGTERM before it is killed. */
 const KILL_GRACE_MS = 10_000;
@@ -269,7 +270,9 @@ function startWorker<T>(args: RunClaudeArgs, cap: number): Promise<LlmResult<T>>
           : message?.slice(0, 200) ||
             [r?.subtype, err.trim().split('\n').at(-1)].filter(Boolean).join(': ') ||
             `exit ${code}`,
-        limited: LIMIT_RE.test(`${message ?? ''} ${err}`),
+        limited: LIMIT_RE.test(
+          `${message ?? ''} ${(r as { api_error?: string } | null)?.api_error ?? ''} ${err}`,
+        ),
         model: args.model,
       });
     });
