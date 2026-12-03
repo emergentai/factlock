@@ -5,7 +5,7 @@ Thanks for helping. Bug reports, docs fixes, examples and features are all welco
 ## Getting started
 
 ```bash
-git clone <your fork>
+git clone https://github.com/kavins14/factlock.git
 cd factlock
 npm install
 npm run check     # typecheck + build + tests

@@ -13,6 +13,14 @@
     "ci"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kavins14/factlock.git"
+  },
+  "homepage": "https://github.com/kavins14/factlock#readme",
+  "bugs": {
+    "url": "https://github.com/kavins14/factlock/issues"
+  },
   "type": "module",
   "bin": {
     "factlock": "./dist/cli.js"
