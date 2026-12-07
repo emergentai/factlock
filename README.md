@@ -76,24 +76,12 @@ For a check that uses Claude, see [`examples/doc-comments`](https://github.com/e
 
 ## How it works
 
-```mermaid
-flowchart LR
-    config["<b>factlock.config.ts</b><br/>what to check, and how"]
-    subgraph run ["factlock run"]
-        direction LR
-        extract["<b>1. Extract</b><br/>reuse every result whose<br/>inputs are unchanged;<br/>redo only the rest"]
-        evaluate["<b>2. Evaluate</b><br/>turn results into findings"]
-        record["<b>3. Record</b><br/>apply exemptions and baseline;<br/>compare with the last run"]
-        extract --> evaluate --> record
-    end
-    store[("<b>.factlock/</b><br/>cached results<br/>and run history")]
-    report["<b>Report</b><br/>new · still open · fixed"]
-    config --> extract
-    store -- cached results --> extract
-    extract -- new results --> store
-    record --> store
-    record --> report
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+    <img src="docs/assets/how-it-works.svg" alt="Your config feeds factlock run, which extracts (reusing every result whose inputs are unchanged), evaluates results into findings, and records them against the last run. Cached results and run history live in .factlock/. The output is a report of new, still open and fixed findings." width="940">
+  </picture>
+</p>
 
 A few concepts cover everything:
 
