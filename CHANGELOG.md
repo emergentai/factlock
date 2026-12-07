@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation rewrite: a new README with real CLI output, a [configuration reference](docs/configuration.md), a docs index, and corrected guides (changing the model does not need a `version` bump; it is already part of the cache key).
+
 ## [0.1.2] - 2026-12-03
 
 ### Changed
@@ -28,3 +32,7 @@ First public release, extracted from an internal API audit tool.
 - Finding history (`since`, `resolved`, `supersedes`), waivers with owners and expiry, and a baseline file.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
+
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/emergentai/factlock/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/emergentai/factlock/releases/tag/v0.1.1

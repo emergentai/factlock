@@ -1,75 +1,77 @@
+<div align="center">
+
 # factlock
 
 **Run LLM code audits on every commit, and pay only for what changed.**
 
-Claude can now review code well: for security bugs, stale doc comments, a mutation that skips the validation its form does. Running that review in CI is the hard part. Done naively, every commit re-reads the whole codebase, every run gives a different answer, and nothing tells you when the model cites a line it never opened.
+[![npm](https://img.shields.io/npm/v/factlock.svg)](https://www.npmjs.com/package/factlock)
+[![CI](https://github.com/emergentai/factlock/actions/workflows/ci.yml/badge.svg)](https://github.com/emergentai/factlock/actions/workflows/ci.yml)
+[![Node](https://img.shields.io/node/v/factlock.svg)](https://github.com/emergentai/factlock/blob/main/package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/emergentai/factlock/blob/main/LICENSE)
 
-factlock is a small engine that fixes all three with one idea: **every result is locked to the exact inputs it was derived from.** It reuses a result until one of those inputs changes, re-runs only what did, refuses to trust an answer that cites code the model never read, and keeps the history of every finding across runs.
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Write a check](#write-a-check) · [CI](#run-it-in-ci) · [Docs](https://github.com/emergentai/factlock/blob/main/docs/README.md) · [Benchmarks](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md)
 
-```text
-$ npx factlock run        # a repo of 217 files, after editing 3 of them
-Extract stage 2/2: doc-judge · 3 to run, 214 reused
-  stage 2/2 done in 21.4s · LLM $0.07 of $5
-Evaluate doc-comments: 217 targets · 2 fail, 215 pass · 2 open findings
-```
+</div>
 
-The first run pays for everything. After that, editing one file costs one LLM call, and a rerun on the same commit costs nothing and gives byte-identical results.
+---
 
-Every check you write gets, with no extra code:
+An LLM can now review code usefully: it spots security bugs, doc comments that lie, and a mutation that skips the validation its form does. Running that review on every commit is the hard part. Done naively, each commit re-reads the whole codebase, each run gives a different answer, and nothing tells you when the model cites a line it never opened.
 
-- **Incremental reruns.** Each result records the hash of every file it read and every slice of upstream data it used. Change one, and only that result is redone. Revert, and the cache hits again.
-- **LLM answers that show their work.** Claude runs read-only. Every file it opens becomes a dependency, and an answer that cites a file or line it never saw is marked *unconfirmed*, not reported as fact.
-- **A hard budget.** Parallel workers reserve their spend against one cap, so together they cannot overshoot it. A failed or over-budget step falls back to its last good result, marked stale, and the run still finishes.
-- **Finding history.** Findings have stable identities with no line numbers in them, so every run knows what is new, what is still open (and since when) and what was fixed.
-- **A way in on a big codebase.** Accept today's findings as a baseline and fail CI only on new ones. Waive the rest with an owner, a reason and an expiry date.
-- **Nothing to run.** Zero runtime dependencies: one SQLite file (Node's built-in `node:sqlite`) and a folder of JSON blobs under `.factlock/`.
+factlock solves all three with one idea: **every result is locked to the exact inputs it was derived from.** A result is reused until one of those inputs changes. Only what changed is re-run. An answer that cites code the model never read is flagged, not trusted. And every finding keeps its history across runs.
 
-## Measured on a real project
+On 40 real commits of [jq](https://github.com/jqlang/jq), that cut a per-commit Claude security review from **719 LLM calls to 49, and from $53 to $7**. ([Details](#benchmark).)
 
-We replayed the last 40 commits of [jq](https://github.com/jqlang/jq) with a Claude security review of every C file, the way CI would run it on each commit:
+## Features
 
-| | LLM calls | LLM cost | Wall time |
-|---|---:|---:|---:|
-| Re-review every file at every commit | 719 | $53.32 | ~69 min |
-| **factlock** | **49** (−93%) | **$7.44** (−86%) | **32 min** |
+- **Incremental by default.** Each result records the hash of every file it read and every slice of upstream data it used. Change one, and only that result is redone. Revert, and the cache hits again.
+- **LLM answers that show their work.** Claude runs read-only. Every file it opens becomes a dependency of its answer. An answer that cites a file or line it never saw is marked *unconfirmed* and does not fail the build.
+- **A hard budget.** Parallel workers reserve spend against one cap, so together they cannot overshoot it. A failed or over-budget step falls back to its last good result, marked *stale*, and the run still finishes.
+- **Finding history.** Finding identities contain no line numbers, so every run knows what is new, what is still open (and since when), and what was fixed.
+- **Gradual adoption.** Baseline today's findings and fail CI only on new ones. Waive the rest with an owner, a reason and an expiry date.
+- **Nothing to operate.** Zero runtime dependencies. State is one SQLite file (Node's built-in `node:sqlite`) and a folder of JSON blobs under `.factlock/`.
 
-Five of jq's own security fixes (an integer overflow in the tokenizer, a table over-read, unbounded import recursion, …) resolved findings factlock had reported *before* the fix landed.
+## Quick start
 
-factlock doesn't make a review smarter; that is up to your prompt and model. It makes the review cheap enough to run on every commit, and trustworthy enough to act on. Method, caveats and per-commit numbers are in [BENCHMARKS.md](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md), and all of it is reproducible from [`bench/replay`](https://github.com/emergentai/factlock/tree/main/bench/replay).
-
-## Try it (2 minutes)
-
-Needs Node.js 22.18 or newer.
+Requires **Node.js 22.18+**.
 
 ```sh
 npm install --save-dev factlock
-npx factlock init      # writes factlock.config.ts (.mts outside ESM packages) with a sample check
+npx factlock init     # writes factlock.config.ts (or .mts) with a sample check, ignores .factlock/
 npx factlock run
 ```
 
-The sample check flags `TODO` comments that don't reference an issue. It needs no LLM, so it's free:
+The sample check flags `TODO` comments without an issue reference. It uses no LLM, so it is free and offline:
 
 ```text
+$ npx factlock run
 Extract stage 1/1: todos · 2 to run, 0 reused
 Evaluate todo-issue: 2 targets · 1 fail, 1 pass, 0 unknown · 1 open findings
 
-- low `todo-issue|src/server.ts||todo-without-issue|1fd3bc6a` (new)
+## todo-issue — TODO comments reference an issue
+
+- **low** `todo-issue|src/server.ts||todo-without-issue|1fd3bc6a` (new)
   TODO without an issue reference: // TODO: handle SIGTERM gracefully
   Fix: Write it as TODO(#<issue>) or remove it.
 ```
 
-Run it again and every result comes from the cache (`0 to run, 2 reused`). Then ask for the evidence behind a finding, and accept what's there today so CI fails only on new ones:
+Run it again and nothing is re-extracted:
+
+```text
+Extract stage 1/1: all cached · 0 to run, 2 reused
+```
+
+Ask for the evidence behind a finding, then accept today's findings so CI fails only on new ones:
 
 ```sh
 npx factlock explain 'todo-issue|src/server.ts||todo-without-issue|1fd3bc6a'
-npx factlock baseline
+npx factlock baseline     # writes factlock.baseline.json; commit it
 ```
 
-For an LLM check you can run as-is, see [examples/doc-comments](https://github.com/emergentai/factlock/tree/main/examples/doc-comments). It needs the [`claude` CLI](https://docs.claude.com/en/docs/claude-code), signed in.
+For an LLM-backed check you can run as-is, see [`examples/doc-comments`](https://github.com/emergentai/factlock/blob/main/examples/doc-comments/factlock.config.ts). It needs the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (`claude`) signed in, or `ANTHROPIC_API_KEY` set.
 
 ## How it works
 
-```
+```text
   factlock.config.ts         factlock run
   ┌──────────────────┐    ┌───────────────────────────────────────────────────────┐
   │ targets          │───▶│ Extract   stage by stage: reuse every Fact whose      │
@@ -80,28 +82,35 @@ For an LLM check you can run as-is, see [examples/doc-comments](https://github.c
                           │ Record    apply waivers and baseline, diff history    │
                           └───────────────────────────┬───────────────────────────┘
                                                       ▼
-                                                 .factlock/  SQLite + Fact blobs, read by the next run
+                                   .factlock/  SQLite index + Fact blobs, read by the next run
 ```
 
 | Concept | What it is |
 |---|---|
-| **Target** | The unit results are reported on: a file, an endpoint, a table. Your config lists them. |
-| **Check** | A set of extractors plus a pure `evaluate` (Facts → findings). |
-| **Extractor** | One slow step for one *subject* (a file, a function, a query), in code or by LLM. It runs in a numbered *stage*, and later stages can read earlier Facts. |
+| **Target** | What results are reported on: a file, an endpoint, a table. Your config lists them. |
+| **Check** | A set of extractors plus a pure `evaluate` function (Facts → findings). |
+| **Extractor** | One slow step (parse, query, ask an LLM) for one *subject*. Runs in a numbered *stage*; later stages can read earlier Facts. |
 | **Fact** | An extractor's output for one subject, stored with its **deps**: file hashes, slices of other Facts, or pinned external refs. |
-| **Finding** | Something to fix, identified by `check\|target\|locus\|rule\|discriminator`. Never by line number. |
-| **State** | A finding is `open`, `resolved`, `waived` or `baselined`. A target is `pass`, `fail`, `unknown` or `n/a`, and *unconfirmed* or *stale* when it rests on doubtful evidence. |
+| **Finding** | Something to fix, identified by `check\|target\|locus\|rule\|discriminator`, never by line number. |
+| **State** | Findings are `open`, `resolved`, `waived` or `baselined`. Targets are `pass`, `fail`, `unknown` or `n/a`, and may be *unconfirmed* or *stale*. |
 
-[ARCHITECTURE.md](https://github.com/emergentai/factlock/blob/main/ARCHITECTURE.md) explains the runner and the store in detail.
+[ARCHITECTURE.md](https://github.com/emergentai/factlock/blob/main/ARCHITECTURE.md) walks through the runner and the store.
 
 ## Write a check
 
-A check is a plain object in a TypeScript config, with no build step. This is the whole of [examples/todo-issues](https://github.com/emergentai/factlock/blob/main/examples/todo-issues/factlock.config.ts), minus imports:
+A check is a plain object in a TypeScript config. No build step: Node strips the types. This is [`examples/todo-issues`](https://github.com/emergentai/factlock/blob/main/examples/todo-issues/factlock.config.ts), lightly trimmed:
 
 ```ts
-const scanTodos: Extractor<{ todos: { line: number; text: string }[] }> = {
+import fs from 'node:fs';
+import path from 'node:path';
+import { type Check, defineConfig, type Extractor, fileDep, hashValue } from 'factlock';
+
+interface Todos { todos: { line: number; text: string }[] }
+
+// The slow part: cached per file, re-run only when the file's hash changes.
+const scanTodos: Extractor<Todos> = {
   id: 'todos',
-  version: '1',           // bump when run() changes: invalidates its cached Facts
+  version: '1',        // bump when run() changes; invalidates this extractor's cached Facts
   producer: 'code',
   cached: true,
   stage: 1,
@@ -115,20 +124,25 @@ const scanTodos: Extractor<{ todos: { line: number; text: string }[] }> = {
   },
 };
 
+// The judgement: pure, runs every time, costs nothing.
 const todoNeedsIssue: Check = {
   id: 'todo-issue',
+  description: 'TODO comments reference an issue',
   extractors: [scanTodos],
   evaluate(targets, facts) {
     const findings = targets.flatMap((t) => {
-      const fact = facts.get<{ todos: { line: number; text: string }[] }>('todos', t.id);
+      const fact = facts.get<Todos>('todos', t.id);
       return (fact?.payload.todos ?? [])
         .filter((todo) => !/TODO\(#\d+\)/.test(todo.text))
         .map((todo) => ({
           check: 'todo-issue', target: t.id, locus: '', rule: 'todo-without-issue',
-          discriminator: hashValue(todo.text).slice(0, 8),
-          confirmed: true, fresh: fact?.fresh ?? true, severity: 'low' as const,
+          discriminator: hashValue(todo.text).slice(0, 8),   // no line numbers in identities
+          confirmed: true,
+          fresh: fact?.fresh ?? true,
+          severity: 'low' as const,
           message: `TODO without an issue reference: ${todo.text}`,
-          evidence: [`${t.id}:${todo.line}`],
+          evidence: [`${t.id}:${todo.line}`],                // line numbers go here instead
+          fixHint: 'Write it as TODO(#<issue>) or remove it.',
         }));
     });
     return { findings };
@@ -136,27 +150,31 @@ const todoNeedsIssue: Check = {
 };
 
 export default defineConfig({
-  targets: ({ root }) => listSourceFiles(root).map((id) => ({ id, kind: 'file' })),
+  targets: ({ root }) =>
+    fs.readdirSync(path.join(root, 'src'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.(ts|js)$/.test(f))
+      .map((f) => ({ id: `src/${f.split(path.sep).join('/')}`, kind: 'file' })),
   checks: [todoNeedsIssue],
 });
 ```
 
-Four rules keep the results trustworthy:
+Four rules keep results trustworthy:
 
 1. **All slow work is an extractor.** `evaluate` and `status` are pure, so changing them costs nothing on the next run.
-2. **Declare every input.** A dep you forget is a cache that goes stale silently. Prefer `sliceDep(facts, 'other', subject, 'some.path')` to depending on a whole upstream Fact.
-3. **Unproven is unconfirmed.** If a finding rests on a `suspect` Fact, set `confirmed: false`.
+2. **Declare every input.** A dep you forget is a cache that goes stale silently. Prefer `sliceDep(facts, 'other', subject, 'some.path')` over depending on a whole upstream Fact.
+3. **Unproven means unconfirmed.** If a finding rests on a `suspect` Fact, set `confirmed: false`.
 4. **No line numbers in identities.** Put them in `evidence`, where `explain` prints the cited lines.
 
-More in [docs/writing-checks.md](https://github.com/emergentai/factlock/blob/main/docs/writing-checks.md).
+The full guide is [docs/writing-checks.md](https://github.com/emergentai/factlock/blob/main/docs/writing-checks.md).
 
 ## Ask Claude
 
-`askClaude` turns a prompt and a JSON Schema into a ready-to-store extractor result:
+`askClaude` turns a prompt and a JSON Schema into an extractor result whose deps are the files Claude actually read:
 
 ```ts
 const judge: Extractor<Verdicts> = {
   id: 'doc-judge', version: '1', producer: 'llm', cached: true, stage: 2,
+  // Only files that stage 1 found documented functions in ever reach the LLM.
   subjects: (t, facts) => (facts.get<Documented>('documented', t.id)?.payload.functions.length ? [t.id] : []),
   async run(file, facts, ctx) {
     return askClaude<Verdicts>(ctx, {
@@ -170,15 +188,15 @@ const judge: Extractor<Verdicts> = {
 };
 ```
 
-Notice the shape: a free code stage (`documented`) decides *which* files need judging, and only those reach the LLM. Two-stage checks are how you keep LLM cost down.
+The pattern to copy is the two stages: a free code stage decides *which* subjects need judging, and only those are sent to the model.
 
-The worker is `claude -p` with only `Read`, `Grep` and `Glob`: no project settings, no MCP servers, no saved session, and a per-call `--max-budget-usd` reserved against the run budget. It uses however `claude` is signed in on the machine: a Claude login, `ANTHROPIC_API_KEY`, or a gateway through `ANTHROPIC_BASE_URL`. The default model is Claude Sonnet 5.5. Every prompt and event stream from the latest run is kept under `.factlock/scratch/logs/`.
+Under the hood the worker is `claude -p` with only `Read`, `Grep` and `Glob`: no shell, no project settings, no MCP servers, no saved session, and a per-call `--max-budget-usd` reserved against the run budget. It authenticates however `claude` does on the machine (a Claude login, `ANTHROPIC_API_KEY`, or a gateway via `ANTHROPIC_BASE_URL`). The default model is `claude-sonnet-5-5`; the model is part of the cache key, so switching it re-asks everything once.
 
-More in [docs/llm-extractors.md](https://github.com/emergentai/factlock/blob/main/docs/llm-extractors.md).
+See [docs/llm-extractors.md](https://github.com/emergentai/factlock/blob/main/docs/llm-extractors.md), including how to plug in another provider.
 
-## In CI
+## Run it in CI
 
-Keep `.factlock/` between builds, and each commit pays only for what it changed:
+Cache `.factlock/` between builds and each commit pays only for what it changed:
 
 ```yaml
 - uses: actions/cache@v4
@@ -189,9 +207,9 @@ Keep `.factlock/` between builds, and each commit pays only for what it changed:
 - run: npx factlock run --budget-usd 2
 ```
 
-Commit `factlock.baseline.json` and `factlock.waivers.json`. Never commit `.factlock/`. [docs/ci.md](https://github.com/emergentai/factlock/blob/main/docs/ci.md) has a full workflow, including posting the report as a PR comment.
+Commit `factlock.baseline.json` and `factlock.waivers.json`. Never commit `.factlock/`. [docs/ci.md](https://github.com/emergentai/factlock/blob/main/docs/ci.md) has a complete GitHub Actions workflow that posts the report as a PR comment, plus an adoption plan for existing codebases.
 
-### Waivers
+Waivers are reviewed, expiring exceptions:
 
 ```json
 [
@@ -205,38 +223,87 @@ Commit `factlock.baseline.json` and `factlock.waivers.json`. Never commit `.fact
 ]
 ```
 
-Without `locus` and `rule`, a waiver covers the whole target; with them, one finding. When a waiver expires it stops applying, and the run lists it.
+Without `locus` and `rule`, a waiver covers the whole target; with them, one finding. An expired waiver stops applying, and the run lists it.
 
 ## CLI
 
 | Command | What it does |
 |---|---|
-| `factlock init` | Write a starter `factlock.config.ts` and ignore `.factlock/`. |
-| `factlock run` | Extract what changed, evaluate, record a run, print the report. |
+| `factlock init` | Write a starter config and add `.factlock/` to `.gitignore`. |
+| `factlock run` | Extract what changed, evaluate, record a run, print the report. The default command. |
 | `factlock report [run] [--json]` | Print a recorded run (default: the latest). |
-| `factlock explain '<finding>'` | The evidence behind one finding: the Facts, what they read, the cited lines. |
+| `factlock explain '<finding>' [--run <id>]` | The evidence behind one finding: the Facts, what they read, the cited lines. |
 | `factlock runs` | Recent runs with commit, status and LLM cost. |
 | `factlock baseline` | Accept the latest run's open findings as existing debt. |
 | `factlock gc [--keep 3]` | Delete cached Facts that can no longer be used. |
 
-`run` takes `--checks a,b`, `--scope 'src/api/*'`, `--dry-run` (list the LLM work, spend nothing), `--no-cache`, `--budget-usd 5`, `--concurrency 4`, `--extract-only <ids>`, `--option key=value`, `--fail-on confirmed|open|none`, `--json` and `--quiet`.
+Options for `run`:
 
-Exit codes: `0` passed, `1` findings at or above `--fail-on` (default: confirmed open findings), `2` usage or configuration error.
+| Option | Default | |
+|---|---|---|
+| `--checks a,b` | all | Only these checks. |
+| `--scope 'src/api/*'` | all | Only these targets (comma-separated, `*` wildcard). |
+| `--dry-run` | | List the LLM work; spend nothing, record nothing. |
+| `--no-cache` | | Ignore stored Facts and extract everything again. |
+| `--budget-usd <n>` | config, else 5 | LLM spend cap for the whole run. |
+| `--concurrency <n>` | config, else 4 | Parallel LLM workers. |
+| `--extract-only <ids>` | | Run only these extractors and store their Facts; record no run. |
+| `--option key=value` | | Set `ctx.options[key]`. Repeatable. |
+| `--fail-on <level>` | `confirmed` | Exit 1 on `confirmed` open findings, any `open` finding, or `none`. |
+| `--json` / `--quiet` | | Machine-readable output / no progress on stderr. |
 
-## What factlock is not (yet)
+Every command accepts `--config <file>`. Exit codes: `0` passed, `1` findings at or above `--fail-on`, `2` usage or configuration error. The report goes to stdout and progress to stderr, so `factlock run > report.md` captures a clean report.
 
-- **Not a linter.** If a rule is cheap and deterministic, a linter runs it faster. factlock is for checks that read a lot of code, call an LLM, or query production data.
-- **Not a better reviewer.** What a check finds depends on its prompt and model. Re-reviewing a changed file can add or drop findings unrelated to the change; factlock keeps that churn to files that actually changed, and shows when each finding first appeared.
-- **Claude only, for now.** `askClaude` is the one LLM worker. Code extractors can call anything.
+## Benchmark
 
-Next, roughly in order: SARIF output for GitHub code scanning, more LLM providers behind the same worker interface, a `facts` command for inspecting the cache, and an HTML dashboard.
+We replayed the last 40 commits of jq that touch its C sources, running a one-call-per-file Claude security review over every hand-written C file at each commit, the way CI would:
 
-## Status
+| 39 commits after the cold run | LLM calls | LLM cost | Wall time |
+|---|---:|---:|---:|
+| Re-review every file at every commit | 719 | $53.32 | ~69 min |
+| **factlock** | **49** (−93%) | **$7.44** (−86%) | **32 min** |
 
-factlock 0.x is young, but its core is not. It was extracted from an internal tool that audits every operation of a large GraphQL API with three checks, two of them LLM-driven, where it keeps a full cold run inside a fixed budget and makes warm reruns free. The API may still change before 1.0; breaking changes go in [CHANGELOG.md](CHANGELOG.md).
+Five of jq's own security fixes in that window (an integer overflow in the tokenizer, a lookup-table over-read, unbounded import recursion and two more) resolved findings factlock had reported **before** the fix landed.
 
-Contributions are welcome. Start with [CONTRIBUTING.md](https://github.com/emergentai/factlock/blob/main/CONTRIBUTING.md).
+To be clear about what this shows: factlock doesn't make a review smarter; that is down to the prompt and the model. It makes the review cheap enough to run on every commit and traceable enough to act on. Method, caveats (including re-review churn and the fixes it missed) and per-commit data are in [BENCHMARKS.md](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md), all reproducible from [`bench/replay`](https://github.com/emergentai/factlock/tree/main/bench/replay).
+
+## When to use it, and when not
+
+factlock is a good fit for checks that **read a lot of code, call an LLM, or query slow external data**, and that you want to run continuously without paying for the whole codebase each time.
+
+It is **not**:
+
+- **A linter.** If a rule is cheap and deterministic, ESLint, Semgrep or your compiler will run it faster. factlock can wrap them, but it adds little.
+- **A reviewer.** It ships no rules or prompts beyond the examples. What a check finds is up to you and your model.
+- **Perfectly stable under re-review.** Re-asking about a changed file can add or drop findings unrelated to the change. factlock confines that churn to files that actually changed and records when each finding first appeared.
+- **Multi-provider (yet).** `askClaude` is the only built-in LLM worker. Code extractors can call anything, so [other providers work today](https://github.com/emergentai/factlock/blob/main/docs/llm-extractors.md#using-another-provider) with a few lines of glue.
+
+## Roadmap
+
+Roughly in order: SARIF output for GitHub code scanning, first-class workers for more LLM providers, a `facts` command for inspecting the cache, and an HTML dashboard. Ideas and votes are welcome in [issues](https://github.com/emergentai/factlock/issues).
+
+## Project status
+
+factlock 0.x is a young package with a battle-tested core. It was extracted from an internal tool that audits every operation of a large GraphQL API with three checks, two of them LLM-driven, keeping a full cold run inside a fixed budget and making warm reruns free.
+
+The API may change before 1.0. Breaking changes are always called out in [CHANGELOG.md](https://github.com/emergentai/factlock/blob/main/CHANGELOG.md).
+
+## Documentation
+
+| | |
+|---|---|
+| [Writing checks](https://github.com/emergentai/factlock/blob/main/docs/writing-checks.md) | Targets, subjects, deps, stages, findings, testing. |
+| [LLM extractors](https://github.com/emergentai/factlock/blob/main/docs/llm-extractors.md) | `askClaude`, the worker sandbox, prompts that cache well, other providers. |
+| [Configuration](https://github.com/emergentai/factlock/blob/main/docs/configuration.md) | Every config field, file and environment variable. |
+| [CI](https://github.com/emergentai/factlock/blob/main/docs/ci.md) | GitHub Actions, PR comments, adopting on an existing codebase. |
+| [Architecture](https://github.com/emergentai/factlock/blob/main/ARCHITECTURE.md) | How a run works and how the store is laid out. |
+| [Benchmarks](https://github.com/emergentai/factlock/blob/main/BENCHMARKS.md) | The jq replay, its method and its caveats. |
+| [Security](https://github.com/emergentai/factlock/blob/main/SECURITY.md) | Reporting vulnerabilities, and what LLM workers can read. |
+
+## Contributing
+
+Bug reports, examples, docs fixes and features are all welcome. Read [CONTRIBUTING.md](https://github.com/emergentai/factlock/blob/main/CONTRIBUTING.md) to get a dev setup running in a minute; the test suite needs no API key. Please follow the [Code of Conduct](https://github.com/emergentai/factlock/blob/main/CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE) © EmergentAI.
+[MIT](https://github.com/emergentai/factlock/blob/main/LICENSE) © EmergentAI
