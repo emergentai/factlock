@@ -1,6 +1,10 @@
 # Architecture
 
-How factlock turns checks into recorded results, and how it stores them. For using it, see [README.md](README.md).
+How factlock turns checks into recorded results, and how it stores them. This is for contributors and for anyone who wants to know exactly when a cached result is trusted. To *use* factlock, start with the [README](README.md).
+
+## Design in one paragraph
+
+Every slow step is an **extractor**, and its output is a **Fact** stored with the exact inputs it read (**deps**). A run reuses a Fact when all of its deps still match and re-extracts it otherwise. Everything after extraction (`evaluate`, waivers, baseline, history, status) is pure code over the Facts, so it is cheap to change and deterministic to replay. The runner knows nothing about what a check measures: it schedules extraction, caches results and records what checks return.
 
 ## Source layout
 
@@ -15,8 +19,7 @@ How factlock turns checks into recorded results, and how it stores them. For usi
 | `src/llm/evidence.ts` | Which files a worker saw, and which of its citations cannot be trusted. |
 | `src/report.ts` | Markdown and JSON reports, and `explain`. |
 | `src/config.ts`, `src/cli.ts` | Loading `factlock.config.ts` and the command line. |
-
-The runner knows nothing about what a check measures. It schedules extraction, caches the results, and records what checks return.
+| `src/util.ts`, `src/git.ts`, `src/progress.ts` | Hashing and stable JSON, the current commit, and the progress bar. |
 
 ## A run
 
@@ -61,7 +64,7 @@ A Fact is keyed by `(extractor, version, subject)` and stored with its deps:
 | `slice` | `<extractor>/<subject>#<dot.path>` and the hash of that part of the upstream payload in this run | that part hashes the same |
 | `pinned` | an immutable external ref (a time window, a dataset version) | always |
 
-For each subject the runner takes the **newest stored Fact whose deps all match** (`newestValid`). That is why a warm rerun costs nothing, why a revert is a cache hit, and why bumping `version` forces re-extraction. A Fact built on a slice of a stale upstream is itself stale (`slicesFresh`), even when its own hashes match.
+For each subject the runner takes the **newest stored Fact whose deps all match** (`newestValid`). That is why a warm rerun costs nothing, why a revert is a cache hit, and why bumping `version` forces re-extraction. For `llm` extractors the stored version is `<version>@<model>`, so changing the model re-extracts too. A Fact built on a slice of a stale upstream is itself stale (`slicesFresh`), even when its own hashes match.
 
 `ctx.previousPayload(extractor, subject)` hands an extractor the newest payload of any version, valid or not, as a hint for a worker ("here is what you said last time; confirm or correct it"). It is deliberately not a dep.
 

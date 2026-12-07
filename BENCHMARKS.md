@@ -1,6 +1,12 @@
 # Benchmarks
 
-factlock does not make an LLM check smarter: how well a check finds problems depends on its prompt and its model. What factlock claims is that you stop paying for code that didn't change. Reruns are free and identical, a commit costs only what it touches, and every finding keeps its history. This page tests that claim by replaying a real project's history.
+factlock does not make an LLM check smarter: how well a check finds problems depends on its prompt and its model. What factlock claims is narrower:
+
+- you stop paying for code that didn't change;
+- a rerun on the same inputs is free and gives the same answer;
+- every finding keeps its history, so you can see when it appeared and when it was fixed.
+
+This page tests those claims by replaying a real project's history, the way CI would have run.
 
 Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw outputs are committed in [`bench/replay/results`](bench/replay/results/).
 
@@ -20,7 +26,7 @@ Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw 
 
 - **Only changed files are re-asked.** A commit touching one file cost one call. A commit that changed only generated files cost nothing and took 0.1 s. A new source file was picked up and reviewed on its own.
 - **The cost saving is smaller than the call saving** because the files that change most often (`jv.c`, `builtin.c`, `jv_parse.c`) are also the biggest. Wall time saves less again: a commit's one or two reviews run serially, where a full review runs 8 in parallel.
-- **Finding history tracks real fixes.** Over the 39 commits, 68 findings appeared and 66 were resolved. Several of jq's own security fixes resolved a finding factlock had reported *before* the fix landed:
+- **Finding history tracks real fixes.** Over the 39 commits, 68 findings appeared and 66 were resolved, leaving 38 open at the end. Several of jq's own security fixes resolved a finding factlock had reported *before* the fix landed:
 
 | jq commit | Finding factlock reported before the fix, resolved by it |
 |---|---|
@@ -46,4 +52,6 @@ cd bench/replay
 JQ_REV=3d3ee5a68494dfa13844510c0e1d7992a2058a34 node replay.mjs 40 && node analyze.mjs
 ```
 
-The replay calls Claude through the `claude` CLI and costs real money: about $8 with Sonnet 5.5.
+The replay calls Claude through the `claude` CLI and **costs real money**: about $8 with Sonnet 5.5. `JQ_REV` pins the jq commit the replay ends at, so the commit window matches the one measured here.
+
+Results from other projects, models or checks are very welcome: open a pull request adding them to this page with the raw output.
