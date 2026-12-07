@@ -7,6 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Changed
 
 - New logo, shown at the top of the README. Assets (mark, lockup, dark variants, app icon) are in `docs/assets/`.
+- README: the plain-text diagram in "How it works" is now a Mermaid diagram, undefined jargon is gone, and "When to use it" lists concrete use cases. The CLI reference moved to [docs/cli.md](docs/cli.md), and the Claude section to [docs/llm-extractors.md](docs/llm-extractors.md).
 - Documentation rewrite: a new README with real CLI output, a [configuration reference](docs/configuration.md), a docs index, and corrected guides (changing the model does not need a `version` bump; it is already part of the cache key).
 
 ## [0.1.2] - 2026-12-03
