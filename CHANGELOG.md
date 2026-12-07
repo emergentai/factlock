@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- New logo, shown at the top of the README. Assets (mark, lockup, dark variants, app icon) are in `docs/assets/`.
 - Documentation rewrite: a new README with real CLI output, a [configuration reference](docs/configuration.md), a docs index, and corrected guides (changing the model does not need a `version` bump; it is already part of the cache key).
 
 ## [0.1.2] - 2026-12-03

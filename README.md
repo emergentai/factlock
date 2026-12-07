@@ -1,6 +1,11 @@
 <div align="center">
 
-# factlock
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/factlock-logo-dark.svg">
+    <img src="docs/assets/factlock-logo.svg" alt="factlock" width="302" height="64">
+  </picture>
+</h1>
 
 **Run LLM code audits on every commit, and pay only for what changed.**
 
