@@ -225,14 +225,13 @@ To be clear about what this shows: factlock doesn't make a review smarter; that 
 
 ## When to use it, and when not
 
-factlock fits checks that are **too slow or too expensive to run over the whole codebase on every commit**: they read a lot of code, ask an LLM, or query slow external data. For example:
+factlock is for reviews that are **too slow or too expensive to run over the whole codebase on every commit**, usually because they need an LLM to read and judge the code. For example:
 
-- **Security review on every pull request.** Have Claude review each changed file for injection, overflows or missing authorization, and pay only for the files the PR touched. This is the [jq benchmark](#benchmark).
-- **Docs that drift from the code.** Flag doc comments, README examples or API docs that no longer match what the code does ([example](https://github.com/emergentai/factlock/blob/main/examples/doc-comments/factlock.config.ts)).
-- **API audits.** Check that every GraphQL mutation or REST endpoint validates its input, checks permissions and has a test. factlock was extracted from a tool that does this for a large GraphQL API.
-- **Rules that span files.** A form's validation matches the backend's; every feature flag that is read is also defined; every new migration has a rollback.
-- **Checks over production data.** Endpoints with no traffic in the last 30 days, or slow queries, using metrics for a fixed time window that is cached like any other input.
-- **Rolling out a new convention.** Baseline today's violations, fail only on new ones, and watch the count shrink.
+- **Security review on every pull request.** Claude reviews each changed file for injection, memory-safety bugs and missing authorization, and you pay only for the files the PR touched. This is the [jq benchmark](#benchmark): 93% fewer LLM calls than re-reviewing everything.
+- **API audits.** Check that every GraphQL mutation or REST endpoint validates its input and enforces permissions. factlock was extracted from a tool that does exactly this for a large GraphQL API.
+- **Personal data handling.** Flag code that writes personal data or secrets to logs, analytics or third-party calls, and keep a dated record of every finding for compliance reviews.
+- **Docs that drift from the code.** Catch doc comments, README examples and API docs that no longer describe what the code does ([example](https://github.com/emergentai/factlock/blob/main/examples/doc-comments/factlock.config.ts)).
+- **Tests that don't test what they claim.** Find tests whose name promises a behaviour their assertions never check.
 
 It is **not**:
 
