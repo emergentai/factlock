@@ -1,6 +1,38 @@
-# LLM extractors
+# Using Claude in checks
 
-LLM steps are where factlock earns its keep: they are slow, they cost money, and their answers need checking. An LLM extractor is an ordinary [extractor](writing-checks.md) with `producer: 'llm'`. The runner runs those in a pool of `--concurrency` workers and stops them at `--budget-usd`.
+LLM steps are where factlock earns its keep: they are slow, they cost money, and their answers need checking. An LLM step is an ordinary [extractor](writing-checks.md) with `producer: 'llm'`. The runner runs those in parallel, up to `--concurrency` at a time, and stops when the run reaches `--budget-usd`.
+
+## A complete example
+
+This is the LLM half of [`examples/doc-comments`](../examples/doc-comments/factlock.config.ts), which checks that doc comments match the code they describe:
+
+```ts
+import { askClaude, sliceDep, type Extractor } from 'factlock';
+
+const judge: Extractor<Verdicts> = {
+  id: 'doc-judge',
+  version: '1',          // bump when you change the prompt or schema
+  producer: 'llm',
+  cached: true,
+  stage: 2,
+  // Only files where the free stage-1 extractor found documented functions reach Claude.
+  subjects: (t, facts) =>
+    facts.get<Documented>('documented', t.id)?.payload.functions.length ? [t.id] : [],
+  async run(file, facts, ctx) {
+    return askClaude<Verdicts>(ctx, {
+      name: `doc-judge/${file}`,
+      prompt: `Read ${file}. For each documented export, does the comment match the code? Cite path:line.`,
+      schema: VERDICTS_SCHEMA,
+      deps: [sliceDep(facts, 'documented', file, 'functions')],
+      citations: (a) => a.verdicts.flatMap((v) => v.evidence),
+    });
+  },
+};
+```
+
+The pattern worth copying is the **two stages**. A cheap code extractor in stage 1 finds the documented functions in each file. The Claude extractor in stage 2 runs only on files that have some, so files with nothing to judge never cost a call.
+
+The answer is cached against the files Claude actually opened, plus the list of functions from stage 1. Editing a file Claude never opened doesn't trigger a new call.
 
 ## askClaude
 
