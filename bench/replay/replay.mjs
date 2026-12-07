@@ -1,36 +1,42 @@
-// Replays the last N commits of jq that touch src/*.c, running factlock at each one, and records
-// what each run cost against what a from-scratch review of every file would have cost.
+// Replays the last N commits of a project that touch its reviewed files, running factlock at
+// each one, and records what each run cost against what a from-scratch review of every file
+// would have cost.
 //
-//   node replay.mjs [N=40] && node analyze.mjs
+//   node replay.mjs <project> [N=40] && node analyze.mjs <project>
+//
+// Projects are listed in projects.mjs. REV overrides the commit the replay ends at.
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { project } from './projects.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const REPO = path.join(HERE, 'data/jq');
+const P = project(process.argv[2]);
+const N = Number(process.argv[3] ?? 40);
+const REPO = path.join(HERE, 'data', P.name);
+const OUT = path.join(HERE, 'results', P.name);
 const CLI = path.join(HERE, '../../dist/cli.js');
-const N = Number(process.argv[2] ?? 40);
-const SKIP = new Set(['src/parser.c', 'src/lexer.c', 'src/jv_dtoa.c']);
 const git = (...a) => execFileSync('git', a, { cwd: REPO, encoding: 'utf8' }).trim();
 
 if (!fs.existsSync(REPO)) {
   fs.mkdirSync(path.dirname(REPO), { recursive: true });
-  execFileSync('git', ['clone', '-q', 'https://github.com/jqlang/jq.git', REPO]);
+  execFileSync('git', ['clone', '-q', P.url, REPO]);
 }
-const head = process.env.JQ_REV ?? git('rev-parse', 'origin/HEAD');
-const commits = git('rev-list', '--reverse', `-${N}`, head, '--', 'src/*.c').split('\n');
-fs.mkdirSync(path.join(HERE, 'results'), { recursive: true });
+const head = process.env.REV ?? P.rev;
+const commits = git('rev-list', '--reverse', ...(P.firstParent ? ['--first-parent'] : []), `-${N}`, head, '--', ...P.paths).split('\n');
+fs.mkdirSync(OUT, { recursive: true });
 
 const steps = [];
 let prev = null;
 for (const [i, sha] of commits.entries()) {
   git('checkout', '-q', '--detach', sha);
   const changed = prev
-    ? git('diff', '--name-only', prev, sha, '--', 'src/*.c').split('\n').filter((f) => f && !SKIP.has(f))
+    ? git('diff', '--name-only', prev, sha, '--', ...P.paths).split('\n').filter((f) => f && P.reviewed(f))
     : null;
   const t0 = Date.now();
   const r = spawnSync(process.execPath, [CLI, 'run', '--fail-on', 'none', '--json'], {
     cwd: HERE,
+    env: { ...process.env, FACTLOCK_BENCH: P.name },
     encoding: 'utf8',
     maxBuffer: 1 << 28,
   });
@@ -62,4 +68,4 @@ for (const [i, sha] of commits.entries()) {
   prev = sha;
 }
 git('checkout', '-q', '--detach', head);
-fs.writeFileSync(path.join(HERE, 'results/replay.json'), `${JSON.stringify({ head, commits: steps }, null, 2)}\n`);
+fs.writeFileSync(path.join(OUT, 'replay.json'), `${JSON.stringify({ head, commits: steps }, null, 2)}\n`);

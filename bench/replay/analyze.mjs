@@ -1,4 +1,5 @@
-// Turns the replay's store and results/replay.json into the numbers in BENCHMARKS.md.
+// Turns a project's replay store and results/<project>/replay.json into the numbers in
+// BENCHMARKS.md:  node analyze.mjs <project>
 // The full-review baseline for a commit is what reviewing every file at that commit would cost,
 // priced at each file's most recent review (cold-run prices are distorted by prompt caching).
 import fs from 'node:fs';
@@ -6,8 +7,10 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const db = new DatabaseSync(path.join(HERE, '.factlock/factlock.db'), { readOnly: true });
-const { commits } = JSON.parse(fs.readFileSync(path.join(HERE, 'results/replay.json'), 'utf8'));
+const NAME = process.argv[2] ?? 'jq';
+const OUT = path.join(HERE, 'results', NAME);
+const db = new DatabaseSync(path.join(HERE, '.factlock', NAME, 'factlock.db'), { readOnly: true });
+const { commits } = JSON.parse(fs.readFileSync(path.join(OUT, 'replay.json'), 'utf8'));
 const runs = db.prepare('SELECT id, started_at FROM runs ORDER BY rowid').all();
 const facts = db
   .prepare("SELECT subject, cost_usd, created_at FROM facts WHERE producer = 'llm' ORDER BY id")
@@ -44,5 +47,5 @@ out.savings = {
   llmCalls: +(1 - out.factlock.llmCalls / out.fullReviewEveryCommit.llmCalls).toFixed(3),
   costUsd: +(1 - out.factlock.costUsd / out.fullReviewEveryCommit.costUsd).toFixed(3),
 };
-fs.writeFileSync(path.join(HERE, 'results/summary.json'), `${JSON.stringify({ ...out, rows }, null, 2)}\n`);
+fs.writeFileSync(path.join(OUT, 'summary.json'), `${JSON.stringify({ ...out, rows }, null, 2)}\n`);
 console.log(JSON.stringify(out, null, 2));

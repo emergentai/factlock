@@ -1,0 +1,600 @@
+{
+  "project": "fastify",
+  "head": "45a7975dd39237ec7c129564d6dc5248d3422f08",
+  "window": {
+    "from": "2026-08-18",
+    "to": "2026-12-04",
+    "commits": 40
+  },
+  "coldRun": {
+    "files": 32,
+    "lines": 9045
+  },
+  "replayedCommits": 39,
+  "fullReviewEveryCommit": {
+    "calls": 1248,
+    "linesSent": 364787
+  },
+  "factlock": {
+    "calls": 60,
+    "linesSent": 35743
+  },
+  "predictedSavings": {
+    "llmCalls": 0.952,
+    "linesSent": 0.902
+  },
+  "rows": [
+    {
+      "i": 0,
+      "sha": "9334d07129",
+      "date": "2026-08-18",
+      "subject": "Bumped v6.0.0-alpha.2",
+      "files": 32,
+      "calls": 32,
+      "lines": 9045,
+      "linesSent": 9045,
+      "changed": [
+        "fastify.js",
+        "lib/config-validator.js",
+        "lib/content-type-parser.js",
+        "lib/content-type.js",
+        "lib/context.js",
+        "lib/decorate.js",
+        "lib/error-handler.js",
+        "lib/error-serializer.js",
+        "lib/error-status.js",
+        "lib/errors.js",
+        "lib/four-oh-four.js",
+        "lib/handle-request.js",
+        "lib/head-route.js",
+        "lib/hooks.js",
+        "lib/initial-config-validation.js",
+        "lib/log-controller.js",
+        "lib/logger-factory.js",
+        "lib/logger-pino.js",
+        "lib/noop-set.js",
+        "lib/plugin-override.js",
+        "lib/plugin-utils.js",
+        "lib/reply.js",
+        "lib/req-id-gen-factory.js",
+        "lib/request.js",
+        "lib/route.js",
+        "lib/schema-controller.js",
+        "lib/schemas.js",
+        "lib/server.js",
+        "lib/symbols.js",
+        "lib/validation.js",
+        "lib/warnings.js",
+        "lib/wrap-thenable.js"
+      ]
+    },
+    {
+      "i": 1,
+      "sha": "4176096a31",
+      "date": "2026-08-23",
+      "subject": "fix: callNotFound should run not-found preHandler regardless of registration order (#6965)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9052,
+      "linesSent": 200,
+      "changed": [
+        "lib/four-oh-four.js"
+      ]
+    },
+    {
+      "i": 2,
+      "sha": "3aa8dfd729",
+      "date": "2026-09-03",
+      "subject": "fix(validation): normalize header names in every schema subschema",
+      "files": 32,
+      "calls": 2,
+      "lines": 9218,
+      "linesSent": 492,
+      "changed": [
+        "lib/validation.js",
+        "lib/warnings.js"
+      ]
+    },
+    {
+      "i": 3,
+      "sha": "0c170ca13f",
+      "date": "2026-09-03",
+      "subject": "fix(validation): compile boolean false request schemas",
+      "files": 32,
+      "calls": 3,
+      "lines": 9235,
+      "linesSent": 1362,
+      "changed": [
+        "lib/route.js",
+        "lib/schemas.js",
+        "lib/validation.js"
+      ]
+    },
+    {
+      "i": 4,
+      "sha": "d66ebd121c",
+      "date": "2026-09-03",
+      "subject": "fix: reject malformed URLs before custom 404 handlers",
+      "files": 32,
+      "calls": 1,
+      "lines": 9216,
+      "linesSent": 181,
+      "changed": [
+        "lib/four-oh-four.js"
+      ]
+    },
+    {
+      "i": 5,
+      "sha": "a34c3e530f",
+      "date": "2026-09-03",
+      "subject": "fix(validation): do not unwrap async validator results",
+      "files": 32,
+      "calls": 1,
+      "lines": 9221,
+      "linesSent": 459,
+      "changed": [
+        "lib/validation.js"
+      ]
+    },
+    {
+      "i": 6,
+      "sha": "15ebc8e2fe",
+      "date": "2026-09-04",
+      "subject": "Bumped v6.0.0-alpha.3",
+      "files": 32,
+      "calls": 1,
+      "lines": 9221,
+      "linesSent": 1009,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 7,
+      "sha": "d1dd8902ad",
+      "date": "2026-09-08",
+      "subject": "perf: reduce content-type parser overhead (#7012)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9227,
+      "linesSent": 425,
+      "changed": [
+        "lib/content-type-parser.js"
+      ]
+    },
+    {
+      "i": 8,
+      "sha": "d266f833f2",
+      "date": "2026-09-11",
+      "subject": "perf: avoid redundant request-part reads during validation (#7018)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9229,
+      "linesSent": 461,
+      "changed": [
+        "lib/validation.js"
+      ]
+    },
+    {
+      "i": 9,
+      "sha": "13d61c5fda",
+      "date": "2026-09-16",
+      "subject": "Merge commit from fork",
+      "files": 32,
+      "calls": 1,
+      "lines": 9232,
+      "linesSent": 1093,
+      "changed": [
+        "lib/reply.js"
+      ]
+    },
+    {
+      "i": 10,
+      "sha": "630acd0b6c",
+      "date": "2026-09-16",
+      "subject": "Bumped v6.0.0-alpha.4",
+      "files": 32,
+      "calls": 1,
+      "lines": 9232,
+      "linesSent": 1009,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 11,
+      "sha": "4a3e325483",
+      "date": "2026-09-22",
+      "subject": "perf: read the merged headers once in the trust proxy getters (#7039)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9236,
+      "linesSent": 402,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 12,
+      "sha": "e6860c59fc",
+      "date": "2026-09-25",
+      "subject": "perf: decode string bodies once instead of per chunk (#7049)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9245,
+      "linesSent": 434,
+      "changed": [
+        "lib/content-type-parser.js"
+      ]
+    },
+    {
+      "i": 13,
+      "sha": "2e3ebc5f98",
+      "date": "2026-09-26",
+      "subject": "perf: avoid resetting the level of request child loggers (#7056)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9249,
+      "linesSent": 695,
+      "changed": [
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 14,
+      "sha": "c3051e5b60",
+      "date": "2026-09-26",
+      "subject": "fix: omit absent compileSerializationSchema metadata instead of passing null (#7001)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9249,
+      "linesSent": 1093,
+      "changed": [
+        "lib/reply.js"
+      ]
+    },
+    {
+      "i": 15,
+      "sha": "bc25b7499a",
+      "date": "2026-09-27",
+      "subject": "fix: remove error when HTTP QUERY request has empty body (#6929)",
+      "files": 32,
+      "calls": 2,
+      "lines": 9231,
+      "linesSent": 766,
+      "changed": [
+        "lib/errors.js",
+        "lib/handle-request.js"
+      ]
+    },
+    {
+      "i": 16,
+      "sha": "19d5be0daf",
+      "date": "2026-09-29",
+      "subject": "fix: resolve reply.mediaType from raw response headers (#7054)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9231,
+      "linesSent": 1093,
+      "changed": [
+        "lib/reply.js"
+      ]
+    },
+    {
+      "i": 17,
+      "sha": "0d945819be",
+      "date": "2026-10-05",
+      "subject": "perf: use a FIFO cache for parsed content-types (#7071)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9231,
+      "linesSent": 214,
+      "changed": [
+        "lib/content-type.js"
+      ]
+    },
+    {
+      "i": 18,
+      "sha": "5c081d4b72",
+      "date": "2026-10-08",
+      "subject": "fix: copy a set-cookie array passed to reply.header instead of storing it (#7068)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9235,
+      "linesSent": 1097,
+      "changed": [
+        "lib/reply.js"
+      ]
+    },
+    {
+      "i": 19,
+      "sha": "35c3237573",
+      "date": "2026-10-12",
+      "subject": "Merge commit from fork",
+      "files": 32,
+      "calls": 2,
+      "lines": 9301,
+      "linesSent": 576,
+      "changed": [
+        "lib/validation.js",
+        "lib/warnings.js"
+      ]
+    },
+    {
+      "i": 20,
+      "sha": "fcba984c0a",
+      "date": "2026-10-13",
+      "subject": "feat: add routerOptions.compile to use find-my-way compiler mode (#7096)",
+      "files": 32,
+      "calls": 3,
+      "lines": 9343,
+      "linesSent": 2905,
+      "changed": [
+        "fastify.js",
+        "lib/config-validator.js",
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 21,
+      "sha": "a479a7ce59",
+      "date": "2026-10-14",
+      "subject": "fix(reply): send stream trailers after the stream actually finishes (#6953)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9344,
+      "linesSent": 1098,
+      "changed": [
+        "lib/reply.js"
+      ]
+    },
+    {
+      "i": 22,
+      "sha": "9e9f61a6bf",
+      "date": "2026-10-15",
+      "subject": "fix: clamp error statusCode between 400 and 599 with 500 fallback (#7089)",
+      "files": 32,
+      "calls": 2,
+      "lines": 9346,
+      "linesSent": 171,
+      "changed": [
+        "lib/error-handler.js",
+        "lib/error-status.js"
+      ]
+    },
+    {
+      "i": 23,
+      "sha": "37df44a421",
+      "date": "2026-10-15",
+      "subject": "fix: contain synchronous throws from custom content type parsers (#7118)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9358,
+      "linesSent": 446,
+      "changed": [
+        "lib/content-type-parser.js"
+      ]
+    },
+    {
+      "i": 24,
+      "sha": "2cbb98e25f",
+      "date": "2026-10-18",
+      "subject": "perf!: create default validation errors without a stack trace (#7057)",
+      "files": 32,
+      "calls": 2,
+      "lines": 9365,
+      "linesSent": 651,
+      "changed": [
+        "lib/context.js",
+        "lib/errors.js"
+      ]
+    },
+    {
+      "i": 25,
+      "sha": "5d4c23352d",
+      "date": "2026-10-21",
+      "subject": "feat(hooks): support disposables in onClose hook (#7121)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9392,
+      "linesSent": 1043,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 26,
+      "sha": "05869c5cca",
+      "date": "2026-10-24",
+      "subject": "perf(request): hoist port regex to module level (#7110)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9393,
+      "linesSent": 403,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 27,
+      "sha": "2a64ae1627",
+      "date": "2026-10-24",
+      "subject": "fix(decorators): evaluate instance getters once in getDecorator (#7124)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9394,
+      "linesSent": 161,
+      "changed": [
+        "lib/decorate.js"
+      ]
+    },
+    {
+      "i": 28,
+      "sha": "028b4ef3bb",
+      "date": "2026-11-02",
+      "subject": "Merge commit from fork",
+      "files": 32,
+      "calls": 2,
+      "lines": 9434,
+      "linesSent": 896,
+      "changed": [
+        "lib/error-handler.js",
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 29,
+      "sha": "585daad3c6",
+      "date": "2026-11-02",
+      "subject": "feat!: fail closed when a response content type is not declared in the content map (#7132)",
+      "files": 32,
+      "calls": 2,
+      "lines": 9446,
+      "linesSent": 1327,
+      "changed": [
+        "lib/reply.js",
+        "lib/schemas.js"
+      ]
+    },
+    {
+      "i": 30,
+      "sha": "8c0f699144",
+      "date": "2026-11-02",
+      "subject": "6.0.0-alpha.6",
+      "files": 32,
+      "calls": 1,
+      "lines": 9446,
+      "linesSent": 1043,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 31,
+      "sha": "728056175a",
+      "date": "2026-11-06",
+      "subject": "fix(validation): case-normalize header schemas with a registered $id (#7183)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9457,
+      "linesSent": 529,
+      "changed": [
+        "lib/validation.js"
+      ]
+    },
+    {
+      "i": 32,
+      "sha": "6c14896e67",
+      "date": "2026-11-06",
+      "subject": "feat(route): identify generated HEAD routes in onRoute (#7155)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9458,
+      "linesSent": 725,
+      "changed": [
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 33,
+      "sha": "7e0c8febb2",
+      "date": "2026-11-13",
+      "subject": "fix(route): apply prefixTrailingSlash to HEAD routes declared explicitly",
+      "files": 32,
+      "calls": 1,
+      "lines": 9459,
+      "linesSent": 726,
+      "changed": [
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 34,
+      "sha": "6de5abedb2",
+      "date": "2026-11-21",
+      "subject": "fix: use \"URI Too Long\" as the error label for FST_ERR_MAX_PARAM_LENGTH (#7233)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9459,
+      "linesSent": 1043,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 35,
+      "sha": "eb0875825a",
+      "date": "2026-11-23",
+      "subject": "fix(logger): route all internal log lines through LogController (#7243)",
+      "files": 32,
+      "calls": 9,
+      "lines": 9655,
+      "linesSent": 4413,
+      "changed": [
+        "fastify.js",
+        "lib/four-oh-four.js",
+        "lib/head-route.js",
+        "lib/hooks.js",
+        "lib/log-controller.js",
+        "lib/reply.js",
+        "lib/route.js",
+        "lib/server.js",
+        "lib/wrap-thenable.js"
+      ]
+    },
+    {
+      "i": 36,
+      "sha": "2ada4bea78",
+      "date": "2026-11-24",
+      "subject": "fix: reject a handlerTimeout above the Node.js timer limit (#7217)",
+      "files": 32,
+      "calls": 3,
+      "lines": 9666,
+      "linesSent": 2480,
+      "changed": [
+        "lib/config-validator.js",
+        "lib/errors.js",
+        "lib/route.js"
+      ]
+    },
+    {
+      "i": 37,
+      "sha": "a94dc370a0",
+      "date": "2026-11-26",
+      "subject": "fix: configure the router with the validated boolean router options (#7250)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9682,
+      "linesSent": 1059,
+      "changed": [
+        "fastify.js"
+      ]
+    },
+    {
+      "i": 38,
+      "sha": "c38830f1c6",
+      "date": "2026-11-28",
+      "subject": "fix(server): do not crash when the interface list cannot be enumerated (#7270)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9693,
+      "linesSent": 451,
+      "changed": [
+        "lib/server.js"
+      ]
+    },
+    {
+      "i": 39,
+      "sha": "34402707b7",
+      "date": "2026-12-04",
+      "subject": "fix: key the serialization cache by httpStatus and contentType (#6990)",
+      "files": 32,
+      "calls": 1,
+      "lines": 9706,
+      "linesSent": 1112,
+      "changed": [
+        "lib/reply.js"
+      ]
+    }
+  ]
+}

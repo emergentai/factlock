@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Benchmarks: the replay now runs on any project listed in `bench/replay/projects.mjs`, with Express and Fastify added. `plan.mjs` predicts a replay's LLM calls and lines sent from git history at no cost; it matches jq's measured 719 → 49 calls exactly. Predicted savings: 81% of calls for Express, 95% for Fastify. jq's results moved to `bench/replay/results/jq/`.
+
 ### Changed
 
 - New logo, shown at the top of the README. Assets (mark, lockup, dark variants, app icon) are in `docs/assets/`.

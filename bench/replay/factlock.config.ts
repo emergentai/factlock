@@ -1,25 +1,25 @@
-// factlock replaying a real project's history: a security review of every hand-written C source
-// file of jq, commit by commit. See BENCHMARKS.md.
-import fs from 'node:fs';
-import path from 'node:path';
+// factlock replaying a real project's history: a security review of every reviewed source file,
+// commit by commit. The project comes from FACTLOCK_BENCH (default jq); see projects.mjs and
+// BENCHMARKS.md.
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'factlock';
+import { project } from './projects.mjs';
 import { security } from './security.ts';
 
-// Generated (bison/flex) and vendored files are not reviewed.
-const SKIP = new Set(['src/parser.c', 'src/lexer.c', 'src/jv_dtoa.c']);
+const p = project();
 
 export default defineConfig({
-  root: 'data/jq',
-  store: '../../.factlock',
+  root: `data/${p.name}`,
+  // One store per project, under bench/replay/.factlock/.
+  store: `../../.factlock/${p.name}`,
   targets: ({ root }) =>
-    fs
-      .readdirSync(path.join(root, 'src'))
-      .filter((f) => f.endsWith('.c'))
-      .map((f) => `src/${f}`)
-      .filter((f) => !SKIP.has(f))
+    execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+      .split('\n')
+      .filter(p.reviewed)
       .sort()
-      .map((id) => ({ id, kind: 'c-file' })),
+      .map((id) => ({ id, kind: 'source-file' })),
   checks: [security],
+  options: { language: p.language },
   budgetUsd: 10,
   concurrency: 8,
   model: process.env.FACTLOCK_MODEL,
