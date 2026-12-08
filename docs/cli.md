@@ -10,9 +10,11 @@ npx factlock <command> [options]
 
 | Command | What it does |
 |---|---|
-| `factlock init` | Write a starter `factlock.config.ts` (`.mts` outside ESM packages) with a sample check, and add `.factlock/` to `.gitignore`. |
+| `factlock init` | Write starter [markdown checks](markdown-checks.md) to `factlock/` and add `.factlock/` to `.gitignore`. `--template a,b` picks them (`security`, `docs`, `api`, `secrets`, `todo`; default `security,docs,secrets`), `--github` also writes `.github/workflows/factlock.yml`, and `--typescript` writes a TypeScript config with a sample check instead (`factlock.config.ts` in a `"type": "module"` package, else `factlock.config.mts`). |
 | `factlock run` | Re-run whatever changed, evaluate every check, record the run and print the report. |
-| `factlock report [run]` | Print a recorded run. Defaults to the latest. |
+| `factlock report [run]` | Print a recorded run in any `--format`. Defaults to the latest. |
+| `factlock checks` | List every check with the number of targets it covers, whether it uses an LLM, and where it is defined. |
+| `factlock eject <check>` | Write a markdown check out as an editable TypeScript check (`factlock/<check>.check.ts`). |
 | `factlock explain '<finding>'` | Show the evidence behind one finding: the cached results it rests on, the files they read, and the cited lines. |
 | `factlock runs` | List recent runs with their commit, status and LLM cost. |
 | `factlock baseline` | Accept the latest run's open findings as existing debt, in `factlock.baseline.json`. |
@@ -28,17 +30,26 @@ npx factlock <command> [options]
 | `--no-cache` | | Ignore cached results and redo everything. |
 | `--budget-usd <n>` | config, else `5` | Cap on LLM spend for the whole run. |
 | `--concurrency <n>` | config, else `4` | How many LLM calls run in parallel. |
+| `--backend <id>` | config, `FACTLOCK_BACKEND`, else `claude-code` | `claude-code`, `anthropic` or `openai`. See [Backends](backends.md). |
+| `--model <id>` | config, `FACTLOCK_MODEL`, else `claude-sonnet-5-5` | Model for LLM calls. |
+| `--ref <name>` | CI's branch, else git's | The branch recorded on the run, so later runs can compare against it. |
+| `--base-ref <name>` | | Compare with the latest run recorded on this branch: what is new, what was fixed. Used by `--fail-on new`, summaries and annotations. |
+| `--sarif <file>` | | Also write SARIF 2.1.0 for GitHub code scanning. |
+| `--summary <file>` | | Also write the pull request summary (markdown). |
+| `--format <f>`, `-o <file>` | `markdown` | Print the report as `markdown`, `json`, `sarif`, `summary` or `annotations`, to stdout or a file. |
 | `--extract-only <ids>` | | Run only these extractors and cache their results, without recording a run. Useful for warming the cache. |
 | `--option key=value` | | Pass a value to your checks as `ctx.options.key`. Repeatable. |
-| `--fail-on <level>` | `confirmed` | When to exit with code 1: on `confirmed` open findings, on any `open` finding, or `none`. |
+| `--fail-on <level>` | `confirmed` | When to exit with code 1: on `confirmed` open findings, on `new` confirmed findings (not in the `--base-ref` run, or first seen in this run), on any `open` finding, or `none`. |
 | `--quiet` | | No progress output. |
 
 ## Other options
 
 | Option | Commands | What it does |
 |---|---|---|
-| `--config <file>` | all | Use this config file instead of searching for one. |
-| `--json` | `run`, `report` | Print machine-readable JSON instead of markdown. |
+| `--config <file>` | all | Use this config file (or `factlock/` directory) instead of searching for one. |
+| `--json` | `run`, `report` | Same as `--format json`. |
+| `--format <f>` | `run`, `report` | `markdown`, `json`, `sarif`, `summary` (the PR comment) or `annotations` (GitHub workflow commands). |
+| `--base-ref <name>` | `run`, `report` | For `summary` and `annotations`: what changed relative to the latest run on this branch. |
 | `--run <id>` | `explain` | Explain a finding as of an earlier run. |
 | `--keep <n>` | `gc` | How many cached results to keep per extractor and input. Default `3`. |
 | `-v`, `--version` | | Print the version. |
@@ -53,6 +64,14 @@ npx factlock run > report.md
 ```
 
 With `--json`, stdout holds the run, a summary per check, every result and every finding (each with its `id` and an `isNew` flag).
+
+| Format | For |
+|---|---|
+| `markdown` | Reading in a terminal; every check, every open finding. |
+| `summary` | A pull request comment or job summary: new and fixed findings first, then cost and the LLM spend reuse avoided. |
+| `sarif` | GitHub code scanning and other SARIF tools. Every result carries a stable fingerprint of its finding id; waived and baselined findings are suppressed. |
+| `annotations` | GitHub Actions: one `::error`/`::warning`/`::notice` per new finding, at the line it cites. |
+| `json` | Dashboards and scripts. |
 
 ## Exit codes
 
@@ -83,6 +102,9 @@ npx factlock run --scope 'src/api/*' --budget-usd 1
 
 # Report only; never fail the build
 npx factlock run --fail-on none
+
+# A pull request: fail only on what it introduced, write the PR comment and SARIF
+npx factlock run --base-ref main --fail-on new --format summary -o summary.md --sarif factlock.sarif
 
 # Fail on anything open, including findings whose evidence didn't hold up
 npx factlock run --fail-on open

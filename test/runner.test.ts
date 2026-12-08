@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fileDep, sliceDep } from '../src/facts.ts';
-import { LlmError } from '../src/llm/claude-code.ts';
+import { LlmError } from '../src/llm/worker.ts';
 import type { Store } from '../src/store.ts';
 import type { Check, Extractor, ExtractResult, FactView, Finding, Target } from '../src/types.ts';
 import { harness, target } from './helpers.ts';

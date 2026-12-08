@@ -4,15 +4,34 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+factlock is now positioned as the incremental engine for continuous, custom LLM audits: audit the whole repo on every commit for the price of a diff.
+
 ### Added
 
-- Benchmarks: the replay now runs on any project listed in `bench/replay/projects.mjs`, with Express and Fastify added. `plan.mjs` predicts a replay's LLM calls and lines sent from git history at no cost; it matches jq's measured 719 → 49 calls exactly. Predicted savings: 81% of calls for Express, 95% for Fastify. jq's results moved to `bench/replay/results/jq/`.
+- **Markdown checks.** A check is one `factlock/<id>.md` file: front matter (`files`, `exclude`, `severity`, `tools`, `max-usd`) and a rule in plain English. One cached LLM call per file, keyed on the file, every other file the model read, and the rule. No config file needed. `pattern:` makes a free regex check, with `redact: true` for secrets. See [docs/markdown-checks.md](docs/markdown-checks.md).
+- `factlock init` writes starter checks: `--template security,docs,api,secrets,todo` (default `security,docs,secrets`); `--github` writes a workflow; `--typescript` writes the old TypeScript starter.
+- `factlock eject <id>` writes a markdown check out as an editable TypeScript check. `factlock checks` lists checks with their target counts.
+- **SARIF 2.1.0**: `report --format sarif` and `run --sarif <file>`. Stable fingerprints per finding id; waived and baselined findings are suppressed; resolved ones are left out so code scanning closes them.
+- **Pull request summary**: `--format summary`: new, fixed, still open, waived and baselined, the run's cost, and the LLM spend reuse avoided. `--base-ref <branch>` compares with the latest run recorded on that branch; every run records its branch (`--ref`, from CI or git).
+- **GitHub annotations**: `--format annotations` prints a workflow command per new finding.
+- `--fail-on new`: fail only on confirmed findings the change introduced.
+- **The GitHub Action** (`uses: emergentai/factlock@v0`): store caching across runs and from the base branch, a sticky PR comment, diff annotations, SARIF upload, job summary, outputs, and a free-checks-only mode when there is no credential (fork pull requests).
+- **Backends**: `--backend anthropic` (the Claude API through `@anthropic-ai/sdk`, an optional peer dependency) and `--backend openai` (any OpenAI-compatible API: OpenAI, Gemini, OpenRouter, Ollama, LiteLLM, vLLM, Azure), beside the default `claude-code`. The API backends run factlock's own read-only tools, sandboxed to the root, so read-set evidence tracking works the same everywhere. `--model`, config `backend`, `FACTLOCK_BACKEND`, `FACTLOCK_PRICE`, `FACTLOCK_EFFORT`.
+- **Spend avoided**: each run records LLM calls made and reused and the cost of the reused answers; `run`, `runs` and the summary show it.
+- `askLLM`, `runWorker`, and exports for markdown checks, outputs, globs and file listing.
+- A Claude Code plugin and marketplace (`/plugin install factlock --marketplace emergentai/factlock`): `/factlock:audit`, `/factlock:new-check`, and a skill for writing and triaging checks.
+- Examples: `markdown-checks` (doc drift and a pattern check, no code) and `api-audit` (every API operation as its own target).
+- Benchmarks: measured replays of Express and Fastify, and a stability measure (findings that appear or vanish on files a commit did not change: none). The replay runs on any project in `bench/replay/projects.mjs`, and `plan.mjs` predicts a replay's calls from git history for free.
 
 ### Changed
 
-- New logo, shown at the top of the README. Assets (mark, lockup, dark variants, app icon) are in `docs/assets/`.
-- README: the plain-text diagram in "How it works" is now an SVG image (light and dark), which renders everywhere, including GitHub mobile and npm, undefined jargon is gone, and "When to use it" lists five concrete use cases. The CLI reference moved to [docs/cli.md](docs/cli.md), and the Claude section to [docs/llm-extractors.md](docs/llm-extractors.md).
-- Documentation rewrite: a new README with real CLI output, a [configuration reference](docs/configuration.md), a docs index, and corrected guides (changing the model does not need a `version` bump; it is already part of the cache key).
+- `askClaude` is now `askLLM` and runs on the run's backend; `askClaude` and `runClaude` remain as aliases. `RunClaudeArgs` is `WorkerArgs`.
+- `Ctx` has `backend`. LLM cache keys include the backend when it is not `claude-code`, so existing caches stay valid.
+- `targets` and `checks` are optional in a config when markdown checks are present.
+- README and docs rewritten around the three lead use cases, the GitHub surface and the benchmarks.
+- New logo; the "How it works" diagram is an SVG image (light and dark).
 
 ## [0.1.2] - 2026-12-03
 
@@ -39,6 +58,7 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/emergentai/factlock/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/emergentai/factlock/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/emergentai/factlock/releases/tag/v0.1.1

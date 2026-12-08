@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  askClaude,
+  askLLM,
   type Check,
   defineConfig,
   type Extractor,
@@ -80,7 +80,7 @@ const judge: Extractor<Verdicts> = {
       'If you need a helper it calls, you may read that file too.',
       `Cite evidence as ${file}:<line>.`,
     ].join('\n');
-    const r = await askClaude<Verdicts>(ctx, {
+    const r = await askLLM<Verdicts>(ctx, {
       name: `doc-judge/${file}`,
       prompt,
       schema: SCHEMA,

@@ -81,6 +81,8 @@ export interface Ctx {
   previousPayload<P = unknown>(extractor: string, subject: string): P | undefined;
   /** Model for LLM workers (config `model`, `FACTLOCK_MODEL`, or the default). */
   model: string;
+  /** LLM backend: `claude-code` (default), `anthropic` or `openai`. */
+  backend: string;
 }
 
 export interface ExtractResult<P = unknown> {

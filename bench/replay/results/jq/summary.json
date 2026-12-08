@@ -25,6 +25,10 @@
     "llmCalls": 0.932,
     "costUsd": 0.86
   },
+  "stability": {
+    "findingChangesOnChangedFiles": 134,
+    "findingChangesOnUnchangedFiles": 0
+  },
   "rows": [
     {
       "i": 0,

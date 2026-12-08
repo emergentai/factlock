@@ -7,7 +7,7 @@ A check answers one question about every target: "does this endpoint validate it
 
 Keeping the two apart is what makes factlock incremental: you can rewrite `evaluate` as often as you like without paying to re-extract anything.
 
-> The complete runnable versions of everything below are in [`examples/`](../examples/README.md).
+> Runnable example checks are in [`examples/`](../examples/README.md). Most checks can start as [markdown checks](markdown-checks.md); write one in TypeScript when it needs a code stage.
 
 ## Targets and subjects
 
