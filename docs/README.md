@@ -1,12 +1,14 @@
 # factlock documentation
 
-New here? Start with the [README](../README.md): it gets a check running in two minutes.
+New here? Start with the [README](../README.md): it gets checks running in a minute.
 
 ## Guides
 
+- **[Markdown checks](markdown-checks.md)**: a custom LLM audit in one markdown file: format, caching, writing rules that work, and ejecting to TypeScript.
+- **[Running in CI](ci.md)**: the GitHub Action (PR comment, annotations, SARIF), any other CI, and adopting factlock on an existing codebase.
+- **[Backends](backends.md)**: Claude Code, the Claude API, or any OpenAI-compatible API, and how the budget works.
 - **[Writing checks](writing-checks.md)**: targets and subjects, declaring dependencies, stages, findings, status, and testing a check.
-- **[Using Claude in checks](llm-extractors.md)**: a complete two-stage example, `askClaude`, how Claude is sandboxed, writing prompts that cache well, and using another provider.
-- **[Running in CI](ci.md)**: a complete GitHub Actions workflow, PR comments, and adopting factlock on an existing codebase.
+- **[LLM steps in TypeScript checks](llm-extractors.md)**: a complete two-stage example, `askLLM`, how workers are sandboxed, and writing prompts that cache well.
 
 ## Reference
 
@@ -16,8 +18,8 @@ New here? Start with the [README](../README.md): it gets a check running in two 
 
 ## Background
 
-- **[Benchmarks](../BENCHMARKS.md)**: replaying 40 commits of jq, with method and caveats.
+- **[Benchmarks](../BENCHMARKS.md)**: replaying 40 commits each of jq, Express and Fastify, with method, stability and caveats.
 - **[Security](../SECURITY.md)**: what LLM workers can read, and how to report a vulnerability.
-- **[Examples](../examples/README.md)**: a code-only check and an LLM check, both runnable.
+- **[Examples](../examples/README.md)**: markdown checks, a per-operation API audit, a code-only check and an LLM check, all runnable.
 
 Something missing or wrong? [Open an issue](https://github.com/emergentai/factlock/issues/new/choose) or send a pull request; docs fixes are always welcome.

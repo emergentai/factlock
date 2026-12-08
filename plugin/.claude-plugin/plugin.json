@@ -1,0 +1,10 @@
+{
+  "name": "factlock",
+  "version": "0.2.0",
+  "description": "Write, run and triage continuous LLM audits with factlock: markdown checks that re-run only what changed, with evidence-checked findings, SARIF and a PR summary.",
+  "author": { "name": "EmergentAI", "url": "https://github.com/emergentai" },
+  "homepage": "https://github.com/emergentai/factlock",
+  "repository": "https://github.com/emergentai/factlock",
+  "license": "MIT",
+  "keywords": ["audit", "security", "code-review", "ci", "sarif"]
+}

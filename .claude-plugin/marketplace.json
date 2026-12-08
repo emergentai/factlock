@@ -1,0 +1,15 @@
+{
+  "name": "factlock",
+  "description": "factlock: continuous, custom LLM code audits that re-run only what changed.",
+  "owner": {
+    "name": "EmergentAI",
+    "url": "https://github.com/emergentai"
+  },
+  "plugins": [
+    {
+      "name": "factlock",
+      "source": "./plugin",
+      "description": "Write, run and triage continuous LLM audits: markdown checks that re-run only what changed, with evidence-checked findings."
+    }
+  ]
+}

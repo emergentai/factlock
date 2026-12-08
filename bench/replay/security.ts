@@ -1,4 +1,5 @@
 // The check the replay runs: a one-call-per-file security review with the code in the prompt.
+// The language comes from ctx.options.language (set per project in factlock.config.ts).
 // Stage 1 (code) reads the file; stage 2 (LLM) reviews it. `evaluate` marks a finding unconfirmed
 // when the line it cites is not in the file.
 import fs from 'node:fs';
@@ -42,13 +43,14 @@ const source: Extractor<Source> = {
 };
 
 // A generic security-review prompt, adapted from the one in the CASTLE paper (arXiv 2503.09433).
-const PROMPT = `You are a professional security analyst reviewing C code for vulnerabilities.
+// With language C it is exactly the prompt the jq results were measured with.
+const prompt = (language: string) => `You are a professional security analyst reviewing ${language} code for vulnerabilities.
 List the vulnerabilities you find. For each one give its severity, the line number, the CWE number, a short message, and the exact content of that line.
 If you did not find any vulnerabilities, return an empty list.
 If you don't know the CWE number, set "cwe": 0.
 
 You get 5 points for each vulnerability you find, but get -1 for all false positives you report.
-Now, review the following C code and return your response:
+Now, review the following ${language} code and return your response:
 
 `;
 
@@ -87,7 +89,7 @@ const review: Extractor<Review> = {
     const code = facts.get<Source>('source', file)?.payload.lines.join('\n') ?? '';
     return askClaude<Review>(ctx, {
       name: `security-review/${file}`,
-      prompt: PROMPT + code,
+      prompt: prompt(ctx.options.language ?? 'C') + code,
       schema: SCHEMA,
       tools: 'none',
       maxUsd: 0.5,

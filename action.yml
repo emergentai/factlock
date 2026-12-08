@@ -1,0 +1,238 @@
+name: factlock audit
+description: Audit your whole repo on every commit for the price of a diff. Custom LLM checks that re-run only what changed, with SARIF and a PR summary.
+author: EmergentAI
+branding:
+  icon: lock
+  color: green
+
+inputs:
+  anthropic-api-key:
+    description: Claude API key, for the claude-code and anthropic backends. Use this or claude-code-oauth-token.
+    required: false
+  claude-code-oauth-token:
+    description: Claude Code OAuth token (from `claude setup-token`), for the claude-code backend.
+    required: false
+  openai-api-key:
+    description: API key for the openai backend (any OpenAI-compatible API).
+    required: false
+  openai-base-url:
+    description: Base URL for the openai backend, e.g. https://generativelanguage.googleapis.com/v1beta/openai
+    required: false
+  backend:
+    description: "LLM backend: claude-code, anthropic or openai."
+    default: claude-code
+  model:
+    description: Model for LLM checks. Default factlock's (claude-sonnet-5-5).
+    default: ''
+  budget-usd:
+    description: Hard cap on LLM spend for one run, in USD.
+    default: '2'
+  concurrency:
+    description: Parallel LLM workers.
+    default: '4'
+  checks:
+    description: Comma-separated check ids to run. Default all.
+    default: ''
+  fail-on:
+    description: "Fail the job on: new (confirmed findings this change introduced; default), confirmed (any open confirmed finding), open, or none."
+    default: new
+  working-directory:
+    description: Directory that holds the factlock config or the factlock/ checks directory.
+    default: '.'
+  comment:
+    description: Post the summary as one sticky pull request comment.
+    default: 'true'
+  sarif:
+    description: Upload SARIF to GitHub code scanning (needs security-events write; private repos need GitHub Code Security).
+    default: 'true'
+  annotations:
+    description: Annotate the diff with new findings.
+    default: 'true'
+  cache:
+    description: Keep the result store between runs with actions/cache. This is what makes reruns cheap.
+    default: 'true'
+  factlock-version:
+    description: Run this npm version of factlock instead of the action's own source.
+    default: ''
+  claude-code-version:
+    description: npm version of @anthropic-ai/claude-code to install for the claude-code backend.
+    default: latest
+  github-token:
+    description: Token for the PR comment.
+    default: ${{ github.token }}
+
+outputs:
+  new:
+    description: Number of new findings.
+    value: ${{ steps.run.outputs.new }}
+  open:
+    description: Number of open findings.
+    value: ${{ steps.run.outputs.open }}
+  cost-usd:
+    description: LLM spend of this run.
+    value: ${{ steps.run.outputs.cost }}
+  avoided-usd:
+    description: LLM spend this run avoided by reusing earlier answers.
+    value: ${{ steps.run.outputs.avoided }}
+  sarif-file:
+    description: Path of the SARIF file.
+    value: ${{ steps.run.outputs.sarif }}
+  summary-file:
+    description: Path of the markdown summary.
+    value: ${{ steps.run.outputs.summary }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
+    - name: Install factlock
+      shell: bash
+      env:
+        VERSION: ${{ inputs.factlock-version }}
+        BACKEND: ${{ inputs.backend }}
+        CLAUDE_VERSION: ${{ inputs.claude-code-version }}
+      run: |
+        set -euo pipefail
+        if [ -n "$VERSION" ]; then
+          npm install -g --no-audit --no-fund "factlock@$VERSION"
+          echo "FACTLOCK_BIN=factlock" >> "$GITHUB_ENV"
+        else
+          (cd "$GITHUB_ACTION_PATH" && npm ci --no-audit --no-fund --loglevel=error && npm run build --silent)
+          echo "FACTLOCK_BIN=node $GITHUB_ACTION_PATH/dist/cli.js" >> "$GITHUB_ENV"
+        fi
+        if [ "$BACKEND" = "claude-code" ]; then
+          npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_VERSION"
+          # Newer npm skips install scripts it hasn't been told to allow; Claude Code needs its own.
+          if ! claude --version >/dev/null 2>&1; then
+            (cd "$(npm root -g)/@anthropic-ai/claude-code" && node install.cjs)
+          fi
+          claude --version
+        elif [ "$BACKEND" = "anthropic" ] && [ -n "$VERSION" ]; then
+          npm install -g --no-audit --no-fund @anthropic-ai/sdk
+        fi
+
+    - name: Restore the factlock store
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.working-directory }}/.factlock
+        key: factlock-${{ runner.os }}-${{ inputs.working-directory }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: factlock-${{ runner.os }}-${{ inputs.working-directory }}-
+
+    - name: Run factlock
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-code-oauth-token }}
+        OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        OPENAI_BASE_URL: ${{ inputs.openai-base-url }}
+        FACTLOCK_LINK_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        BACKEND: ${{ inputs.backend }}
+        MODEL: ${{ inputs.model }}
+        BUDGET: ${{ inputs.budget-usd }}
+        CONCURRENCY: ${{ inputs.concurrency }}
+        CHECKS: ${{ inputs.checks }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        ANNOTATE: ${{ inputs.annotations }}
+      run: |
+        set -uo pipefail
+        [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
+        [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && unset CLAUDE_CODE_OAUTH_TOKEN
+        [ -z "$OPENAI_BASE_URL" ] && unset OPENAI_BASE_URL
+        REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+        BASE="${GITHUB_BASE_REF:-}"
+        OUT="$RUNNER_TEMP/factlock"
+        mkdir -p "$OUT"
+        args=(run --ref "$REF" --fail-on "$FAIL_ON" --backend "$BACKEND" --budget-usd "$BUDGET" --concurrency "$CONCURRENCY"
+              --format summary -o "$OUT/summary.md" --sarif "$OUT/factlock.sarif")
+        [ -n "$BASE" ] && args+=(--base-ref "$BASE")
+        [ -n "$MODEL" ] && args+=(--model "$MODEL")
+        [ -n "$CHECKS" ] && args+=(--checks "$CHECKS")
+        # No credential for the backend (e.g. a pull request from a fork): run the free code
+        # checks, and keep the last answers of LLM checks instead of failing every call.
+        has_key=1
+        case "$BACKEND" in
+          claude-code) [ -z "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && has_key=0 ;;
+          anthropic) [ -z "${ANTHROPIC_API_KEY:-}" ] && has_key=0 ;;
+          openai) [ -z "${OPENAI_API_KEY:-}${OPENAI_BASE_URL:-}" ] && has_key=0 ;;
+        esac
+        if [ "$has_key" = 0 ]; then
+          echo "::warning title=factlock::No credential for the $BACKEND backend: LLM checks keep their last results. Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a repository secret."
+          args+=(--budget-usd 0)
+        fi
+        $FACTLOCK_BIN "${args[@]}"
+        code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        if [ ! -f "$OUT/summary.md" ]; then
+          echo "::error title=factlock::factlock did not record a run (exit $code); see the log above"
+          exit 0
+        fi
+        cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$ANNOTATE" = "true" ]; then
+          $FACTLOCK_BIN report --format annotations ${BASE:+--base-ref "$BASE"} || true
+        fi
+        $FACTLOCK_BIN report --json > "$OUT/report.json"
+        node -e '
+          const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+          const open = d.findings.filter((f) => f.state === "open");
+          const s = d.run.params.stats || {};
+          const out = [
+            `new=${open.filter((f) => f.isNew).length}`,
+            `open=${open.length}`,
+            `cost=${d.run.llmCostUsd.toFixed(4)}`,
+            `avoided=${(s.avoidedUsd || 0).toFixed(4)}`,
+          ];
+          require("fs").appendFileSync(process.env.GITHUB_OUTPUT, out.join("\n") + "\n");
+        ' "$OUT/report.json"
+        echo "sarif=$OUT/factlock.sarif" >> "$GITHUB_OUTPUT"
+        echo "summary=$OUT/summary.md" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      if: always() && inputs.comment == 'true' && github.event_name == 'pull_request' && steps.run.outputs.summary != ''
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        BODY: ${{ steps.run.outputs.summary }}
+      run: |
+        set -euo pipefail
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+          --jq '.[] | select(.body | startswith("<!-- factlock-summary -->")) | .id' | tail -1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$BODY" > /dev/null
+        else
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$BODY" > /dev/null
+        fi
+
+    - name: Upload SARIF to code scanning
+      if: always() && inputs.sarif == 'true' && steps.run.outputs.sarif != ''
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.run.outputs.sarif }}
+        category: factlock
+
+    - name: Save the factlock store
+      if: always() && inputs.cache == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.working-directory }}/.factlock
+        key: factlock-${{ runner.os }}-${{ inputs.working-directory }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Result
+      if: always()
+      shell: bash
+      env:
+        CODE: ${{ steps.run.outputs.code }}
+      run: |
+        case "$CODE" in
+          0) echo "factlock: passed" ;;
+          1) echo "::error title=factlock::findings at or above --fail-on; see the summary"; exit 1 ;;
+          *) echo "::error title=factlock::factlock failed to run (exit $CODE)"; exit 1 ;;
+        esac

@@ -15,10 +15,17 @@ Every slow step is an **extractor**, and its output is a **Fact** stored with th
 | `src/facts.ts` | The run's Fact view, dependency helpers (`fileDep`, `sliceDep`, `pinnedDep`), and `DepChecker`, which decides whether a stored Fact is still valid. |
 | `src/store.ts` | The SQLite index and the blob files. |
 | `src/waivers.ts` | Waivers (with expiry) and the baseline file. |
-| `src/llm/claude-code.ts` | The Claude Code worker: process handling, budget reservation, and `askClaude`. |
+| `src/llm/worker.ts` | What every backend shares: worker arguments and results, budget reservation, prices. |
+| `src/llm/ask.ts` | `runWorker` (dispatch to a backend, inside the budget) and `askLLM` (a worker call as a ready-to-store extractor result). |
+| `src/llm/claude-code.ts` | The `claude-code` backend: a headless `claude -p` process and its event stream. |
+| `src/llm/api.ts` | The `anthropic` and `openai` backends: factlock's own agent loop with read-only tools sandboxed to the root. |
 | `src/llm/evidence.ts` | Which files a worker saw, and which of its citations cannot be trusted. |
+| `src/markdown.ts` | Markdown checks: parsing `factlock/*.md`, the LLM and pattern checks built from them, and `eject`. |
+| `src/files.ts` | Listing a project's files (what git doesn't ignore) and globs. |
 | `src/report.ts` | Markdown and JSON reports, and `explain`. |
-| `src/config.ts`, `src/cli.ts` | Loading `factlock.config.ts` and the command line. |
+| `src/output.ts` | SARIF, the pull request summary (what changed against a base run), and GitHub annotations. |
+| `src/templates.ts` | The starter checks and workflow `init` writes. |
+| `src/config.ts`, `src/cli.ts` | Loading the config (or a `factlock/` directory alone) and the command line. |
 | `src/util.ts`, `src/git.ts`, `src/progress.ts` | Hashing and stable JSON, the current commit, and the progress bar. |
 
 ## A run
@@ -64,7 +71,7 @@ A Fact is keyed by `(extractor, version, subject)` and stored with its deps:
 | `slice` | `<extractor>/<subject>#<dot.path>` and the hash of that part of the upstream payload in this run | that part hashes the same |
 | `pinned` | an immutable external ref (a time window, a dataset version) | always |
 
-For each subject the runner takes the **newest stored Fact whose deps all match** (`newestValid`). That is why a warm rerun costs nothing, why a revert is a cache hit, and why bumping `version` forces re-extraction. For `llm` extractors the stored version is `<version>@<model>`, so changing the model re-extracts too. A Fact built on a slice of a stale upstream is itself stale (`slicesFresh`), even when its own hashes match.
+For each subject the runner takes the **newest stored Fact whose deps all match** (`newestValid`). That is why a warm rerun costs nothing, why a revert is a cache hit, and why bumping `version` forces re-extraction. For `llm` extractors the stored version is `<version>@<model>` on the default `claude-code` backend and `<version>@<backend>:<model>` on the others, so changing the model or the backend re-extracts too. A Fact built on a slice of a stale upstream is itself stale (`slicesFresh`), even when its own hashes match.
 
 `ctx.previousPayload(extractor, subject)` hands an extractor the newest payload of any version, valid or not, as a hint for a worker ("here is what you said last time; confirm or correct it"). It is deliberately not a dep.
 
@@ -183,6 +190,11 @@ The schema version lives in `PRAGMA user_version`. A store written by a newer fa
 | To change | Look at |
 |---|---|
 | What counts as a valid cached Fact | `DepChecker` in `src/facts.ts` |
-| Scheduling, budget, fallback | `execute()` in `src/runner.ts`, `reserve()` in `src/llm/claude-code.ts` |
+| Scheduling, budget, fallback | `execute()` in `src/runner.ts`, `reserve()` in `src/llm/worker.ts` |
 | A table or column | `SCHEMA` in `src/store.ts`; bump `SCHEMA_VERSION` and add a migration |
-| How a worker is started | `startWorker()` in `src/llm/claude-code.ts` |
+| How a worker is started | `runWorker()` in `src/llm/ask.ts` dispatches to `runClaudeCode()` in `src/llm/claude-code.ts`, or `runAnthropic()` / `runOpenAi()` in `src/llm/api.ts` |
+
+## Comparing with a base branch
+
+Every run records the branch it ran on (`params.ref`) and its reuse statistics (`params.stats`: LLM calls made and reused, and the spend reuse avoided, summed from the stored cost of each reused Fact). `--base-ref main` finds the latest run recorded on `main` in the same store and compares finding ids: new is open now and not open, waived or baselined there; fixed is open there, gone now, on a target this run covered. In CI the store a pull request restores descends from its base branch's, so that run is there.
+

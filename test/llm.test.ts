@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { askClaude, LlmError, runClaude } from '../src/llm/claude-code.ts';
+import { askClaude, runClaude } from '../src/llm/ask.ts';
+import { LlmError } from '../src/llm/worker.ts';
 import { collectSeenFiles, newSeenFiles, untrustedCitations } from '../src/llm/evidence.ts';
 import type { Budget, Ctx } from '../src/types.ts';
 import { tmpDir } from './helpers.ts';
@@ -178,6 +179,7 @@ describe('askClaude', () => {
     budget: { limitUsd: 5, spentUsd: 0, stopped: null },
     log: () => {},
     previousPayload: () => undefined,
+    backend: 'claude-code',
     model: 'm',
   });
 

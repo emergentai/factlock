@@ -101,6 +101,8 @@ export interface StoredFact {
   extractorVersion: string;
   subject: string;
   status: 'ok' | 'suspect';
+  /** What producing it cost (LLM Facts). */
+  costUsd: number;
   deps: Dep[];
 }
 
@@ -136,6 +138,9 @@ export class Store {
 
   static async open(dir: string): Promise<Store> {
     fs.mkdirSync(path.join(dir, 'facts'), { recursive: true });
+    // Keeps the store out of git and out of LLM workers' searches (ripgrep honours it).
+    const ignore = path.join(dir, '.gitignore');
+    if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '*\n');
     const { DatabaseSync } = await importSqlite();
     const db = new DatabaseSync(path.join(dir, 'factlock.db'));
     db.exec('PRAGMA journal_mode = WAL;');
@@ -194,7 +199,7 @@ export class Store {
   facts(extractor: string, version: string, subject: string): StoredFact[] {
     const rows = this.db
       .prepare(
-        'SELECT id, blob, extractor, extractor_version, subject, status FROM facts WHERE extractor = ? AND extractor_version = ? AND subject = ? ORDER BY id DESC',
+        'SELECT id, blob, extractor, extractor_version, subject, status, cost_usd FROM facts WHERE extractor = ? AND extractor_version = ? AND subject = ? ORDER BY id DESC',
       )
       .all(extractor, version, subject) as {
       id: number;
@@ -203,6 +208,7 @@ export class Store {
       extractor_version: string;
       subject: string;
       status: 'ok' | 'suspect';
+      cost_usd: number;
     }[];
     const depStmt = this.db.prepare(
       'SELECT type, ref, hash FROM fact_deps WHERE fact_id = ? ORDER BY type, ref',
@@ -214,6 +220,7 @@ export class Store {
       extractorVersion: r.extractor_version,
       subject: r.subject,
       status: r.status,
+      costUsd: r.cost_usd ?? 0,
       deps: depStmt.all(r.id) as unknown as Dep[],
     }));
   }
@@ -321,6 +328,7 @@ export class Store {
       extractorVersion: f.version,
       subject: f.subject,
       status: f.status,
+      costUsd: f.costUsd ?? 0,
       deps,
     };
   }

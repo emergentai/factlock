@@ -1,0 +1,574 @@
+{
+  "project": "jq",
+  "head": "3d3ee5a68494dfa13844510c0e1d7992a2058a34",
+  "window": {
+    "from": "2026-04-24",
+    "to": "2026-11-02",
+    "commits": 40
+  },
+  "coldRun": {
+    "files": 18,
+    "lines": 13134
+  },
+  "replayedCommits": 39,
+  "fullReviewEveryCommit": {
+    "calls": 719,
+    "linesSent": 526037
+  },
+  "factlock": {
+    "calls": 49,
+    "linesSent": 64474
+  },
+  "predictedSavings": {
+    "llmCalls": 0.932,
+    "linesSent": 0.877
+  },
+  "rows": [
+    {
+      "i": 0,
+      "sha": "5a015deae3",
+      "date": "2026-04-24",
+      "subject": "Fix NUL truncation in program files loaded with -f",
+      "files": 18,
+      "calls": 18,
+      "lines": 13134,
+      "linesSent": 13134,
+      "changed": [
+        "src/builtin.c",
+        "src/bytecode.c",
+        "src/compile.c",
+        "src/execute.c",
+        "src/inject_errors.c",
+        "src/jq_test.c",
+        "src/jv.c",
+        "src/jv_alloc.c",
+        "src/jv_aux.c",
+        "src/jv_dtoa_tsd.c",
+        "src/jv_file.c",
+        "src/jv_parse.c",
+        "src/jv_print.c",
+        "src/jv_unicode.c",
+        "src/linker.c",
+        "src/locfile.c",
+        "src/main.c",
+        "src/util.c"
+      ]
+    },
+    {
+      "i": 1,
+      "sha": "63751f8a9f",
+      "date": "2026-04-26",
+      "subject": "Fix signed-int overflow in `tokenadd` to prevent buffer overflow",
+      "files": 18,
+      "calls": 1,
+      "lines": 13138,
+      "linesSent": 919,
+      "changed": [
+        "src/jv_parse.c"
+      ]
+    },
+    {
+      "i": 2,
+      "sha": "33d7bce321",
+      "date": "2026-05-05",
+      "subject": "Avoid stack overflow when freeing deeply nested values",
+      "files": 18,
+      "calls": 1,
+      "lines": 13147,
+      "linesSent": 2134,
+      "changed": [
+        "src/jv.c"
+      ]
+    },
+    {
+      "i": 3,
+      "sha": "532ccea608",
+      "date": "2026-05-05",
+      "subject": "Limit recursive object merge depth to prevent stack overflow",
+      "files": 18,
+      "calls": 1,
+      "lines": 13168,
+      "linesSent": 2155,
+      "changed": [
+        "src/jv.c"
+      ]
+    },
+    {
+      "i": 4,
+      "sha": "9761ceb7d6",
+      "date": "2026-05-06",
+      "subject": "Reject numeric literals longer than DEC_MAX_DIGITS (999999999)",
+      "files": 18,
+      "calls": 2,
+      "lines": 13175,
+      "linesSent": 2601,
+      "changed": [
+        "src/jv.c",
+        "src/jv_print.c"
+      ]
+    },
+    {
+      "i": 5,
+      "sha": "9d223f153c",
+      "date": "2026-05-09",
+      "subject": "Reject embedded NUL bytes in module import paths",
+      "files": 18,
+      "calls": 2,
+      "lines": 13183,
+      "linesSent": 1855,
+      "changed": [
+        "src/compile.c",
+        "src/linker.c"
+      ]
+    },
+    {
+      "i": 6,
+      "sha": "f58787c418",
+      "date": "2026-05-11",
+      "subject": "Detect circular module imports to prevent stack overflow",
+      "files": 18,
+      "calls": 1,
+      "lines": 13202,
+      "linesSent": 477,
+      "changed": [
+        "src/linker.c"
+      ]
+    },
+    {
+      "i": 7,
+      "sha": "7122866869",
+      "date": "2026-05-22",
+      "subject": "Guard deep structural equality and comparison recursion (#3539)",
+      "files": 18,
+      "calls": 3,
+      "lines": 13332,
+      "linesSent": 5173,
+      "changed": [
+        "src/builtin.c",
+        "src/jv.c",
+        "src/jv_aux.c"
+      ]
+    },
+    {
+      "i": 8,
+      "sha": "a829f678f3",
+      "date": "2026-05-23",
+      "subject": "Fix one-byte over-read in BASE64_DECODE_TABLE (#3547)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13342,
+      "linesSent": 2150,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 9,
+      "sha": "df924eae91",
+      "date": "2026-05-23",
+      "subject": "Fix undefined pointer arithmetic in UTF-8 helpers",
+      "files": 18,
+      "calls": 1,
+      "lines": 13343,
+      "linesSent": 139,
+      "changed": [
+        "src/jv_unicode.c"
+      ]
+    },
+    {
+      "i": 10,
+      "sha": "e987df0d46",
+      "date": "2026-06-08",
+      "subject": "Fix heap-buffer-overflow in raw file loading",
+      "files": 18,
+      "calls": 1,
+      "lines": 13345,
+      "linesSent": 84,
+      "changed": [
+        "src/jv_file.c"
+      ]
+    },
+    {
+      "i": 11,
+      "sha": "46d1da3094",
+      "date": "2026-06-16",
+      "subject": "Tighten string length bounds and propagate invalid jv in implode",
+      "files": 18,
+      "calls": 2,
+      "lines": 13347,
+      "linesSent": 4336,
+      "changed": [
+        "src/builtin.c",
+        "src/jv.c"
+      ]
+    },
+    {
+      "i": 12,
+      "sha": "579e6f76cf",
+      "date": "2026-07-02",
+      "subject": "Cast char to unsigned char before passing to isspace (#3574)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13347,
+      "linesSent": 730,
+      "changed": [
+        "src/main.c"
+      ]
+    },
+    {
+      "i": 13,
+      "sha": "f1f39b42e3",
+      "date": "2026-07-19",
+      "subject": "Advance past the whole codepoint after a zero-width regex match (#3586)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13353,
+      "linesSent": 2157,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 14,
+      "sha": "fbee8f48ba",
+      "date": "2026-08-24",
+      "subject": "Reject raw NUL bytes in the parser instead of silently truncating tokens (#3606)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13358,
+      "linesSent": 924,
+      "changed": [
+        "src/jv_parse.c"
+      ]
+    },
+    {
+      "i": 15,
+      "sha": "17b411837d",
+      "date": "2026-08-24",
+      "subject": "Fix strftime-related functions on NetBSD. (#3579)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13364,
+      "linesSent": 2163,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 16,
+      "sha": "6aeafff056",
+      "date": "2026-09-18",
+      "subject": "Fix gmtime and localtime on negative timestamps with fractional seconds (#3634)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13364,
+      "linesSent": 2163,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 17,
+      "sha": "dd409de28d",
+      "date": "2026-09-18",
+      "subject": "Use WriteConsoleW() in priv_fwrite() too (#3607)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13341,
+      "linesSent": 420,
+      "changed": [
+        "src/jv_print.c"
+      ]
+    },
+    {
+      "i": 18,
+      "sha": "e371bfaa92",
+      "date": "2026-09-18",
+      "subject": "Implement `range/3` in C for consistent error handling (#3267)",
+      "files": 18,
+      "calls": 2,
+      "lines": 13344,
+      "linesSent": 3514,
+      "changed": [
+        "src/builtin.c",
+        "src/execute.c"
+      ]
+    },
+    {
+      "i": 19,
+      "sha": "12cdd950e9",
+      "date": "2026-09-18",
+      "subject": "Register imported libraries in dependency order (#3620)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13351,
+      "linesSent": 484,
+      "changed": [
+        "src/linker.c"
+      ]
+    },
+    {
+      "i": 20,
+      "sha": "df24981307",
+      "date": "2026-09-19",
+      "subject": "Fix reduce to preserve its input across init backtracking (#3633)",
+      "files": 18,
+      "calls": 2,
+      "lines": 13345,
+      "linesSent": 2744,
+      "changed": [
+        "src/compile.c",
+        "src/execute.c"
+      ]
+    },
+    {
+      "i": 21,
+      "sha": "32580f5d83",
+      "date": "2026-09-25",
+      "subject": "Prefer getentropy() over arc4random() to seed the string hash (#3629)",
+      "files": 18,
+      "calls": 1,
+      "lines": 13350,
+      "linesSent": 2190,
+      "changed": [
+        "src/jv.c"
+      ]
+    },
+    {
+      "i": 22,
+      "sha": "a19efdd45d",
+      "date": "2026-10-06",
+      "subject": "Parse `?//` as `?` and `//` outside destructuring patterns (#3593)",
+      "files": 18,
+      "calls": 0,
+      "lines": 13350,
+      "linesSent": 0,
+      "changed": []
+    },
+    {
+      "i": 23,
+      "sha": "fd25c3e720",
+      "date": "2026-10-08",
+      "subject": "Parse the full ISO 8601 grammar in `fromdateiso8601` (#3617)",
+      "files": 19,
+      "calls": 2,
+      "lines": 13705,
+      "linesSent": 2516,
+      "changed": [
+        "src/builtin.c",
+        "src/iso8601.c"
+      ]
+    },
+    {
+      "i": 24,
+      "sha": "e001deb4cf",
+      "date": "2026-10-08",
+      "subject": "Strip UTF-8 BOM at the start of each input file (#3657)",
+      "files": 19,
+      "calls": 3,
+      "lines": 13700,
+      "linesSent": 2261,
+      "changed": [
+        "src/jv_file.c",
+        "src/jv_parse.c",
+        "src/util.c"
+      ]
+    },
+    {
+      "i": 25,
+      "sha": "a8e6d5f871",
+      "date": "2026-10-09",
+      "subject": "Fix undefined behavior on out-of-range array index in has() and del() (#3560)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13704,
+      "linesSent": 853,
+      "changed": [
+        "src/jv_aux.c"
+      ]
+    },
+    {
+      "i": 26,
+      "sha": "04042494cf",
+      "date": "2026-10-10",
+      "subject": "Exit with the given status for negative `halt_error` codes (#3660)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13708,
+      "linesSent": 734,
+      "changed": [
+        "src/main.c"
+      ]
+    },
+    {
+      "i": 27,
+      "sha": "a5323a369c",
+      "date": "2026-10-10",
+      "subject": "Fix assertion failure on too many parameters in a nested function (#3663)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13714,
+      "linesSent": 1404,
+      "changed": [
+        "src/compile.c"
+      ]
+    },
+    {
+      "i": 28,
+      "sha": "b904884b94",
+      "date": "2026-10-10",
+      "subject": "Improve performance of string output (#3643)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13725,
+      "linesSent": 431,
+      "changed": [
+        "src/jv_print.c"
+      ]
+    },
+    {
+      "i": 29,
+      "sha": "80fc7a169d",
+      "date": "2026-10-12",
+      "subject": "Skip to the next RS after a parse error in --seq mode (#3654)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13725,
+      "linesSent": 898,
+      "changed": [
+        "src/jv_parse.c"
+      ]
+    },
+    {
+      "i": 30,
+      "sha": "6b53f80311",
+      "date": "2026-10-13",
+      "subject": "Fix strftime/1 and strflocaltime/1 to allow an empty result (#3670)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13727,
+      "linesSent": 2176,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 31,
+      "sha": "633ae6058a",
+      "date": "2026-10-16",
+      "subject": "Disable colored output on a dumb terminal (#3552)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13730,
+      "linesSent": 737,
+      "changed": [
+        "src/main.c"
+      ]
+    },
+    {
+      "i": 32,
+      "sha": "852c4d6096",
+      "date": "2026-10-20",
+      "subject": "Improve performance of UTF-8 validation (#3675)",
+      "files": 19,
+      "calls": 2,
+      "lines": 13726,
+      "linesSent": 1033,
+      "changed": [
+        "src/jv_parse.c",
+        "src/jv_unicode.c"
+      ]
+    },
+    {
+      "i": 33,
+      "sha": "afa23a53cd",
+      "date": "2026-10-20",
+      "subject": "Keep the sign of zero when negating a number literal (#3662)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13726,
+      "linesSent": 2190,
+      "changed": [
+        "src/jv.c"
+      ]
+    },
+    {
+      "i": 34,
+      "sha": "bd56a74562",
+      "date": "2026-10-24",
+      "subject": "Fix halt_error adding a newline to non-string output (#3694)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13727,
+      "linesSent": 738,
+      "changed": [
+        "src/main.c"
+      ]
+    },
+    {
+      "i": 35,
+      "sha": "864d769d88",
+      "date": "2026-10-25",
+      "subject": "Implement ascii_downcase and ascii_upcase in C (#3689)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13759,
+      "linesSent": 2208,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 36,
+      "sha": "ac35c7dcbb",
+      "date": "2026-10-25",
+      "subject": "Default the day of the month to 1 in `strptime/1` (#3679)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13764,
+      "linesSent": 2213,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 37,
+      "sha": "70c9dc516f",
+      "date": "2026-11-01",
+      "subject": "Keep characters after a truncated UTF-8 sequence (#3690)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13767,
+      "linesSent": 137,
+      "changed": [
+        "src/jv_unicode.c"
+      ]
+    },
+    {
+      "i": 38,
+      "sha": "77953d8c8d",
+      "date": "2026-11-01",
+      "subject": "Implement drem with remainder on all platforms (#3704)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13770,
+      "linesSent": 2216,
+      "changed": [
+        "src/builtin.c"
+      ]
+    },
+    {
+      "i": 39,
+      "sha": "5c001b18d7",
+      "date": "2026-11-02",
+      "subject": "Fix mktime/0 to allow the last two seconds of 1969 (#3671)",
+      "files": 19,
+      "calls": 1,
+      "lines": 13771,
+      "linesSent": 2217,
+      "changed": [
+        "src/builtin.c"
+      ]
+    }
+  ]
+}

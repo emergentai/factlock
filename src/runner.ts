@@ -1,5 +1,5 @@
 import { DepChecker, newestValid, RunFacts, slicesFresh } from './facts.ts';
-import { BUDGET_EXHAUSTED, LlmError } from './llm/claude-code.ts';
+import { BUDGET_EXHAUSTED, DEFAULT_BACKEND, LlmError, parseBackend } from './llm/worker.ts';
 import type { Store } from './store.ts';
 import type {
   Check,
@@ -32,8 +32,16 @@ export const DEFAULT_MODEL = 'claude-sonnet-5-5';
  * The version a Fact is cached under. An LLM extractor's answers depend on the model, so the
  * model is part of its key: switching models re-asks instead of reusing another model's answers.
  */
-export const cacheVersion = (ex: Pick<Extractor, 'version' | 'producer'>, model: string): string =>
-  ex.producer === 'llm' ? `${ex.version}@${model}` : ex.version;
+export const cacheVersion = (
+  ex: Pick<Extractor, 'version' | 'producer'>,
+  model: string,
+  backend: string = DEFAULT_BACKEND,
+): string =>
+  ex.producer !== 'llm'
+    ? ex.version
+    : backend === DEFAULT_BACKEND
+      ? `${ex.version}@${model}`
+      : `${ex.version}@${backend}:${model}`;
 
 export interface ProgressState {
   /** 1-based. */
@@ -75,6 +83,8 @@ export interface RunOptions {
   /** Passed to extractors as `ctx.options`. */
   options?: Record<string, string | undefined>;
   model?: string;
+  /** LLM backend. Default `FACTLOCK_BACKEND`, else `claude-code`. */
+  backend?: string;
   log?: (msg: string) => void;
   /** Called as extraction work finishes, once per subject. */
   progress?: (state: ProgressState) => void;
@@ -94,6 +104,10 @@ export interface RunSummary {
   selected: number;
   extracted: WorkItem[];
   reused: number;
+  /** LLM answers reused from the cache instead of asked again. */
+  llmReused: number;
+  /** What the reused LLM answers cost when they were first asked: the spend this run avoided. */
+  avoidedUsd: number;
   failed: { extractor: string; subject: string; error: string }[];
   llmCostUsd: number;
   budgetStopped: boolean;
@@ -206,6 +220,7 @@ export async function execute(
     budget,
     log,
     model: opts.model ?? process.env.FACTLOCK_MODEL ?? DEFAULT_MODEL,
+    backend: parseBackend(opts.backend ?? process.env.FACTLOCK_BACKEND),
     previousPayload: <P>(extractor: string, subject: string) => {
       const blob = store.latestBlob(extractor, subject);
       try {
@@ -221,6 +236,8 @@ export async function execute(
     selected: 0,
     extracted: [],
     reused: 0,
+    llmReused: 0,
+    avoidedUsd: 0,
     failed: [],
     llmCostUsd: 0,
     budgetStopped: false,
@@ -302,7 +319,7 @@ export async function execute(
       for (const subject of [...subjects].sort()) {
         const hit =
           ex.cached && !opts.noCache
-            ? newestValid(store, checker, ex.id, cacheVersion(ex, ctx.model), subject)
+            ? newestValid(store, checker, ex.id, cacheVersion(ex, ctx.model, ctx.backend), subject)
             : undefined;
         if (hit) {
           facts.set({
@@ -314,6 +331,10 @@ export async function execute(
             fresh: slicesFresh(hit.deps, facts),
           });
           summary.reused++;
+          if (ex.producer === 'llm') {
+            summary.llmReused++;
+            summary.avoidedUsd += hit.costUsd;
+          }
         } else work.push({ ex, subject });
       }
     }
@@ -355,7 +376,7 @@ export async function execute(
         ? null
         : store.putFact({
             extractor: ex.id,
-            version: cacheVersion(ex, ctx.model),
+            version: cacheVersion(ex, ctx.model, ctx.backend),
             subject,
             producer: ex.producer,
             model: res.model,
@@ -390,7 +411,7 @@ export async function execute(
       if (error === BUDGET_EXHAUSTED) summary.budgetStopped = true;
       summary.failed.push({ extractor: ex.id, subject, error });
       log(`  ${ex.id} ${subject}: ${error}`);
-      const old = store.facts(ex.id, cacheVersion(ex, ctx.model), subject)[0];
+      const old = store.facts(ex.id, cacheVersion(ex, ctx.model, ctx.backend), subject)[0];
       if (old)
         facts.set({
           key: old.blob,
@@ -481,7 +502,24 @@ export async function execute(
     id: runId,
     commit: opts.commit ?? null,
     dirty: opts.dirty ?? false,
-    params: { ...(opts.params ?? {}), scope },
+    params: {
+      ...(opts.params ?? {}),
+      scope,
+      backend: ctx.backend,
+      model: ctx.model,
+      stats: {
+        targets: selected.length,
+        reused: summary.reused,
+        llmReused: summary.llmReused,
+        // Subjects the budget never let start were not calls: count them apart.
+        llmCalls:
+          summary.extracted.filter((w) => w.producer === 'llm').length -
+          summary.failed.filter((f) => f.error === BUDGET_EXHAUSTED).length,
+        avoidedUsd: +summary.avoidedUsd.toFixed(4),
+        failed: summary.failed.filter((f) => f.error !== BUDGET_EXHAUSTED).length,
+        notAsked: summary.failed.filter((f) => f.error === BUDGET_EXHAUSTED).length,
+      },
+    },
     checks: opts.checks.map((c) => c.id),
     status: 'running',
     llmCostUsd: 0,

@@ -8,7 +8,19 @@ factlock does not make an LLM check smarter: how well a check finds problems dep
 
 This page tests those claims by replaying a real project's history, the way CI would have run.
 
-Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw outputs are committed in [`bench/replay/results`](bench/replay/results/).
+Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw outputs are committed in [`bench/replay/results`](bench/replay/results/), one folder per project.
+
+| Project | Language | Files reviewed | Status |
+|---|---|---:|---|
+| [jq](#replaying-40-commits-of-jq) | C | 18–19 | Measured |
+| [Express](#express-and-fastify) | JavaScript | 7 | Measured |
+| [Fastify](#express-and-fastify) | JavaScript | 32 | Measured |
+
+| 39 commits after the first full review | Full review | factlock | Calls saved | Cost saved | Finding changes on files the commit didn't touch |
+|---|---:|---:|---:|---:|---:|
+| jq | 719 calls, $53.32 | 49 calls, $7.44 | **93%** | **86%** | **0** (of 134) |
+| Express | 273 calls, $9.11 | 50 calls, $3.12 | **82%** | **66%** | **0** (of 124) |
+| Fastify | 1,248 calls, $35.40 | 60 calls, $3.58 | **95%** | **90%** | **0** (of 89) |
 
 ## Replaying 40 commits of jq
 
@@ -44,14 +56,41 @@ Three other security fixes in the window (deep-nesting stack overflows in `jv.c`
 
 The replay cost $8.21 in LLM calls ($0.77 for the cold run, $7.44 for the 39 commits after it), plus about $1.60 for an earlier attempt aborted by a usage limit.
 
+## Express and Fastify
+
+These two replays extend the benchmark beyond C, to two widely used Node.js web frameworks. They run the same one-call-per-file security review, with "JavaScript" in place of "C" in the prompt, over each project's last 40 commits that touch its core source (`lib/` plus `index.js` or `fastify.js`), following only the main line of history.
+
+Before the paid runs we predicted each replay's calls from git history alone, for free ([`plan.mjs`](bench/replay/plan.mjs)): the check reviews a file again exactly when its contents change, so comparing each file's git blob between commits gives the calls factlock will make. The prediction held.
+
+| 39 commits after the first full review | Full review | factlock | Calls saved | Cost saved | Predicted (calls, lines sent) |
+|---|---:|---:|---:|---:|---:|
+| Express, May 2024 – Oct 2026 | 273 calls, $9.11 | 50 calls, $3.12 | **82%** | **66%** | 81%, 66% |
+| Fastify, Aug – Dec 2026 | 1,248 calls, $35.40 | 60 calls, $3.58 | **95%** | **90%** | 95%, 90% |
+
+The "lines sent" prediction matched the measured cost saving to the point on both, so `node plan.mjs <project>` is a reliable, free estimate for your own repository. (Express made 50 calls where 51 were predicted: a commit reverting a security patch returned `lib/utils.js` to contents already reviewed, and that earlier answer was reused at no cost. The predictor doesn't count reverts.)
+
+- **Fastify** behaves like jq: 32 files, and most commits touch one or two of them, so a commit usually costs one call where a full review costs 32.
+- **Express** is the harder case for factlock. It has only 7 core files, and its changes concentrate in the largest: `lib/response.js` (about 1,050 lines) changed in 23 of the 39 commits, so each re-review is a big share of the codebase. It still saves four in five calls, but only two thirds of the cost.
+- **Finding history.** Express: 65 findings appeared and 59 were resolved, 13 open at the end. Fastify: 46 appeared, 43 resolved, 25 open at the end. As with jq, most of that churn is re-reviews of changed files rather than real fixes; we have not yet matched these against each project's security fixes.
+
+The replays cost $3.35 (Express) and $4.47 (Fastify), cold runs included. Per-commit data is in `results/<project>/replay.json` and `log.txt`.
+
+## Stability
+
+[`analyze.mjs`](bench/replay/analyze.mjs) also counts, at every step, the findings that appeared or disappeared, split by whether the commit changed the finding's file. Across all 117 replayed commits of the three projects, **every one of the 347 finding changes was on a file the commit changed; 0 were on an unchanged file.** That is by construction: an unchanged file's answer is reused byte for byte. What a model says when it re-reviews a changed file is not stable, and factlock does not claim it is; it confines that churn to the files a change touched.
+
 ## Reproducing
 
 ```bash
 npm install && npm run build
 cd bench/replay
-JQ_REV=3d3ee5a68494dfa13844510c0e1d7992a2058a34 node replay.mjs 40 && node analyze.mjs
+
+node plan.mjs fastify                                # free: predict calls and lines from git history
+node replay.mjs fastify 40 && node analyze.mjs fastify   # paid: run the review at every commit
 ```
 
-The replay calls Claude through the `claude` CLI and **costs real money**: about $8 with Sonnet 5.5. `JQ_REV` pins the jq commit the replay ends at, so the commit window matches the one measured here.
+The project is `jq`, `express` or `fastify` ([`projects.mjs`](bench/replay/projects.mjs) pins the commit each replay ends at, so windows match the ones reported here). Results go to `results/<project>/`, and each project keeps its own cache in `.factlock/<project>/`.
 
-Results from other projects, models or checks are very welcome: open a pull request adding them to this page with the raw output.
+The replay calls Claude through the `claude` CLI and **costs real money**. With Sonnet 5.5, jq cost about $8, Express $3.35 and Fastify $4.47. Run `node plan.mjs` first to see what a replay will send.
+
+To add a project, add an entry to `projects.mjs`. Results from other projects, models or checks are very welcome: open a pull request adding them to this page with the raw output.

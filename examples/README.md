@@ -1,11 +1,13 @@
 # Examples
 
-Each example is a self-contained project with its own `factlock.config.ts` and a small `src/` to audit. Copy one as the starting point for your own check.
+Each example is a self-contained project with its own `factlock.config.ts` or `factlock/` directory of markdown checks, and a small `src/` to audit. Copy one as the starting point for your own check.
 
 | Example | What it shows | Needs |
 |---|---|---|
+| [markdown-checks](markdown-checks/factlock) | No code, no config: a doc-drift check (LLM) and a `pattern` check (free) as two markdown files. The doc-drift answer is cached against the doc **and** the source file the model opened to verify it. | The `claude` CLI signed in. Costs a few cents. |
+| [api-audit](api-audit/factlock.config.ts) | A per-operation API audit: a free code stage enumerates every route as its own target (`DELETE /projects/:id`), and an LLM stage judges authentication, authorization, validation and limits for each, opening the middleware it calls. | The `claude` CLI signed in. Costs about $0.15. |
 | [todo-issues](todo-issues/factlock.config.ts) | A code-only check: one cached extractor, a pure `evaluate`, stable finding identities. Free and offline. | Nothing |
-| [doc-comments](doc-comments/factlock.config.ts) | A two-stage LLM check: a free code stage picks which files have documented exports, an LLM stage judges them with `askClaude`, and answers citing lines the worker never read become unconfirmed. | The `claude` CLI signed in, or `ANTHROPIC_API_KEY`. Costs a few cents. |
+| [doc-comments](doc-comments/factlock.config.ts) | A two-stage LLM check: a free code stage picks which files have documented exports, an LLM stage judges them with `askLLM`, and answers citing lines the worker never read become unconfirmed. | The `claude` CLI signed in, or `--backend anthropic` with `ANTHROPIC_API_KEY`. Costs a few cents. |
 
 ## Running one
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -10,8 +11,17 @@ import {
   resolveTargets,
 } from './config.ts';
 import { gitHead } from './git.ts';
+import { ejectMarkdownCheck, loadMarkdownChecks } from './markdown.ts';
+import {
+  baseRunFor,
+  changes,
+  renderAnnotations,
+  renderSummary,
+  toSarif,
+} from './output.ts';
 import { ProgressBar } from './progress.ts';
-import { renderExplain, renderReport, reportData } from './report.ts';
+import { renderExplain, renderReport, type ReportData, reportData } from './report.ts';
+import { DEFAULT_TEMPLATES, README, TEMPLATES, WORKFLOW } from './templates.ts';
 import {
   cacheVersion,
   DEFAULT_MODEL,
@@ -21,7 +31,8 @@ import {
 } from './runner.ts';
 import { Store } from './store.ts';
 import { findingDisplay, groupBy } from './util.ts';
-import { loadBaseline, loadWaivers, writeBaseline } from './waivers.ts';
+import { loadBaseline, loadWaivers, partitionWaivers, writeBaseline } from './waivers.ts';
+import { today } from './util.ts';
 
 const VERSION = (
   JSON.parse(
@@ -29,15 +40,17 @@ const VERSION = (
   ) as { version: string }
 ).version;
 
-const HELP = `factlock ${VERSION}: incremental, evidence-checked code audits
+const HELP = `factlock ${VERSION}: audit your whole repo on every commit for the price of a diff
 
 Usage: factlock <command> [options]
 
 Commands:
-  init                  Create a starter factlock config in this directory
-  run                   Extract what changed, evaluate every check, record a run (default)
-  report [run]          Print a recorded run (default: latest)
+  init                  Add starter checks (factlock/*.md) and ignore .factlock/
+  run                   Check what changed, evaluate every check, record a run (default)
+  report [run]          Print a recorded run (default: latest) in any --format
   explain <finding>     Print the evidence chain behind one finding
+  checks                List the checks and the files they cover
+  eject <check>         Turn a markdown check into an editable TypeScript check
   runs                  List recent runs
   baseline              Accept the latest run's open findings as existing debt
   gc                    Delete cached Facts that can no longer be used
@@ -45,18 +58,34 @@ Commands:
 Run options:
   --checks <a,b>        Only these checks (default: all)
   --scope <ids>         Only these target ids; '*' is a wildcard (comma-separated)
-  --dry-run             List what would be extracted; spend nothing, record nothing
+  --dry-run             List what would be asked; spend nothing, record nothing
   --no-cache            Ignore stored Facts and extract everything again
   --budget-usd <n>      LLM spend cap for this run (default: config, or 5)
   --concurrency <n>     Parallel LLM workers (default: config, or 4)
+  --backend <id>        claude-code (default) | anthropic | openai
+  --model <id>          Model for LLM workers (default: config, FACTLOCK_MODEL, claude-sonnet-5-5)
+  --ref <name>          Branch this run is on (default: GITHUB_HEAD_REF/GITHUB_REF_NAME/git)
   --extract-only <ids>  Run only these extractors and store their Facts; record no run
   --option <k=v>        Set ctx.options[k] (repeatable)
-  --fail-on <level>     Exit 1 on: confirmed (default) | open | none
+  --fail-on <level>     Exit 1 on: confirmed (default) | open | new | none
+  --base-ref <name>     With --fail-on new and summaries: compare with the latest run on this branch
+  --sarif <file>        Also write SARIF 2.1.0 (GitHub code scanning)
+  --summary <file>      Also write the pull request summary (markdown)
   --quiet               No progress output
 
+Report options:
+  --format <f>          markdown (default) | json | sarif | summary | annotations
+  --base-ref <name>     summary/annotations: what changed since the latest run on this branch
+  -o, --output <file>   Write to a file instead of stdout
+
+Init options:
+  --template <a,b>      ${Object.keys(TEMPLATES).join(', ')} (default: ${DEFAULT_TEMPLATES.join(', ')})
+  --github              Also write .github/workflows/factlock.yml
+  --typescript          Write a TypeScript config (factlock.config.ts) instead
+
 Common options:
-  --config <file>       Config file (default: nearest factlock.config.{ts,mts,js,mjs})
-  --json                Machine-readable output (run, report)
+  --config <file>       Config file (default: nearest factlock.config.* or factlock/ directory)
+  --json                Same as --format json (run, report)
   --run <id>            Run id (explain)
   --keep <n>            Facts to keep per cache key (gc, default 3)
   -v, --version         Print the version
@@ -135,6 +164,9 @@ class UsageError extends Error {}
 
 const err = (msg: string) => process.stderr.write(`${msg}\n`);
 
+const FORMATS = ['markdown', 'json', 'sarif', 'summary', 'annotations'] as const;
+type Format = (typeof FORMATS)[number];
+
 async function main(argv: string[]): Promise<number> {
   const { values: v, positionals } = parseArgs({
     args: argv,
@@ -146,9 +178,20 @@ async function main(argv: string[]): Promise<number> {
       'no-cache': { type: 'boolean', default: false },
       'budget-usd': { type: 'string' },
       concurrency: { type: 'string' },
+      backend: { type: 'string' },
+      model: { type: 'string' },
+      ref: { type: 'string' },
+      'base-ref': { type: 'string' },
       'extract-only': { type: 'string' },
       option: { type: 'string', multiple: true },
       'fail-on': { type: 'string', default: 'confirmed' },
+      sarif: { type: 'string' },
+      summary: { type: 'string' },
+      format: { type: 'string' },
+      output: { type: 'string', short: 'o' },
+      template: { type: 'string' },
+      github: { type: 'boolean', default: false },
+      typescript: { type: 'boolean', default: false },
       quiet: { type: 'boolean', default: false },
       config: { type: 'string' },
       json: { type: 'boolean', default: false },
@@ -168,24 +211,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
-  if (command === 'init') {
-    const existing = CONFIG_NAMES.find((n) => fs.existsSync(path.resolve(n)));
-    if (existing) throw new UsageError(`${existing} already exists`);
-    // .mts is ESM whatever package.json says; .ts only is when the package is "type": "module".
-    const pkg = path.resolve('package.json');
-    const esm =
-      fs.existsSync(pkg) &&
-      (JSON.parse(fs.readFileSync(pkg, 'utf8')) as { type?: string }).type === 'module';
-    const file = path.resolve(esm ? 'factlock.config.ts' : 'factlock.config.mts');
-    fs.writeFileSync(file, STARTER);
-    const ignore = path.resolve('.gitignore');
-    const line = '.factlock/';
-    const current = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
-    if (!current.split('\n').includes(line))
-      fs.writeFileSync(ignore, `${current}${current && !current.endsWith('\n') ? '\n' : ''}${line}\n`);
-    err(`Created ${path.relative(process.cwd(), file)} and ignored .factlock/. Next: npx factlock run`);
-    return 0;
-  }
+  if (command === 'init') return init(v);
 
   const config = await loadConfig(findConfig(process.cwd(), v.config));
   const withStore = async <T>(fn: (s: Store) => Promise<T> | T): Promise<T> => {
@@ -196,18 +222,18 @@ async function main(argv: string[]): Promise<number> {
       store.close();
     }
   };
+  const format = (v.json ? 'json' : (v.format ?? 'markdown')) as Format;
+  if (!FORMATS.includes(format))
+    throw new UsageError(`--format must be one of ${FORMATS.join(', ')} (got '${format}')`);
 
   switch (command) {
     case 'run':
-      return withStore((store) => runCommand(store, config, v));
+      return withStore((store) => runCommand(store, config, v, format));
     case 'report':
       return withStore((store) => {
         const id = rest[0] ?? store.latestRunId();
         if (!id) throw new UsageError('no runs yet: run `factlock run` first');
-        const data = reportData(store, id);
-        process.stdout.write(
-          v.json ? `${JSON.stringify(data, null, 2)}\n` : `${renderReport(data, config.checks)}\n`,
-        );
+        emit(render(store, config, reportData(store, id), format, v['base-ref'] as string | undefined), v.output as string | undefined);
         return 0;
       });
     case 'explain':
@@ -219,12 +245,40 @@ async function main(argv: string[]): Promise<number> {
         process.stdout.write(`${renderExplain(store, config.root, id, identity)}\n`);
         return 0;
       });
+    case 'checks': {
+      const targets = await resolveTargets(config);
+      for (const c of config.checks) {
+        const n = targets.filter((t) => (c.appliesTo ? c.appliesTo(t) : true)).length;
+        const md = config.markdown.find((m) => m.id === c.id);
+        const llm = c.extractors.some((e) => e.producer === 'llm');
+        process.stdout.write(
+          `${c.id.padEnd(24)} ${String(n).padStart(5)} targets  ${llm ? 'LLM ' : 'code'}  ${md ? md.file : 'config'}  ${c.description ?? ''}\n`,
+        );
+      }
+      return 0;
+    }
+    case 'eject': {
+      const id = rest[0];
+      if (!id) throw new UsageError('usage: factlock eject <markdown check id>');
+      const def = loadMarkdownChecks(config.root, config.checksDir).find((d) => d.id === id);
+      if (!def)
+        throw new UsageError(`no markdown check '${id}' in ${config.checksDir}/ (known: ${config.markdown.map((m) => m.id).join(', ') || 'none'})`);
+      const out = path.join(config.root, config.checksDir, `${id}.check.ts`);
+      if (fs.existsSync(out)) throw new UsageError(`${path.relative(process.cwd(), out)} already exists`);
+      fs.writeFileSync(out, ejectMarkdownCheck(def));
+      err(
+        `Wrote ${path.relative(process.cwd(), out)}. Add it to the checks (and its targets) of a factlock.config.ts, then delete ${def.file} so it does not run twice.`,
+      );
+      return 0;
+    }
     case 'runs':
       return withStore((store) => {
-        for (const r of store.runs())
+        for (const r of store.runs()) {
+          const st = r.params.stats as { llmCalls?: number; avoidedUsd?: number } | undefined;
           process.stdout.write(
-            `${r.id}  ${r.status.padEnd(7)}  ${(r.commit ?? '-').slice(0, 10)}${r.dirty ? '*' : ' '}  ${r.checks.join(',')}  $${r.llmCostUsd.toFixed(2)}\n`,
+            `${r.id}  ${r.status.padEnd(7)}  ${(r.commit ?? '-').slice(0, 10)}${r.dirty ? '*' : ' '}  ${String(r.params.ref ?? '-').padEnd(16)}  ${r.checks.join(',')}  $${r.llmCostUsd.toFixed(2)}${st ? `  ${st.llmCalls ?? 0} calls, $${(st.avoidedUsd ?? 0).toFixed(2)} avoided` : ''}\n`,
           );
+        }
         return 0;
       });
     case 'baseline':
@@ -245,9 +299,10 @@ async function main(argv: string[]): Promise<number> {
     case 'gc':
       return withStore((store) => {
         const live = new Map<string, string>([[TARGET_EXTRACTOR, TARGET_VERSION]]);
-        const model = config.model ?? process.env.FACTLOCK_MODEL ?? DEFAULT_MODEL;
+        const model = (v.model as string | undefined) ?? config.model ?? process.env.FACTLOCK_MODEL ?? DEFAULT_MODEL;
+        const backend = (v.backend as string | undefined) ?? config.backend ?? process.env.FACTLOCK_BACKEND;
         for (const c of config.checks)
-          for (const ex of c.extractors) live.set(ex.id, cacheVersion(ex, model));
+          for (const ex of c.extractors) live.set(ex.id, cacheVersion(ex, model, backend));
         const keep = v.keep ? positiveInt('--keep', v.keep) : 3;
         const r = store.gc(live, keep);
         err(`Deleted ${r.facts} Facts and ${r.blobs} blob files.`);
@@ -256,6 +311,122 @@ async function main(argv: string[]): Promise<number> {
     default:
       throw new UsageError(`unknown command '${command}'. Run \`factlock --help\`.`);
   }
+}
+
+function init(v: Record<string, unknown>): number {
+  const created: string[] = [];
+  const write = (rel: string, text: string) => {
+    const file = path.resolve(rel);
+    if (fs.existsSync(file)) {
+      err(`Kept ${rel}: it already exists`);
+      return;
+    }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    created.push(rel);
+  };
+  if (v.typescript) {
+    const existing = CONFIG_NAMES.find((n) => fs.existsSync(path.resolve(n)));
+    if (existing) throw new UsageError(`${existing} already exists`);
+    // .mts is ESM whatever package.json says; .ts only is when the package is "type": "module".
+    const pkg = path.resolve('package.json');
+    const esm =
+      fs.existsSync(pkg) &&
+      (JSON.parse(fs.readFileSync(pkg, 'utf8')) as { type?: string }).type === 'module';
+    write(esm ? 'factlock.config.ts' : 'factlock.config.mts', STARTER);
+  } else {
+    const names = list(v.template as string | undefined) ?? DEFAULT_TEMPLATES;
+    const unknown = names.filter((n) => !TEMPLATES[n]);
+    if (unknown.length)
+      throw new UsageError(`unknown template: ${unknown.join(', ')} (known: ${Object.keys(TEMPLATES).join(', ')})`);
+    write('factlock/README.md', README);
+    for (const n of names) write(`factlock/${TEMPLATES[n]!.file}`, TEMPLATES[n]!.body);
+  }
+  if (v.github) write('.github/workflows/factlock.yml', WORKFLOW);
+  const ignore = path.resolve('.gitignore');
+  const line = '.factlock/';
+  const current = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
+  if (!current.split('\n').includes(line)) {
+    fs.writeFileSync(ignore, `${current}${current && !current.endsWith('\n') ? '\n' : ''}${line}\n`);
+    created.push('.gitignore entry for .factlock/');
+  }
+  if (created.length) err(`Created ${created.join(', ')}.`);
+  err(
+    'Next: `npx factlock run --dry-run` to see what would be checked, then `npx factlock run`.' +
+      (v.github ? ' Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a repository secret for the workflow.' : ''),
+  );
+  return 0;
+}
+
+/** The current branch: CI's, else git's. */
+function currentRef(root: string): string | null {
+  const env = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || process.env.CI_COMMIT_REF_NAME;
+  if (env) return env;
+  try {
+    const r = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return r && r !== 'HEAD' ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The root's path inside its git repository ('' at the top), so reported paths are repo-relative. */
+function repoPrefix(root: string): string {
+  try {
+    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const rel = path.relative(fs.realpathSync(top), fs.realpathSync(root));
+    return rel.startsWith('..') ? '' : rel.split(path.sep).join('/');
+  } catch {
+    return '';
+  }
+}
+
+function render(
+  store: Store,
+  config: ResolvedConfig,
+  data: ReportData,
+  format: Format,
+  baseRef: string | undefined,
+): string {
+  if (format === 'json') return JSON.stringify(data, null, 2);
+  if (format === 'markdown') return renderReport(data, config.checks);
+  const prefix = repoPrefix(config.root);
+  if (format === 'sarif')
+    return JSON.stringify(
+      toSarif(data, {
+        root: config.root,
+        version: VERSION,
+        checks: config.checks,
+        waivers: partitionWaivers(loadWaivers(config.waivers), today()).active,
+        fallbackFile: fs.statSync(config.file).isFile() ? path.relative(config.root, config.file) : undefined,
+        prefix,
+      }),
+      null,
+      2,
+    );
+  const base = baseRef ? baseRunFor(store, data.run.id, baseRef) : null;
+  const c = changes(store, data, base);
+  if (format === 'annotations') return renderAnnotations(c.new, config.root, prefix);
+  const server = process.env.GITHUB_SERVER_URL;
+  const repo = process.env.GITHUB_REPOSITORY;
+  const sha = process.env.FACTLOCK_LINK_SHA || data.run.commit;
+  return renderSummary(c, config.root, {
+    prefix,
+    link: server && repo && sha ? (file, line) => `${server}/${repo}/blob/${sha}/${file}#L${line}` : undefined,
+  });
+}
+
+function emit(text: string, file: string | undefined): void {
+  if (file) fs.writeFileSync(file, `${text}\n`);
+  else process.stdout.write(`${text}\n`);
 }
 
 function positiveInt(flag: string, value: string): number {
@@ -279,10 +450,11 @@ async function runCommand(
   store: Store,
   config: ResolvedConfig,
   v: Record<string, string | boolean | string[] | undefined>,
+  format: Format,
 ): Promise<number> {
   const failOn = v['fail-on'] as string;
-  if (!['confirmed', 'open', 'none'].includes(failOn))
-    throw new UsageError(`--fail-on must be confirmed, open or none (got '${failOn}')`);
+  if (!['confirmed', 'open', 'new', 'none'].includes(failOn))
+    throw new UsageError(`--fail-on must be confirmed, open, new or none (got '${failOn}')`);
   const wanted = list(v.checks as string | undefined);
   const known = config.checks.map((c) => c.id);
   const unknown = (wanted ?? []).filter((id) => !known.includes(id));
@@ -303,6 +475,7 @@ async function runCommand(
     err(msg);
   };
   const head = gitHead(config.root);
+  const ref = (v.ref as string | undefined) ?? currentRef(config.root);
   const summary = await execute(store, config.root, {
     checks,
     targets: await resolveTargets(config),
@@ -315,17 +488,18 @@ async function runCommand(
     baseline: loadBaseline(config.baseline),
     commit: head.commit,
     dirty: head.dirty,
-    params: { checks: checks.map((c) => c.id) },
+    params: { checks: checks.map((c) => c.id), ...(ref ? { ref } : {}) },
     extractOnly: list(v['extract-only'] as string | undefined),
     options,
-    model: config.model,
+    model: (v.model as string | undefined) ?? config.model,
+    backend: (v.backend as string | undefined) ?? config.backend,
     log,
     progress: quiet ? undefined : (s) => bar.update(s),
   });
 
   const byEx = groupBy(summary.extracted, (w) => w.extractor);
   log(
-    `${summary.selected} targets · ${summary.reused} Facts reused · extracted ${[...byEx.entries()].map(([k, w]) => `${k} ${w.length}`).join(', ') || 'nothing'} · ${summary.failed.length} failed · LLM $${summary.llmCostUsd.toFixed(2)}${summary.budgetStopped ? ' (budget stop)' : ''}`,
+    `${summary.selected} targets · ${summary.reused} Facts reused · extracted ${[...byEx.entries()].map(([k, w]) => `${k} ${w.length}`).join(', ') || 'nothing'} · ${summary.failed.length} failed · LLM $${summary.llmCostUsd.toFixed(2)}${summary.budgetStopped ? ' (budget stop)' : ''}${summary.avoidedUsd > 0 ? ` · $${summary.avoidedUsd.toFixed(2)} avoided by reuse` : ''}`,
   );
   for (const [k, w] of groupBy(summary.failed, (f) => `${f.extractor}: ${f.error.slice(0, 120)}`))
     log(`  failed ${w.length}× ${k}`);
@@ -335,21 +509,29 @@ async function runCommand(
   if (!summary.runId) {
     if (summary.dryRun) {
       const llm = summary.extracted.filter((w) => w.producer === 'llm');
-      if (v.json)
+      if (format === 'json')
         process.stdout.write(`${JSON.stringify({ dryRun: true, extracted: summary.extracted }, null, 2)}\n`);
-      else
+      else {
         for (const w of llm) process.stdout.write(`would ask LLM: ${w.extractor} ${w.subject}\n`);
+        log(`Dry run: ${llm.length} LLM ${llm.length === 1 ? 'call' : 'calls'} needed, ${summary.llmReused} answers reused.`);
+      }
     }
     return 0;
   }
   const data = reportData(store, summary.runId);
-  process.stdout.write(
-    v.json ? `${JSON.stringify(data, null, 2)}\n` : `${renderReport(data, checks)}\n`,
-  );
+  const baseRef = v['base-ref'] as string | undefined;
+  emit(render(store, config, data, format, baseRef), v.output as string | undefined);
+  if (v.sarif) emit(render(store, config, data, 'sarif', baseRef), v.sarif as string);
+  if (v.summary) emit(render(store, config, data, 'summary', baseRef), v.summary as string);
+
   const open = data.findings.filter((f) => f.state === 'open');
-  const failing = failOn === 'none' ? [] : failOn === 'open' ? open : open.filter((f) => f.confirmed);
+  let failing = failOn === 'none' ? [] : failOn === 'open' ? open : open.filter((f) => f.confirmed);
+  if (failOn === 'new') {
+    const base = baseRef ? baseRunFor(store, data.run.id, baseRef) : null;
+    failing = changes(store, data, base).new.filter((f) => f.confirmed);
+  }
   if (failing.length) {
-    log(`${failing.length} ${failOn === 'open' ? 'open' : 'confirmed open'} finding(s), e.g. ${findingDisplay(failing[0]!)}`);
+    log(`${failing.length} ${failOn === 'open' ? 'open' : failOn === 'new' ? 'new confirmed' : 'confirmed open'} finding(s), e.g. ${findingDisplay(failing[0]!)}`);
     return 1;
   }
   return 0;

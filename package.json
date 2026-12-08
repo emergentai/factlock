@@ -1,16 +1,20 @@
 {
   "name": "factlock",
-  "version": "0.1.2",
-  "description": "Incremental, evidence-checked code audits. Cache every slow or LLM step against the exact inputs it read, and re-run only what changed.",
+  "version": "0.2.0",
+  "description": "Audit your whole repo on every commit for the price of a diff. Continuous, custom LLM checks that re-run only what changed, with evidence-checked findings, SARIF and a PR summary.",
   "keywords": [
     "audit",
     "llm",
     "claude",
-    "static-analysis",
+    "code-review",
+    "security",
+    "sarif",
+    "github-action",
     "incremental",
     "cache",
-    "code-review",
-    "ci"
+    "ci",
+    "doc-drift",
+    "static-analysis"
   ],
   "license": "MIT",
   "repository": {
@@ -51,8 +55,17 @@
     "prepublishOnly": "npm run check"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    }
   }
 }

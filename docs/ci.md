@@ -1,86 +1,107 @@
 # Running factlock in CI
 
-factlock is built to run on every pull request. With the store cached between builds, each build pays only for what changed.
+factlock is built to run on every push and every pull request. The store is cached between builds, so each build pays only for what changed: a commit that touches one file re-asks each check that covers it, plus any earlier answer that read the file (a doc that describes it, say).
 
-## GitHub Actions
+## The GitHub Action
 
 ```yaml
-name: audit
-on: [pull_request]
+# .github/workflows/factlock.yml
+name: factlock
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write    # the sticky PR comment
+  security-events: write  # SARIF upload to code scanning
+
+concurrency:
+  group: factlock-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  factlock:
+  audit:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: emergentai/factlock@v0
         with:
-          node-version: 24
-      - run: npm ci
-
-      # Restore the newest store from any earlier build; save a new one under this commit.
-      - uses: actions/cache@v4
-        with:
-          path: .factlock
-          key: factlock-${{ github.sha }}
-          restore-keys: factlock-
-
-      - name: Install Claude Code (only needed for LLM checks)
-        run: npm install -g @anthropic-ai/claude-code
-
-      - name: Audit
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: npx factlock run --budget-usd 2 --fail-on confirmed | tee factlock-report.md
-
-      - name: Comment the report
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          gh pr comment "$PR" --body-file factlock-report.md --edit-last \
-            || gh pr comment "$PR" --body-file factlock-report.md
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}  # or anthropic-api-key
+          budget-usd: 2
 ```
 
-What each piece does:
+`npx factlock init --github` writes this file.
 
-- **The cache step** is what makes this cheap. `restore-keys: factlock-` restores the most recent store from any earlier build, so a PR starts from main's Facts and pays only for its own changes.
-- **`--budget-usd`** caps the whole run. If it's hit, the remaining subjects fall back to their last cached Facts (marked stale) and the run is recorded as `partial`. The build still gets a full report.
-- **`--fail-on confirmed`** (the default) fails only on open findings with verified evidence. Use `open` to also fail on unconfirmed ones, or `none` to report without failing.
-- **`| tee`** works because `run` prints the markdown report on stdout and progress on stderr.
-- **The comment step** edits factlock's previous comment if there is one, so a PR gets one comment that stays current rather than one per push.
+On every run the action:
 
-### Pull requests from forks
+1. **Restores the store** from the newest cache this branch can see. A pull request's first run starts from the base branch's store, so it pays only for what the pull request changed.
+2. **Runs factlock** with the branch recorded on the run (`--ref`), so a pull request can be compared with the latest run on its base branch.
+3. **Posts one sticky comment** on the pull request: new findings (relative to the base branch), fixed findings, what is waived or baselined, what the run cost, and how much LLM spend reuse avoided. Later pushes edit the same comment.
+4. **Annotates the diff** with each new finding, at the line it cites.
+5. **Uploads SARIF** to GitHub code scanning, so findings appear in the Security tab with GitHub's own triage, dismissal and history. Waived and baselined findings are uploaded as suppressed. (Private repositories need GitHub Code Security for this step; without it the step is skipped with a warning and everything else still works.)
+6. **Writes the job summary** and **saves the store**, even when the job fails.
+7. **Fails the job** on `fail-on`: by default, only confirmed findings this change introduced.
 
-Forks don't get secrets, so LLM checks can't authenticate. Either run only code checks there with `--checks`, or pass `--budget-usd 0` so LLM subjects fall back to the cached Facts restored from main.
+### Inputs
+
+| Input | Default | |
+|---|---|---|
+| `claude-code-oauth-token` | | For the `claude-code` backend: a token from `claude setup-token`. |
+| `anthropic-api-key` | | For the `claude-code` or `anthropic` backend. |
+| `openai-api-key`, `openai-base-url` | | For the `openai` backend (any OpenAI-compatible API). |
+| `backend` | `claude-code` | `claude-code`, `anthropic` or `openai`. See [Backends](backends.md). |
+| `model` | factlock's | Model for LLM checks. |
+| `budget-usd` | `2` | Hard cap on one run's LLM spend. |
+| `concurrency` | `4` | Parallel LLM calls. |
+| `checks` | all | Comma-separated check ids. |
+| `fail-on` | `new` | `new`, `confirmed`, `open` or `none`. |
+| `working-directory` | `.` | Where the `factlock/` directory or config lives. |
+| `comment`, `annotations`, `sarif`, `cache` | `true` | Turn a surface off. |
+| `factlock-version` | the action's own | Run a published npm version instead. |
+
+Outputs: `new`, `open`, `cost-usd`, `avoided-usd`, `sarif-file`, `summary-file`.
+
+### Credentials and forks
+
+Pull requests from forks get no secrets. When the backend has no credential, the action warns, runs the free code checks (such as `pattern` checks), and keeps the last answers of LLM checks instead of failing every call.
+
+To get a Claude Code token for a repository secret, run `claude setup-token` and save the result as `CLAUDE_CODE_OAUTH_TOKEN`. An API key works the same way as `ANTHROPIC_API_KEY`.
+
+### The first run
+
+The first run on the default branch checks everything, inside `budget-usd`. If the budget runs out first, the remaining files are reported as unknown, and the next run continues where this one stopped: answers already paid for are kept. Raise `budget-usd` for the first run if you want it done in one go; `npx factlock run --dry-run` locally tells you how many calls it needs.
+
+## Any other CI
+
+The audit, every report format and the fail policy are CLI flags. Caching the store and posting the comment are up to your CI (post `summary.md` as a comment, and cache `.factlock/`):
+
+```sh
+npx factlock run \
+  --ref "$BRANCH" --base-ref main \
+  --fail-on new --budget-usd 2 \
+  --format summary -o summary.md \
+  --sarif factlock.sarif
+npx factlock report --format annotations --base-ref main   # GitHub workflow commands
+```
+
+Cache the `.factlock/` directory between builds under a key that changes every build, restoring the newest one (in GitLab, `cache: key: factlock-$CI_COMMIT_REF_SLUG` with a fallback to the default branch).
+
+- `run` prints the report on stdout and progress on stderr.
+- `--budget-usd` caps the whole run. If it is hit, the remaining subjects fall back to their last cached answers (marked stale) and the run is recorded as `partial`; the build still gets a report.
+- `--fail-on new` fails only on confirmed findings not present in the latest run on `--base-ref` (or, without it, first seen in this run). `confirmed` fails on any confirmed open finding, `open` on unconfirmed ones too, `none` never.
 
 ## Adopting on an existing codebase
 
-Turning on a new check against a large codebase usually produces a wall of findings. Don't fix them all first:
+1. Run once on the main branch and read the findings.
+2. Fix what is cheap. Waive what is intentional in `factlock.waivers.json`, with an owner and an expiry. Accept the rest with `npx factlock baseline`.
+3. Commit both files. From then on CI fails only on findings that are new.
+4. Shrink the baseline over time. A baselined finding that gets fixed shows up as resolved.
 
-1. **Run once on main** and read the findings.
-2. **Fix what's cheap.**
-3. **Waive what's intentional** in `factlock.waivers.json`, each with an owner and an expiry date (see [configuration](configuration.md#waivers)).
-4. **Accept the rest** with `npx factlock baseline`.
-5. **Commit both files.** From then on CI fails only on new findings.
-6. **Shrink the baseline over time.** A baselined finding that gets fixed shows up as resolved; regenerate the baseline to lock in progress.
+With the action's default `fail-on: new`, step 2 is optional: pull requests fail only on what they introduce, whatever the base branch already has.
 
 ## Machine-readable output
 
-`factlock run --json` and `factlock report --json` print the run, per-check summaries, every result and every finding (each with its `id` and `isNew`). Use them to feed dashboards, chat notifications or other tools.
-
-`factlock run --dry-run --json` lists the extraction work a run would do without calling any LLM, which is handy for sizing a PR's cost before paying for it. (Subjects that a later stage would derive from LLM answers not yet cached can't be listed in advance.)
-
-## Other CI systems
-
-Nothing above is GitHub-specific apart from the cache and comment steps. On any CI:
-
-1. Restore `.factlock/` from the most recent build (or a shared volume).
-2. Run `npx factlock run`, with `ANTHROPIC_API_KEY` set if you have LLM checks.
-3. Save `.factlock/` again, even when the step failed, so the next build reuses this one's Facts.
-
-Exit codes are `0` (passed), `1` (findings at or above `--fail-on`) and `2` (usage or configuration error).
+`factlock report --format json` prints the run, per-check summaries, every result and every finding (with `id` and `isNew`). `--format sarif` prints SARIF 2.1.0. Use them to feed dashboards or other tools.

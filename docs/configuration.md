@@ -1,10 +1,10 @@
 # Configuration
 
-factlock is configured by one file at your project root, plus two optional JSON files you commit alongside it.
+Most projects need no config file: a `factlock/` directory of [markdown checks](markdown-checks.md) is enough. Add a config file when you write checks in TypeScript, or to change defaults. Two optional JSON files hold waivers and the baseline.
 
 ## The config file
 
-`factlock` looks for the first of `factlock.config.ts`, `factlock.config.mts`, `factlock.config.js` or `factlock.config.mjs` in the current directory, then in each parent directory. Pass `--config <file>` to point at one directly.
+`factlock` looks for the first of `factlock.config.ts`, `factlock.config.mts`, `factlock.config.js` or `factlock.config.mjs` in the current directory, then in each parent directory. A directory with only a `factlock/` folder of markdown checks counts too. Pass `--config <file>` to point at one directly.
 
 TypeScript configs run through Node's built-in type stripping (Node 22.18+), so there is no build step. Use `.ts` in packages with `"type": "module"`, and `.mts` otherwise; `factlock init` picks the right one.
 
@@ -31,8 +31,10 @@ export default defineConfig({
 
 | Field | Default | Description |
 |---|---|---|
-| `targets` | *required* | An array of targets, or a function `({ root }) => Target[]` (may be async), called once per run. Target ids must be stable across runs: finding history is keyed on them. |
-| `checks` | *required* | At least one check. |
+| `targets` | required with `checks` | An array of targets, or a function `({ root }) => Target[]` (may be async), called once per run. Target ids must be stable across runs: finding history is keyed on them. Files covered by markdown checks are added automatically. |
+| `checks` | `[]` | Your TypeScript checks. Markdown checks are added to them. |
+| `checksDir` | `factlock` | Directory of markdown checks. |
+| `backend` | `FACTLOCK_BACKEND`, else `claude-code` | `claude-code`, `anthropic` or `openai`. See [Backends](backends.md). Part of every LLM answer's cache key. |
 | `root` | the config file's directory | Project root. File deps and relative paths below resolve against it. |
 | `budgetUsd` | `5` | LLM spend cap per run, in USD. `--budget-usd` overrides it. |
 | `concurrency` | `4` | Parallel LLM workers. `--concurrency` overrides it. |
@@ -48,14 +50,20 @@ export default defineConfig({
 |---|---|
 | `FACTLOCK_HOME` | Store directory, overriding the config's `store`. |
 | `FACTLOCK_MODEL` | Model for LLM workers when the config sets none. |
+| `FACTLOCK_BACKEND` | LLM backend when the config sets none. |
+| `FACTLOCK_PRICE` | `<input>,<output>` USD per million tokens, for API backends' cost accounting. |
+| `FACTLOCK_EFFORT` | Effort level for the `anthropic` backend. |
 | `FACTLOCK_CLAUDE_BIN` | Path to the `claude` binary to run (the test suite points it at a fake). |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | Read by `claude` itself, not by factlock: authenticate, or route through an Anthropic-compatible gateway. |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | For the `openai` backend. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` | Read by `claude` (the `claude-code` backend) or by the Anthropic SDK (the `anthropic` backend), not by factlock itself: authenticate, or route through an Anthropic-compatible gateway. |
+| `FACTLOCK_LINK_SHA` | The commit that summary links point at (the action sets it to the pull request's head). Default: the run's commit. |
 
 ## Files
 
 | Path | Commit it? | Contents |
 |---|---|---|
-| `factlock.config.ts` | Yes | Targets and checks. |
+| `factlock/*.md` | Yes | Markdown checks. |
+| `factlock.config.ts` | Yes | Targets and TypeScript checks (optional). |
 | `factlock.waivers.json` | Yes | Reviewed, expiring exceptions. |
 | `factlock.baseline.json` | Yes | Findings accepted as existing debt, written by `factlock baseline`. |
 | `.factlock/` | **No** | The cache and run history. Cache it in CI instead. It contains extracted data and LLM transcripts (see [SECURITY.md](../SECURITY.md)). |

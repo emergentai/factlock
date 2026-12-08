@@ -1,0 +1,71 @@
+ 0 9334d07129 files 32 changed all · LLM calls 32 · $0.889 · 48.0s · open 22 (+22 / -0)  Bumped v6.0.0-alpha.2
+ 1 4176096a31 files 32 changed 1 · LLM calls 1 · $0.032 · 12.8s · open 22 (+1 / -1)  fix: callNotFound should run not-found preHandler regardless
+ 2 3aa8dfd729 files 32 changed 2 · LLM calls 2 · $0.068 · 24.0s · open 24 (+3 / -1)  fix(validation): normalize header names in every schema subs
+ 3 0c170ca13f files 32 changed 3 · LLM calls 3 · $0.162 · 25.2s · open 25 (+3 / -2)  fix(validation): compile boolean false request schemas
+ 4 d66ebd121c files 32 changed 1 · LLM calls 1 · $0.016 · 4.6s · open 23 (+0 / -2)  fix: reject malformed URLs before custom 404 handlers
+ 5 a34c3e530f files 32 changed 1 · LLM calls 1 · $0.068 · 28.1s · open 23 (+3 / -3)  fix(validation): do not unwrap async validator results
+ 6 15ebc8e2fe files 32 changed 1 · LLM calls 1 · $0.117 · 34.4s · open 23 (+2 / -2)  Bumped v6.0.0-alpha.3
+ 7 d1dd8902ad files 32 changed 1 · LLM calls 1 · $0.033 · 7.7s · open 22 (+0 / -1)  perf: reduce content-type parser overhead (#7012)
+ 8 d266f833f2 files 32 changed 1 · LLM calls 1 · $0.065 · 27.0s · open 21 (+3 / -4)  perf: avoid redundant request-part reads during validation (
+ 9 13d61c5fda files 32 changed 1 · LLM calls 1 · $0.123 · 40.3s · open 20 (+0 / -1)  Merge commit from fork
+10 630acd0b6c files 32 changed 1 · LLM calls 1 · $0.110 · 29.7s · open 20 (+2 / -2)  Bumped v6.0.0-alpha.4
+11 4a3e325483 files 32 changed 1 · LLM calls 1 · $0.029 · 7.6s · open 18 (+0 / -2)  perf: read the merged headers once in the trust proxy getter
+12 e6860c59fc files 32 changed 1 · LLM calls 1 · $0.052 · 19.0s · open 19 (+1 / -0)  perf: decode string bodies once instead of per chunk (#7049)
+13 2e3ebc5f98 files 32 changed 1 · LLM calls 1 · $0.078 · 23.8s · open 19 (+0 / -0)  perf: avoid resetting the level of request child loggers (#7
+14 c3051e5b60 files 32 changed 1 · LLM calls 1 · $0.067 · 8.9s · open 20 (+1 / -0)  fix: omit absent compileSerializationSchema metadata instead
+15 bc25b7499a files 32 changed 2 · LLM calls 2 · $0.058 · 5.3s · open 20 (+0 / -0)  fix: remove error when HTTP QUERY request has empty body (#6
+16 19d5be0daf files 32 changed 1 · LLM calls 1 · $0.120 · 39.8s · open 21 (+1 / -0)  fix: resolve reply.mediaType from raw response headers (#705
+17 0d945819be files 32 changed 1 · LLM calls 1 · $0.040 · 17.0s · open 21 (+0 / -0)  perf: use a FIFO cache for parsed content-types (#7071)
+18 5c081d4b72 files 32 changed 1 · LLM calls 1 · $0.107 · 32.9s · open 20 (+0 / -1)  fix: copy a set-cookie array passed to reply.header instead 
+19 35c3237573 files 32 changed 2 · LLM calls 2 · $0.076 · 25.7s · open 20 (+3 / -3)  Merge commit from fork
+20 fcba984c0a files 32 changed 3 · LLM calls 3 · $0.255 · 31.3s · open 18 (+2 / -4)  feat: add routerOptions.compile to use find-my-way compiler 
+21 a479a7ce59 files 32 changed 1 · LLM calls 1 · $0.106 · 31.3s · open 17 (+1 / -2)  fix(reply): send stream trailers after the stream actually f
+22 9e9f61a6bf files 32 changed 2 · LLM calls 2 · $0.029 · 9.8s · open 17 (+0 / -0)  fix: clamp error statusCode between 400 and 599 with 500 fal
+23 37df44a421 files 32 changed 1 · LLM calls 1 · $0.054 · 19.3s · open 17 (+0 / -0)  fix: contain synchronous throws from custom content type par
+24 2cbb98e25f files 32 changed 2 · LLM calls 2 · $0.050 · 2.6s · open 17 (+0 / -0)  perf!: create default validation errors without a stack trac
+25 5d4c23352d files 32 changed 1 · LLM calls 1 · $0.112 · 32.0s · open 19 (+2 / -0)  feat(hooks): support disposables in onClose hook (#7121)
+26 05869c5cca files 32 changed 1 · LLM calls 1 · $0.044 · 16.3s · open 22 (+3 / -0)  perf(request): hoist port regex to module level (#7110)
+27 2a64ae1627 files 32 changed 1 · LLM calls 1 · $0.012 · 2.7s · open 22 (+0 / -0)  fix(decorators): evaluate instance getters once in getDecora
+28 028b4ef3bb files 32 changed 2 · LLM calls 2 · $0.109 · 25.2s · open 22 (+2 / -2)  Merge commit from fork
+29 585daad3c6 files 32 changed 2 · LLM calls 2 · $0.140 · 31.8s · open 22 (+1 / -1)  feat!: fail closed when a response content type is not decla
+30 8c0f699144 files 32 changed 1 · LLM calls 1 · $0.113 · 31.8s · open 22 (+2 / -2)  6.0.0-alpha.6
+31 728056175a files 32 changed 1 · LLM calls 1 · $0.078 · 31.0s · open 25 (+3 / -0)  fix(validation): case-normalize header schemas with a regist
+32 6c14896e67 files 32 changed 1 · LLM calls 1 · $0.084 · 25.8s · open 26 (+1 / -0)  feat(route): identify generated HEAD routes in onRoute (#715
+33 7e0c8febb2 files 32 changed 1 · LLM calls 1 · $0.050 · 6.0s · open 24 (+0 / -2)  fix(route): apply prefixTrailingSlash to HEAD routes declare
+34 6de5abedb2 files 32 changed 1 · LLM calls 1 · $0.111 · 30.7s · open 22 (+0 / -2)  fix: use "URI Too Long" as the error label for FST_ERR_MAX_P
+35 eb0875825a files 32 changed 9 · LLM calls 9 · $0.386 · 34.4s · open 25 (+3 / -0)  fix(logger): route all internal log lines through LogControl
+36 2ada4bea78 files 32 changed 3 · LLM calls 3 · $0.164 · 7.8s · open 25 (+1 / -1)  fix: reject a handlerTimeout above the Node.js timer limit (
+37 a94dc370a0 files 32 changed 1 · LLM calls 1 · $0.110 · 30.1s · open 23 (+0 / -2)  fix: configure the router with the validated boolean router 
+38 c38830f1c6 files 32 changed 1 · LLM calls 1 · $0.049 · 16.7s · open 24 (+1 / -0)  fix(server): do not crash when the interface list cannot be 
+39 34402707b7 files 32 changed 1 · LLM calls 1 · $0.106 · 31.2s · open 25 (+1 / -0)  fix: key the serialization cache by httpStatus and contentTy
+(node:58941) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "commits": 40,
+  "replayedCommits": 39,
+  "coldRun": {
+    "llmCalls": 32,
+    "costUsd": 0.8886356000000001,
+    "seconds": 47.959
+  },
+  "factlock": {
+    "llmCalls": 60,
+    "costUsd": 3.58,
+    "seconds": 862
+  },
+  "fullReviewEveryCommit": {
+    "llmCalls": 1248,
+    "costUsd": 35.4,
+    "seconds": 1870
+  },
+  "findings": {
+    "new": 46,
+    "resolved": 43,
+    "openAtEnd": 25
+  },
+  "savings": {
+    "llmCalls": 0.952,
+    "costUsd": 0.899
+  }
+}
+DONE

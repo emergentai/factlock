@@ -1,0 +1,566 @@
+{
+  "project": "express",
+  "head": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "window": {
+    "from": "2024-05-17",
+    "to": "2026-10-09",
+    "commits": 40
+  },
+  "coldRun": {
+    "files": 7,
+    "lines": 2746
+  },
+  "replayedCommits": 39,
+  "fullReviewEveryCommit": {
+    "calls": 273,
+    "linesSent": 107590
+  },
+  "factlock": {
+    "calls": 51,
+    "linesSent": 36388
+  },
+  "predictedSavings": {
+    "llmCalls": 0.813,
+    "linesSent": 0.662
+  },
+  "rows": [
+    {
+      "i": 0,
+      "sha": "ee40a881f5",
+      "date": "2024-05-17",
+      "subject": "call callback once on listen error",
+      "files": 7,
+      "calls": 7,
+      "lines": 2746,
+      "linesSent": 2746,
+      "changed": [
+        "index.js",
+        "lib/application.js",
+        "lib/express.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/utils.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "i": 1,
+      "sha": "c96c690dc0",
+      "date": "2024-07-25",
+      "subject": "Merge branch 'master' into 5.0",
+      "files": 7,
+      "calls": 1,
+      "lines": 2740,
+      "linesSent": 1035,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 2,
+      "sha": "dde1f7d6e8",
+      "date": "2024-08-02",
+      "subject": "Merge branch '5.0' into 5-merge",
+      "files": 7,
+      "calls": 2,
+      "lines": 2745,
+      "linesSent": 1682,
+      "changed": [
+        "lib/application.js",
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 3,
+      "sha": "e5feb9fcc9",
+      "date": "2024-09-09",
+      "subject": "Merge tag '4.20.0' into 5.0",
+      "files": 7,
+      "calls": 1,
+      "lines": 2745,
+      "linesSent": 1040,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 4,
+      "sha": "f9256ef36f",
+      "date": "2024-09-09",
+      "subject": "Merge branch '5.0' into 5-merge",
+      "files": 7,
+      "calls": 2,
+      "lines": 2745,
+      "linesSent": 1555,
+      "changed": [
+        "lib/request.js",
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 5,
+      "sha": "bdd81f8670",
+      "date": "2024-09-09",
+      "subject": "Delete `back` as a magic string (#5933)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2732,
+      "linesSent": 1027,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 6,
+      "sha": "8cb53ea5c3",
+      "date": "2024-10-22",
+      "subject": "refactor: Remove Object.setPrototypeOf polyfill (#6081)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2731,
+      "linesSent": 641,
+      "changed": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "i": 7,
+      "sha": "c70197ad33",
+      "date": "2024-10-27",
+      "subject": "fix(buffer): use node:buffer instead of safe-buffer (#6071)",
+      "files": 7,
+      "calls": 2,
+      "lines": 2731,
+      "linesSent": 1278,
+      "changed": [
+        "lib/response.js",
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 8,
+      "sha": "805ef52ae6",
+      "date": "2024-11-14",
+      "subject": "Use loop for acceptParams (#6066)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2748,
+      "linesSent": 268,
+      "changed": [
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 9,
+      "sha": "9f8589e31c",
+      "date": "2024-11-15",
+      "subject": "cleanup: remove unnecessary require for global Buffer",
+      "files": 7,
+      "calls": 2,
+      "lines": 2746,
+      "linesSent": 1293,
+      "changed": [
+        "lib/response.js",
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 10,
+      "sha": "b11122be85",
+      "date": "2025-01-02",
+      "subject": "chore: replace `methods` dependency with standard library (#6196)",
+      "files": 7,
+      "calls": 2,
+      "lines": 2753,
+      "linesSent": 915,
+      "changed": [
+        "lib/application.js",
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 11,
+      "sha": "246f6f5aee",
+      "date": "2025-01-08",
+      "subject": "fix: Remove `utils-merge` dependency - use spread syntax instead (#6091)",
+      "files": 7,
+      "calls": 2,
+      "lines": 2742,
+      "linesSent": 1656,
+      "changed": [
+        "lib/application.js",
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 12,
+      "sha": "41113599af",
+      "date": "2025-01-10",
+      "subject": "fix(refactor): prefix built-in node module imports",
+      "files": 7,
+      "calls": 5,
+      "lines": 2742,
+      "linesSent": 2457,
+      "changed": [
+        "lib/application.js",
+        "lib/express.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "i": 13,
+      "sha": "511d9dfca8",
+      "date": "2025-02-04",
+      "subject": "refactor: simplify `normalizeTypes` function (#6097)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2737,
+      "linesSent": 269,
+      "changed": [
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 14,
+      "sha": "55869f49a6",
+      "date": "2025-02-10",
+      "subject": "feat: Added check to support Uint8Array in response sending (#6285)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2737,
+      "linesSent": 1025,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 15,
+      "sha": "327af123a1",
+      "date": "2025-02-13",
+      "subject": "feat: add support for ETag option in res.sendFile (#6073)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2740,
+      "linesSent": 1028,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 16,
+      "sha": "caa4f68ee8",
+      "date": "2025-02-14",
+      "subject": "feat: Extend res.links() to allow adding multiple links with the same rel (closes #2729) (#4885)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2751,
+      "linesSent": 1039,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 17,
+      "sha": "3dc96995df",
+      "date": "2025-04-10",
+      "subject": "Refactor: simplify `acceptsLanguages` implementation using spread operator (#6137)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2750,
+      "linesSent": 514,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 18,
+      "sha": "98c85eb0dd",
+      "date": "2025-06-27",
+      "subject": "chore: enforce explicit Buffer import and add lint rule (#6525)",
+      "files": 7,
+      "calls": 2,
+      "lines": 2752,
+      "linesSent": 1310,
+      "changed": [
+        "lib/response.js",
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 19,
+      "sha": "3910323d09",
+      "date": "2025-07-02",
+      "subject": "chore: use node protocol for node builtin module (#6520)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2753,
+      "linesSent": 271,
+      "changed": [
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 20,
+      "sha": "c5b8d55a6a",
+      "date": "2025-07-14",
+      "subject": "feat: add deprecation warnings for redirect arguments undefined (#6405)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2766,
+      "linesSent": 1053,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 21,
+      "sha": "89f198c6a5",
+      "date": "2025-08-21",
+      "subject": "lib: use req.socket over deprecated req.connection (#6705)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2766,
+      "linesSent": 514,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 22,
+      "sha": "54af593b73",
+      "date": "2025-11-23",
+      "subject": "refactor: use cached slice in app.listen (#6897)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2766,
+      "linesSent": 631,
+      "changed": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "i": 23,
+      "sha": "2f64f68c37",
+      "date": "2025-12-01",
+      "subject": "sec: security patch for CVE-2024-51999",
+      "files": 7,
+      "calls": 1,
+      "lines": 2766,
+      "linesSent": 271,
+      "changed": [
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 24,
+      "sha": "697547cde6",
+      "date": "2025-12-01",
+      "subject": "Revert \"sec: security patch for CVE-2024-51999\"",
+      "files": 7,
+      "calls": 1,
+      "lines": 2766,
+      "linesSent": 271,
+      "changed": [
+        "lib/utils.js"
+      ]
+    },
+    {
+      "i": 25,
+      "sha": "6cd404eb28",
+      "date": "2026-01-07",
+      "subject": "fix: enhance req.acceptsCharsets method (#6088)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2783,
+      "linesSent": 531,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 26,
+      "sha": "9a3f7ff412",
+      "date": "2026-01-16",
+      "subject": "Polish HTML structure of the response in the res.redirect() function (#5167)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2784,
+      "linesSent": 1054,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 27,
+      "sha": "ae265a90c7",
+      "date": "2026-01-16",
+      "subject": "docs: fix JSDoc for req.accepts() return value and parameter format (#6936)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2780,
+      "linesSent": 527,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 28,
+      "sha": "a479419b16",
+      "date": "2026-01-19",
+      "subject": "feat: do not modify the Content-Type twice when sending strings (#6991)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2773,
+      "linesSent": 1047,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 29,
+      "sha": "c9ecf7b658",
+      "date": "2026-01-31",
+      "subject": "feat: Allow passing null or undefined as the value for options in app.render (#6903)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2773,
+      "linesSent": 631,
+      "changed": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "i": 30,
+      "sha": "90ec6206d3",
+      "date": "2026-06-15",
+      "subject": "Improve error logging by logging full error object (#6464)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2773,
+      "linesSent": 631,
+      "changed": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "i": 31,
+      "sha": "9d8223d92e",
+      "date": "2026-06-15",
+      "subject": "fix: replace deprecated trimRight() with trimEnd() (#7265)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2773,
+      "linesSent": 527,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 32,
+      "sha": "59e205a57a",
+      "date": "2026-06-15",
+      "subject": "Upgrade `content-disposition` (#7233)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2775,
+      "linesSent": 1049,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 33,
+      "sha": "18e5985b8a",
+      "date": "2026-06-15",
+      "subject": "fix(res.send): add Content-Length header only if Transfer-Encoding is not present (#4893)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2776,
+      "linesSent": 1050,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 34,
+      "sha": "ae6dd37680",
+      "date": "2026-07-12",
+      "subject": "feat: allow conditional revalidation for QUERY requests (#7366)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2776,
+      "linesSent": 527,
+      "changed": [
+        "lib/request.js"
+      ]
+    },
+    {
+      "i": 35,
+      "sha": "91d333b4cf",
+      "date": "2026-08-22",
+      "subject": "docs(res.location): clean up deprecated back string references (#7406)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2773,
+      "linesSent": 1047,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 36,
+      "sha": "9a34acf03c",
+      "date": "2026-09-15",
+      "subject": "fix(res.send): preserve ETag generation with Transfer-Encoding (#7459)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2775,
+      "linesSent": 1049,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 37,
+      "sha": "9169cbe112",
+      "date": "2026-10-06",
+      "subject": "docs: add missing apostrophe in example (#7483)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2775,
+      "linesSent": 1049,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 38,
+      "sha": "9efc29e280",
+      "date": "2026-10-06",
+      "subject": "docs: fix pass-through typos (#7509)",
+      "files": 7,
+      "calls": 1,
+      "lines": 2775,
+      "linesSent": 1049,
+      "changed": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "i": 39,
+      "sha": "8c2fcfcb7d",
+      "date": "2026-10-09",
+      "subject": "docs: fix typos and a stale API reference in lib comments (#7512)",
+      "files": 7,
+      "calls": 2,
+      "lines": 2776,
+      "linesSent": 1577,
+      "changed": [
+        "lib/request.js",
+        "lib/response.js"
+      ]
+    }
+  ]
+}
