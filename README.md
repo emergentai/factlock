@@ -33,7 +33,7 @@ $ npx factlock run --format summary     # a commit that edited one of 38 web app
 Three calls: the app that changed, and the two docs whose earlier answers had read it.
 
 - **Pay for what changed.** On 40 real commits of jq, a per-file Claude security review went from **719 calls and $53 to 49 calls and $7**. [Benchmarks](#benchmarks).
-- **Findings on unchanged code never flap.** An unchanged file keeps its answer, byte for byte, so the same code can't pass on one commit and fail on the next. Across jq's 39 replayed commits, **0** findings appeared or vanished on a file the commit didn't touch.
+- **Findings on unchanged code never flap.** An unchanged file keeps its answer, byte for byte, so the same code can't pass on one commit and fail on the next. Across 117 replayed commits of jq, Express and Fastify, **0** of 347 finding changes were on a file the commit didn't touch.
 - **An answer that cites code the model never read is never shown as confirmed.** factlock records every file the model opens; a citation of anything else marks the finding *unconfirmed*, and it doesn't fail the build.
 - **Findings show up where you work.** One sticky PR comment with what this change introduced and fixed, annotations on the diff, and SARIF for GitHub code scanning.
 - **A hard budget, on your own key.** One cap per run, shared by parallel workers. Runs on Claude Code (default), the Claude API, or any OpenAI-compatible API, including Gemini and local models.
@@ -158,8 +158,9 @@ We replay a project's last 40 commits, running a one-call-per-file Claude securi
 |---|---:|---:|---:|---:|---:|
 | [jq](https://github.com/jqlang/jq) (C) | 18–19 | 719 calls, $53.32 | 49 calls, $7.44 | **93%** | **86%** |
 | [Express](https://github.com/expressjs/express) (JS) | 7 | 273 calls, $9.11 | 50 calls, $3.12 | **82%** | **66%** |
+| [Fastify](https://github.com/fastify/fastify) (JS) | 32 | 1,248 calls, $35.40 | 60 calls, $3.58 | **95%** | **90%** |
 
-Savings grow with the number of files and how evenly changes spread across them: Express has only 7 files, and most of its commits touch its largest one. In the jq replay, every finding that appeared or disappeared was on a file the commit changed.
+Savings grow with the number of files and how evenly changes spread across them: Express has only 7 files, and most of its commits touch its largest one. Across all three replays, every finding that appeared or disappeared was on a file the commit changed. A free predictor from git history (`plan.mjs`) matched the measured savings to the point.
 
 What this does not show: factlock doesn't make a review smarter. Recall depends on the prompt and the model. In jq's window, five security fixes resolved findings factlock had reported beforehand, and three were not flagged. Re-reviewing a *changed* file can add or drop findings unrelated to the change; factlock confines that churn to changed files and records when each finding first appeared. Method, caveats, per-commit data and a free predictor for your own repository are in [BENCHMARKS.md](BENCHMARKS.md).
 

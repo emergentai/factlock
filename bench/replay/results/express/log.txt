@@ -1,0 +1,70 @@
+ 0 ee40a881f5 files 7 changed all · LLM calls 7 · $0.233 · 30.2s · open 7 (+7 / -0)  call callback once on listen error
+ 1 c96c690dc0 files 7 changed 1 · LLM calls 1 · $0.090 · 28.9s · open 9 (+3 / -1)  Merge branch 'master' into 5.0
+ 2 dde1f7d6e8 files 7 changed 2 · LLM calls 2 · $0.127 · 28.4s · open 7 (+0 / -2)  Merge branch '5.0' into 5-merge
+ 3 e5feb9fcc9 files 7 changed 1 · LLM calls 1 · $0.092 · 30.3s · open 7 (+0 / -0)  Merge tag '4.20.0' into 5.0
+ 4 f9256ef36f files 7 changed 2 · LLM calls 2 · $0.142 · 28.8s · open 11 (+4 / -0)  Merge branch '5.0' into 5-merge
+ 5 bdd81f8670 files 7 changed 1 · LLM calls 1 · $0.089 · 30.2s · open 12 (+3 / -2)  Delete `back` as a magic string (#5933)
+ 6 8cb53ea5c3 files 7 changed 1 · LLM calls 1 · $0.037 · 9.0s · open 12 (+2 / -2)  refactor: Remove Object.setPrototypeOf polyfill (#6081)
+ 7 c70197ad33 files 7 changed 2 · LLM calls 2 · $0.115 · 30.8s · open 11 (+0 / -1)  fix(buffer): use node:buffer instead of safe-buffer (#6071)
+ 8 805ef52ae6 files 7 changed 1 · LLM calls 1 · $0.027 · 10.3s · open 11 (+0 / -0)  Use loop for acceptParams (#6066)
+ 9 9f8589e31c files 7 changed 2 · LLM calls 2 · $0.119 · 30.5s · open 11 (+1 / -1)  cleanup: remove unnecessary require for global Buffer
+10 b11122be85 files 7 changed 2 · LLM calls 2 · $0.064 · 10.8s · open 11 (+1 / -1)  chore: replace `methods` dependency with standard library (#
+11 246f6f5aee files 7 changed 2 · LLM calls 2 · $0.119 · 23.3s · open 10 (+2 / -3)  fix: Remove `utils-merge` dependency - use spread syntax ins
+12 41113599af files 7 changed 5 · LLM calls 5 · $0.179 · 29.7s · open 8 (+3 / -5)  fix(refactor): prefix built-in node module imports
+13 511d9dfca8 files 7 changed 1 · LLM calls 1 · $0.026 · 9.9s · open 8 (+0 / -0)  refactor: simplify `normalizeTypes` function (#6097)
+14 55869f49a6 files 7 changed 1 · LLM calls 1 · $0.093 · 31.5s · open 8 (+2 / -2)  feat: Added check to support Uint8Array in response sending 
+15 327af123a1 files 7 changed 1 · LLM calls 1 · $0.097 · 33.5s · open 9 (+2 / -1)  feat: add support for ETag option in res.sendFile (#6073)
+16 caa4f68ee8 files 7 changed 1 · LLM calls 1 · $0.095 · 31.9s · open 10 (+4 / -3)  feat: Extend res.links() to allow adding multiple links with
+17 3dc96995df files 7 changed 1 · LLM calls 1 · $0.052 · 19.3s · open 12 (+2 / -0)  Refactor: simplify `acceptsLanguages` implementation using s
+18 98c85eb0dd files 7 changed 2 · LLM calls 2 · $0.125 · 32.5s · open 13 (+2 / -1)  chore: enforce explicit Buffer import and add lint rule (#65
+19 3910323d09 files 7 changed 1 · LLM calls 1 · $0.027 · 10.3s · open 13 (+0 / -0)  chore: use node protocol for node builtin module (#6520)
+20 c5b8d55a6a files 7 changed 1 · LLM calls 1 · $0.096 · 33.4s · open 12 (+2 / -3)  feat: add deprecation warnings for redirect arguments undefi
+21 89f198c6a5 files 7 changed 1 · LLM calls 1 · $0.055 · 20.2s · open 13 (+2 / -1)  lib: use req.socket over deprecated req.connection (#6705)
+22 54af593b73 files 7 changed 1 · LLM calls 1 · $0.041 · 11.0s · open 13 (+1 / -1)  refactor: use cached slice in app.listen (#6897)
+23 2f64f68c37 files 7 changed 1 · LLM calls 1 · $0.014 · 3.6s · open 12 (+0 / -1)  sec: security patch for CVE-2024-51999
+24 697547cde6 files 7 changed 1 · LLM calls 0 · $0.000 · 0.1s · open 13 (+1 / -0)  Revert "sec: security patch for CVE-2024-51999"
+25 6cd404eb28 files 7 changed 1 · LLM calls 1 · $0.053 · 18.4s · open 13 (+1 / -1)  fix: enhance req.acceptsCharsets method (#6088)
+26 9a3f7ff412 files 7 changed 1 · LLM calls 1 · $0.096 · 32.3s · open 12 (+1 / -2)  Polish HTML structure of the response in the res.redirect() 
+27 ae265a90c7 files 7 changed 1 · LLM calls 1 · $0.054 · 19.7s · open 11 (+1 / -2)  docs: fix JSDoc for req.accepts() return value and parameter
+28 a479419b16 files 7 changed 1 · LLM calls 1 · $0.097 · 32.8s · open 12 (+3 / -2)  feat: do not modify the Content-Type twice when sending stri
+29 c9ecf7b658 files 7 changed 1 · LLM calls 1 · $0.037 · 8.7s · open 12 (+1 / -1)  feat: Allow passing null or undefined as the value for optio
+30 90ec6206d3 files 7 changed 1 · LLM calls 1 · $0.037 · 8.2s · open 12 (+1 / -1)  Improve error logging by logging full error object (#6464)
+31 9d8223d92e files 7 changed 1 · LLM calls 1 · $0.028 · 5.4s · open 10 (+0 / -2)  fix: replace deprecated trimRight() with trimEnd() (#7265)
+32 59e205a57a files 7 changed 1 · LLM calls 1 · $0.098 · 33.8s · open 9 (+2 / -3)  Upgrade `content-disposition` (#7233)
+33 18e5985b8a files 7 changed 1 · LLM calls 1 · $0.101 · 35.0s · open 10 (+2 / -1)  fix(res.send): add Content-Length header only if Transfer-En
+34 ae6dd37680 files 7 changed 1 · LLM calls 1 · $0.054 · 18.9s · open 13 (+3 / -0)  feat: allow conditional revalidation for QUERY requests (#73
+35 91d333b4cf files 7 changed 1 · LLM calls 1 · $0.092 · 31.9s · open 11 (+1 / -3)  docs(res.location): clean up deprecated back string referenc
+36 9a34acf03c files 7 changed 1 · LLM calls 1 · $0.098 · 33.5s · open 13 (+4 / -2)  fix(res.send): preserve ETag generation with Transfer-Encodi
+37 9169cbe112 files 7 changed 1 · LLM calls 1 · $0.097 · 33.6s · open 13 (+2 / -2)  docs: add missing apostrophe in example (#7483)
+38 9efc29e280 files 7 changed 1 · LLM calls 1 · $0.100 · 34.7s · open 12 (+1 / -2)  docs: fix pass-through typos (#7509)
+39 8c2fcfcb7d files 7 changed 2 · LLM calls 2 · $0.157 · 36.6s · open 13 (+5 / -4)  docs: fix typos and a stale API reference in lib comments (#
+(node:15075) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "commits": 40,
+  "replayedCommits": 39,
+  "coldRun": {
+    "llmCalls": 7,
+    "costUsd": 0.232566,
+    "seconds": 30.196
+  },
+  "factlock": {
+    "llmCalls": 50,
+    "costUsd": 3.12,
+    "seconds": 912
+  },
+  "fullReviewEveryCommit": {
+    "llmCalls": 273,
+    "costUsd": 9.11,
+    "seconds": 1178
+  },
+  "findings": {
+    "new": 65,
+    "resolved": 59,
+    "openAtEnd": 13
+  },
+  "savings": {
+    "llmCalls": 0.817,
+    "costUsd": 0.658
+  }
+}

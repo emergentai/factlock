@@ -23,7 +23,7 @@ factlock is now positioned as the incremental engine for continuous, custom LLM 
 - `askLLM`, `runWorker`, and exports for markdown checks, outputs, globs and file listing.
 - A Claude Code plugin and marketplace (`/plugin install factlock --marketplace emergentai/factlock`): `/factlock:audit`, `/factlock:new-check`, and a skill for writing and triaging checks.
 - Examples: `markdown-checks` (doc drift and a pattern check, no code) and `api-audit` (every API operation as its own target).
-- Benchmarks: measured replays of Express and Fastify, and a stability measure (findings that appear or vanish on files a commit did not change: none). The replay runs on any project in `bench/replay/projects.mjs`, and `plan.mjs` predicts a replay's calls from git history for free.
+- Benchmarks: measured replays of Express (82% fewer calls, 66% lower cost) and Fastify (95%, 90%), and a stability measure: across 117 replayed commits, 0 of 347 finding changes were on a file the commit did not change. The replay runs on any project in `bench/replay/projects.mjs`, and `plan.mjs` predicts a replay's calls from git history for free.
 
 ### Changed
 
