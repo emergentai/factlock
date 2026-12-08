@@ -528,7 +528,12 @@ async function runCommand(
   let failing = failOn === 'none' ? [] : failOn === 'open' ? open : open.filter((f) => f.confirmed);
   if (failOn === 'new') {
     const base = baseRef ? baseRunFor(store, data.run.id, baseRef) : null;
-    failing = changes(store, data, base).new.filter((f) => f.confirmed);
+    // With nothing to compare against (the store's first run), nothing was introduced:
+    // this run becomes the reference that later runs are compared with.
+    const first = !base && !store.runs(2).some((r) => r.id !== data.run.id);
+    failing = first ? [] : changes(store, data, base).new.filter((f) => f.confirmed);
+    if (first && open.length)
+      log(`First run in this store: ${open.length} open finding(s) recorded as the reference; later runs fail only on new ones.`);
   }
   if (failing.length) {
     log(`${failing.length} ${failOn === 'open' ? 'open' : failOn === 'new' ? 'new confirmed' : 'confirmed open'} finding(s), e.g. ${findingDisplay(failing[0]!)}`);

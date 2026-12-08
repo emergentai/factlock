@@ -1,6 +1,6 @@
 {
   "name": "factlock",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Audit your whole repo on every commit for the price of a diff. Continuous, custom LLM checks that re-run only what changed, with evidence-checked findings, SARIF and a PR summary.",
   "keywords": [
     "audit",

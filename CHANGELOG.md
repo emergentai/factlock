@@ -4,6 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
+### Fixed
+
+- The action skipped the PR comment, SARIF upload and job summary when factlock found something: the step's shell runs with `-e`, so factlock's exit code ended the step before it was recorded.
+- `--fail-on new` failed a store's first run on every finding (all were "first seen"). With nothing to compare against, the first run now passes and becomes the reference.
+- The release workflow runs on version tags only, not on the moving `v0` tag.
+
 ## [0.2.0] - 2026-12-08
 
 factlock is now positioned as the incremental engine for continuous, custom LLM audits: audit the whole repo on every commit for the price of a diff.
@@ -58,7 +66,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/emergentai/factlock/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/emergentai/factlock/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/emergentai/factlock/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/emergentai/factlock/releases/tag/v0.1.1

@@ -82,8 +82,10 @@ describe('markdown checks', () => {
       'src/a.ts': 'const key = "sk-ant-abcdefgh123";\n',
       'src/b.ts': 'export const ok = 1;\n',
     });
-    const first = cli(root, ['run', '--quiet', '--ref', 'main']);
-    expect(first.code).toBe(1);
+    // --fail-on new on the store's first run: nothing to compare with, so nothing is new.
+    const first = cli(root, ['run', '--ref', 'main', '--fail-on', 'new']);
+    expect(first.code).toBe(0);
+    expect(first.err).toContain('First run in this store: 1 open finding(s)');
     expect(first.out).toContain('Possible secret: const key = "****";');
     expect(first.out).not.toContain('abcdefgh');
 
