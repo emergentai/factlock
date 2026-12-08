@@ -91,7 +91,7 @@ Cache the `.factlock/` directory between builds under a key that changes every b
 
 - `run` prints the report on stdout and progress on stderr.
 - `--budget-usd` caps the whole run. If it is hit, the remaining subjects fall back to their last cached answers (marked stale) and the run is recorded as `partial`; the build still gets a report.
-- `--fail-on new` fails only on confirmed findings not present in the latest run on `--base-ref` (or, without it, first seen in this run). `confirmed` fails on any confirmed open finding, `open` on unconfirmed ones too, `none` never.
+- `--fail-on new` fails only on confirmed findings not present in the latest run on `--base-ref` (or, without it, first seen in this run). The store's first run has nothing to compare with, so it never fails under `new`: it becomes the reference. `confirmed` fails on any confirmed open finding, `open` on unconfirmed ones too, `none` never.
 
 ## Adopting on an existing codebase
 

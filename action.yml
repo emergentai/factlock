@@ -165,8 +165,10 @@ runs:
           echo "::warning title=factlock::No credential for the $BACKEND backend: LLM checks keep their last results. Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a repository secret."
           args+=(--budget-usd 0)
         fi
-        $FACTLOCK_BIN "${args[@]}"
-        code=$?
+        # The step's shell runs with -e: capture the exit code, so the comment, SARIF and
+        # summary steps still run and the Result step decides the job's outcome.
+        code=0
+        $FACTLOCK_BIN "${args[@]}" || code=$?
         echo "code=$code" >> "$GITHUB_OUTPUT"
         if [ ! -f "$OUT/summary.md" ]; then
           echo "::error title=factlock::factlock did not record a run (exit $code); see the log above"
