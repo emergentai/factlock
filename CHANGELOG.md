@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-08
+
+### Fixed
+
+- The action's description fits GitHub Marketplace's 125-character limit.
+
 ## [0.2.1] - 2026-12-08
 
 ### Fixed
@@ -66,7 +72,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/emergentai/factlock/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/emergentai/factlock/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/emergentai/factlock/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/emergentai/factlock/compare/v0.1.1...v0.1.2

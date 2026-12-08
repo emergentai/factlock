@@ -1,5 +1,5 @@
 name: factlock audit
-description: Audit your whole repo on every commit for the price of a diff. Custom LLM checks that re-run only what changed, with SARIF and a PR summary.
+description: "Audit your whole repo on every commit for the price of a diff: custom LLM checks that re-run only what changed."
 author: EmergentAI
 branding:
   icon: lock
