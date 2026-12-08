@@ -511,9 +511,13 @@ export async function execute(
         targets: selected.length,
         reused: summary.reused,
         llmReused: summary.llmReused,
-        llmCalls: summary.extracted.filter((w) => w.producer === 'llm').length,
+        // Subjects the budget never let start were not calls: count them apart.
+        llmCalls:
+          summary.extracted.filter((w) => w.producer === 'llm').length -
+          summary.failed.filter((f) => f.error === BUDGET_EXHAUSTED).length,
         avoidedUsd: +summary.avoidedUsd.toFixed(4),
-        failed: summary.failed.length,
+        failed: summary.failed.filter((f) => f.error !== BUDGET_EXHAUSTED).length,
+        notAsked: summary.failed.filter((f) => f.error === BUDGET_EXHAUSTED).length,
       },
     },
     checks: opts.checks.map((c) => c.id),

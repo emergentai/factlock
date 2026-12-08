@@ -105,6 +105,11 @@ runs:
         fi
         if [ "$BACKEND" = "claude-code" ]; then
           npm install -g --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_VERSION"
+          # Newer npm skips install scripts it hasn't been told to allow; Claude Code needs its own.
+          if ! claude --version >/dev/null 2>&1; then
+            (cd "$(npm root -g)/@anthropic-ai/claude-code" && node install.cjs)
+          fi
+          claude --version
         elif [ "$BACKEND" = "anthropic" ] && [ -n "$VERSION" ]; then
           npm install -g --no-audit --no-fund @anthropic-ai/sdk
         fi

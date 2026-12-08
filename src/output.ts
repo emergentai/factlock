@@ -176,6 +176,8 @@ export interface RunStats {
   llmCalls: number;
   avoidedUsd: number;
   failed: number;
+  /** LLM subjects the budget never let start (out of budget, or no credential). */
+  notAsked?: number;
 }
 
 export interface Changes {
@@ -259,9 +261,9 @@ export function renderSummary(
   L.push(`### factlock: ${parts.join(' · ')}`, '');
   if (c.stats) {
     const s = c.stats;
-    const total = s.llmCalls + s.llmReused;
+    const total = s.llmCalls + s.llmReused + (s.notAsked ?? 0);
     L.push(
-      `${s.targets} targets · ${s.llmCalls} LLM ${s.llmCalls === 1 ? 'call' : 'calls'} ($${c.costUsd.toFixed(2)}) · ${s.llmReused} of ${total} answers reused${s.avoidedUsd > 0 ? ` · **$${s.avoidedUsd.toFixed(2)} of LLM spend avoided**` : ''}${s.failed ? ` · ${s.failed} failed (stale results kept)` : ''}`,
+      `${s.targets} targets · ${s.llmCalls} LLM ${s.llmCalls === 1 ? 'call' : 'calls'} ($${c.costUsd.toFixed(2)}) · ${s.llmReused} of ${total} answers reused${s.avoidedUsd > 0 ? ` · **$${s.avoidedUsd.toFixed(2)} of LLM spend avoided**` : ''}${s.failed ? ` · ${s.failed} failed (stale results kept)` : ''}${s.notAsked ? ` · ${s.notAsked} not asked: out of budget or no credential (last results kept)` : ''}`,
       '',
     );
   }
