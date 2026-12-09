@@ -1,4 +1,64 @@
-## expressjs/express
+## NodeBB/NodeBB (codeql)
+
+First run: 40 alerts → 9 real, 0 uncertain, 31 dismissed ($1.75, 40 calls).
+60 commits later: 40 alerts, 14 triaged again ($0.58), 26 reused.
+
+| Verdict | Rule | Where | Reason |
+|---|---|---|---|
+| false-positive | js/missing-rate-limiting | install/web.js:118 | The POST / handler in the one-time web installer forks a fixed command (app --setup). Request body values go only into the child's environment variables, so no user input reaches the command line. The installing flag blo |
+| false-positive | js/clear-text-cookie | install/web.js:81 | The session middleware is in the temporary web installer. It runs only during first-time setup and shuts down afterward. The session holds only the CSRF synchronizer token, and saveUninitialized is false. No authenticati |
+| false-positive | js/xss-through-dom | public/src/admin/extend/plugins.js:334 | The string at line 334 always starts with a section id such as "#installed", so jQuery parses it as a selector and never as HTML. pluginID comes from a data-plugin-id attribute on the admin plugin list. The worst case is |
+| false-positive | js/xss-through-dom | public/src/admin/manage/privileges.js:421 | The DOM-derived data-privilege value is interpolated into a selector string that begins with ".privilege-table ...". jQuery only parses a string as HTML when it starts with "<", so this is always treated as a selector. A |
+| false-positive | js/incomplete-url-scheme-check | public/src/ajaxify.js:62 | The check at line 62 is not a security filter. It only decides whether ajaxify.check returns null, which suppresses the default action for empty, "#" or javascript: links. A data: or vbscript: link just gets normal brows |
+| false-positive | js/xss-through-dom | public/src/client/account/settings.js:153 | The skin name from the select value is assigned to the href property of a created link element with rel=stylesheet. That is not parsed as HTML and does not run script. The URL is prefixed with the same-origin assets path |
+| false-positive | js/xss-through-dom | public/src/installer/install.js:81 | The data-help attribute is read from developer-authored static strings in the install template. They are intentional HTML snippets such as code and strong tags. The only template variable is a numeric minimum password le |
+| false-positive | js/xss-through-dom | public/src/installer/install.js:61 | Line 61 assigns window.location, which is a redirect, not HTML injection. The value comes from the data-url attribute, which the installer template renders from launchUrl (NODEBB_URL), the URL the installing admin suppli |
+| false-positive | js/overly-large-range | public/src/utils.common.js:345 | The overlap with the word-character class comes from the redundant 0-9 range, which is harmless. That class is ASCII-only because the regex has no u flag. The wide Unicode ranges are deliberate, so non-Latin usernames ar |
+| false-positive | js/server-side-unvalidated-url-redirection | src/controllers/authentication.js:331 | The redirect target comes from req.session.returnTo, which the server sets itself. It is either a path normalized by normalizeReturnToPath (rejects //, backslashes, control characters and off-origin URLs) or the server-s |
+| false-positive | js/xss-through-exception | src/controllers/helpers.js:27 | The sink at line 27 is res.send(error), which Express serves as text/html. The string callers (register, login, composer) pass err.message or fixed i18n keys such as [[error:invalid-data]]. The messages I found on those  |
+| false-positive | js/server-side-unvalidated-url-redirection | src/controllers/helpers.js:193 | The redirect target is validated by helpers.normalizeReturnToPath before use, and any failure resets it to '/'. That function rejects non-strings, '//' prefixes (raw and decoded), backslashes, control characters, credent |
+| false-positive | js/path-injection | src/file.js:145 | file.exists is a generic stat-only helper that returns only a boolean. The user-influenced callers I checked validate the path first. assert.js joins the path to upload_path and checks it with isPathInside before calling |
+| false-positive | js/path-injection | src/file.js:173 | file.delete is a generic helper, and the callers I checked don't pass it raw user input. User upload deletion runs _validatePath, which checks isPathInside and existence, before file.delete. Picture and group-cover paths |
+| false-positive | js/unvalidated-dynamic-method-call | src/meta/css.js:273 | The target reaching buildImports[target] is never raw user input. Build scripts pass the literals 'client' and 'admin'. The only request-driven path is buildSkinAsset, which requires the URL-derived name to equal client- |
+| false-positive | js/incomplete-url-substring-sanitization | src/meta/dependencies.js:64 | The substring check on `_resolved` is not used for URL sanitization or access control. `_resolved` comes from the package.json that npm wrote into node_modules, which is not attacker-controlled input. A spoofed value wou |
+| false-positive | js/type-confusion-through-parameter-tampering | src/middleware/assert.js:98 | req.query.path can be an array (?path[]=x), but line 92 calls _path.startsWith first. Arrays have no startsWith, so a TypeError is thrown before the slice on line 98 runs. JSON body values can't carry functions, so an ob |
+| false-positive | js/type-confusion-through-parameter-tampering | src/middleware/uploads.js:31 | req.files is populated by multer (upload.array / upload.any()), not parsed from a query or body parameter, so a client cannot turn it into a string. Multer builds the array itself and validateFiles runs before this middl |
+| false-positive | js/insufficient-password-hash | src/password.js:23 | The SHA-512 digest at line 23 is only a prehash. The result goes to the worker's bcrypt compare (and bcrypt hash on the write path, line 15), with a salt and a configurable cost. The stored hash is bcrypt, not a bare SHA |
+| false-positive | js/insufficient-password-hash | src/password.js:15 | The SHA-512 at line 15 is only a pre-hash. Its hex digest is passed to the worker, which hashes it with bcrypt using a generated salt and the configured rounds. The stored hash is therefore bcrypt, so the password is not |
+| false-positive | js/missing-rate-limiting | src/routes/authentication.js:175 | The POST /login route has no express rate-limit middleware, so CodeQL can't see a limiter. But the login flow calls User.isPasswordCorrect, which calls User.auth.logAttempt. That enforces per-IP and per-account lockouts, |
+| false-positive | js/missing-rate-limiting | src/routes/debug.js:17 | The route is only mounted when NODE_ENV is 'development', so it is a debug-only endpoint. The file path is hardcoded and the type param is checked against a whitelist, so no user input reaches the file system. Missing ra |
+| false-positive | js/missing-rate-limiting | src/routes/helpers.js:32 | This is a generic route-registration helper, not a handler with its own file-system sink. The flagged route is a GET page route that already runs middleware.busyCheck (load shedding) and the standard middleware chain. Th |
+| false-positive | js/prototype-pollution-utility | src/settings.js:15 | The source obj2 is defCfg, the developer-defined default settings passed to the Settings constructor. DB or user-controlled JSON is only ever the destination obj1, so no untrusted __proto__ key is copied into an object. |
+| false-positive | js/prototype-pollution-utility | src/settings.js:208 | In Settings.prototype.set, the key is split on '.' and walked, then assigned. A '__proto__' segment would be a hazard in principle. But nothing in src calls it with request data: the only in-repo callers are reset(), whi |
+| false-positive | js/weak-cryptographic-algorithm | src/upgrades/1.10.0/hash_recent_ip_addresses.js:26 | This is a one-time upgrade migration that pseudonymizes stored IP addresses with SHA-1 over (ip + server secret). It does not hash passwords or sign anything. The "sensitive data" is the config secret, which is used as a |
+| false-positive | js/incomplete-sanitization | src/user/bans.js:64 | The string being escaped is new Date(until).toUTCString(), where until is an integer produced by parseInt. The output has a fixed format and cannot contain backslashes or attacker-controlled text. The comma escaping only |
+| false-positive | js/biased-cryptographic-random | src/utils.js:51 | The modulo pattern is present, but the bias is negligible. A 32-bit value is reduced over small ranges, so the skew is at most about range/2^32, roughly 1e-7 for a range of 500. Callers use it only for non-secret choices |
+| false-positive | js/missing-token-validation | src/webserver.js:200 | NodeBB applies csrf-sync protection per route and in middleware (login, logout, compose, admin, API config and write routes, user/header/admin middleware) rather than globally after cookieParser. CodeQL flags the global  |
+| false-positive | js/clear-text-cookie | src/webserver.js:203 | The session cookie options come from setupCookie(), which calls meta.configs.cookie.get(). That sets cookie.secure = true whenever nconf 'secure' is set, and prestart derives 'secure' from the configured URL being https. |
+| false-positive | js/missing-rate-limiting | src/webserver.js:196 | The handler serves a single icon file. The path comes from an admin-set config value (brand:touchIcon), not from the request, and it is checked with isPathInside. No request input reaches the file system call, and sendFi |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub.js:344 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/actors.js:567 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/actors.js:655 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/actors.js:520 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/inbox.js:1454 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/instances.js:93 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/instances.js:94 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/relays.js:65 |  |
+| not triaged | js/incomplete-url-substring-sanitization | test/activitypub/relays.js:66 |  |
+| not triaged | js/redos | test/i18n.js:41 |  |
+| not triaged | js/disabling-certificate-validation | test/socket.io.js:6 |  |
+| not triaged | js/weak-cryptographic-algorithm | test/user/uploads.js:17 |  |
+| real | js/missing-rate-limiting | (withheld: reported privately) | |
+| real | js/insecure-helmet-configuration | (withheld: reported privately) | |
+| real | js/missing-rate-limiting | (withheld: reported privately) | |
+| real | js/polynomial-redos | (withheld: reported privately) | |
+| real | js/polynomial-redos | (withheld: reported privately) | |
+| real | js/incomplete-sanitization | (withheld: reported privately) | |
+| real | js/useless-regexp-character-escape | (withheld: reported privately) | |
+| real | js/server-side-unvalidated-url-redirection | (withheld: reported privately) | |
+| real | js/incomplete-url-scheme-check | (withheld: reported privately) | |
+
+## expressjs/express (semgrep)
 
 First run: 45 alerts → 2 real, 0 uncertain, 43 dismissed ($0.53, 45 calls).
 30 commits later: 45 alerts, 2 triaged again ($0.02), 43 reused.
@@ -51,7 +111,7 @@ First run: 45 alerts → 2 real, 0 uncertain, 43 dismissed ($0.53, 45 calls).
 | real | dependabot-missing-cooldown | .github/dependabot.yml:8 | The npm entry in .github/dependabot.yml has no `cooldown` block, so Dependabot may propose version updates the day a package version is published. This leaves a small window for malicious or unstable releases. Monthly sc |
 | real | dependabot-missing-cooldown | .github/dependabot.yml:3 | Neither updates entry (github-actions, npm) in .github/dependabot.yml has a cooldown block, so Dependabot may open PRs for versions published minutes earlier. That leaves the project exposed to freshly published maliciou |
 
-## juice-shop/juice-shop
+## juice-shop/juice-shop (semgrep)
 
 First run: 68 alerts → 27 real, 0 uncertain, 41 dismissed ($1.99, 68 calls).
 83 commits later: 66 alerts, 9 triaged again ($0.67), 57 reused.
