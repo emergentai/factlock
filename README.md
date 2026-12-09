@@ -14,7 +14,7 @@
 [![Node](https://img.shields.io/node/v/factlock.svg)](https://github.com/emergentai/factlock/blob/main/package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/emergentai/factlock/blob/main/LICENSE)
 
-[Quick start](#quick-start) · [Use cases](#four-things-to-run-on-every-commit) · [GitHub](#on-github) · [Checks](#write-a-check) · [Benchmarks](#benchmarks) · [Docs](https://github.com/emergentai/factlock/blob/main/docs/README.md)
+[Sample report](https://factlock.shedcloud.app/demo/juice-shop.html) · [Quick start](#quick-start) · [Use cases](#four-things-to-run-on-every-commit) · [GitHub](#on-github) · [Checks](#write-a-check) · [Benchmarks](#benchmarks) · [Docs](https://github.com/emergentai/factlock/blob/main/docs/README.md)
 
 </div>
 
@@ -31,6 +31,8 @@ $ npx factlock run --format summary     # a commit that edited one of 38 web app
 ```
 
 Three calls: the app that changed, and the two docs whose earlier answers had read it.
+
+**See one without installing anything:** [a real report](https://factlock.shedcloud.app/demo/juice-shop.html) from factlock triaging Semgrep's alerts on OWASP Juice Shop, an app built to be insecure for training. It's the page the GitHub Action attaches to every run.
 
 - **Pay for what changed.** On 40 real commits of jq, a per-file Claude security review went from **719 calls and $53 to 49 calls and $7**. [Benchmarks](#benchmarks).
 - **Findings on unchanged code never flap.** An unchanged file keeps its answer, byte for byte, so the same code can't pass on one commit and fail on the next. Across 117 replayed commits of jq, Express and Fastify, **0** of 347 finding changes were on a file the commit didn't touch.
@@ -76,11 +78,44 @@ Already use Anthropic's [claude-code-security-review](https://github.com/anthrop
 
 **2. An audit of every API operation.** Authentication, authorization on the specific resource, input validation, pagination and rate limits, for every route or resolver. `npx factlock init --template api` starts from one markdown check; [`examples/api-audit`](examples/api-audit/factlock.config.ts) makes every operation (`DELETE /projects/:id`) its own target with its own history, and re-judges it when its handler or any middleware it relies on changes. factlock was extracted from a tool that does this for a large GraphQL API.
 
-**4. Semgrep or CodeQL alerts, triaged.** Static analyzers are free and noisy. `npx factlock init --template semgrep` (or `codeql`) runs the scanner and asks the model about each alert once: real, false positive, or uncertain, with the lines that prove it. The verdict is kept until the alert's code changes, so a warm run triages nothing, and the alerts that remain are the ones worth reading. Any SARIF tool works: see [Scanner checks](docs/scanners.md).
-
 **3. Docs that drift from the code.** `factlock/doc-drift.md` checks each page's commands, flags, defaults, paths and examples against the code. The model opens the files a page describes, and those files become part of the answer's key, so a page is re-checked when the page changes **or when the code it describes changes**, and never otherwise. No other tool targets this.
 
-Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) has them all, and `npx factlock init --template security,claude-security-review,semgrep,codeql,api,docs,secrets,todo` picks.
+**4. Semgrep or CodeQL alerts, triaged.** Static analyzers are free and noisy. `npx factlock init --template semgrep` (or `codeql`) runs the scanner and asks the model about each alert once: real, false positive, or uncertain, with the lines that prove it. The verdict is kept until the alert's code changes, so a warm run triages nothing, and the alerts that remain are the ones worth reading. Any SARIF tool works: see [Scanner checks](docs/scanners.md).
+
+### Pick a check
+
+Each is one markdown file you can edit. `npx factlock init --template <name>` writes the built-in ones; the rest are in [`examples/checks`](examples/checks) to copy.
+
+| Check | Catches | Cost |
+|---|---|---|
+| `security` | Exploitable bugs in every source file | LLM |
+| `claude-security-review` | The same, with Anthropic's review prompt and false-positive rules | LLM |
+| `api` | Routes and resolvers missing auth, ownership checks, validation or limits | LLM |
+| `docs` | Docs whose commands, paths, flags or examples no longer match the code | LLM |
+| `semgrep`, `codeql` | Scanner alerts, each judged real or false positive once | Scanner + LLM per alert |
+| `secrets` | Committed keys and tokens | Free (regex) |
+| `todo` | TODOs without an issue number | Free (regex) |
+| [`logs-no-personal-data`](examples/checks/logs-no-personal-data.md) | Logging calls that record emails, tokens or whole request bodies | LLM |
+| [`env-vars-documented`](examples/checks/env-vars-documented.md) | Environment variables no doc mentions | LLM |
+| [`errors-dont-leak`](examples/checks/errors-dont-leak.md) | Error responses that send stack traces or SQL to clients | LLM |
+| [`migrations-safe`](examples/checks/migrations-safe.md) | Migrations that would break or lock a live database | LLM |
+| [`routes-have-tests`](examples/checks/routes-have-tests.md) | API operations no test calls | LLM |
+
+The rule that matters most is the one only your team knows. Write it in plain English (see [Write a check](#write-a-check)), and if it's useful to others, [share it](https://github.com/emergentai/factlock/discussions).
+
+## factlock and Claude Security
+
+Anthropic's [Claude Security](https://code.claude.com/docs/en/claude-security) plugin also scans a whole repository or a diff, triages SARIF from other scanners, and runs in GitHub Actions. If you want one deep security scan, use it. factlock is for keeping checks current on every commit:
+
+| | Claude Security plugin | factlock |
+|---|---|---|
+| A later scan of mostly unchanged code | Scans again; its docs say a codebase scan "can cost a lot of tokens" | Asks again only where a file the model read changed. On Fastify, 39 commits of re-checks cost $3.58 instead of $35.40 |
+| The same code, scanned twice | "Two scans of the same code can surface different findings" | An unchanged file or alert keeps its answer, byte for byte |
+| What it checks | Security | Any rule you write: security, API rules, docs that must match the code, your own conventions |
+| GitHub Actions on a Claude subscription | No: the job "can't sign in with a paid plan" | Yes, with `claude setup-token`; or the Claude API, or any OpenAI-compatible API |
+| Fixes and patches | Yes | No: findings come with a fix hint |
+
+Quotes are from Anthropic's Claude Security docs as of December 2026. The two work fine side by side.
 
 ## On GitHub
 
@@ -110,6 +145,12 @@ The action keeps the result store in the Actions cache. Every pull request start
 - fails the job only on **confirmed findings the change introduced** (`fail-on: new`).
 
 Forks get no secrets: the action then runs the free checks and keeps LLM checks' last answers. Every step is also a CLI flag, for any other CI. See [Running in CI](docs/ci.md).
+
+**Security of this action.** It runs on `pull_request`, never `pull_request_target`, so fork code never sees your secrets. It asks only for the permissions listed above, and every action it uses inside is pinned to a commit SHA. The model's workers are read-only. To pin factlock itself, use a commit instead of `v0` and let Dependabot bump it, and set `claude-code-version` to pin the Claude Code CLI too:
+
+```yaml
+      - uses: emergentai/factlock@62c586a283e39ebb46464a95d13a2bd40d2a608a # v0.3.0
+```
 
 ## Write a check
 

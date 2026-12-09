@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- **Five checks to copy** in [`examples/checks`](examples/checks): personal data in logs, undocumented environment variables, error responses that leak internals, migrations unsafe on a live database, and API routes without tests. The README's new "Pick a check" table lists them with the built-in templates.
+- README: a sample report you can open without a key, an honest comparison with Anthropic's Claude Security plugin, and a "Choosing a backend" section in [docs/ci.md](docs/ci.md) with an example for each backend.
+
+### Security
+
+- Every action the composite action uses (`setup-node`, `cache`, `upload-artifact`, `codeql-action/upload-sarif`) is pinned to a commit SHA, as are this repository's own workflows. The README shows how to pin factlock itself.
+
 ## [0.3.0] - 2026-12-09
 
 ### Fixed

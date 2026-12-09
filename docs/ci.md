@@ -73,6 +73,35 @@ Pull requests from forks get no secrets. When the backend has no credential, the
 
 To get a Claude Code token for a repository secret, run `claude setup-token` and save the result as `CLAUDE_CODE_OAUTH_TOKEN`. An API key works the same way as `ANTHROPIC_API_KEY`.
 
+### Choosing a backend
+
+Every backend works with the same checks, cache and budget, so pick on cost and on what your organization allows. Switching backend or model asks everything once again, because both are part of each answer's cache key.
+
+```yaml
+      # A Claude subscription, through Claude Code (the default)
+      - uses: emergentai/factlock@v0
+        with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+      # The Claude API, billed per token
+      - uses: emergentai/factlock@v0
+        with:
+          backend: anthropic
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # Any OpenAI-compatible API; here Gemini
+      - uses: emergentai/factlock@v0
+        with:
+          backend: openai
+          openai-api-key: ${{ secrets.GEMINI_API_KEY }}
+          openai-base-url: https://generativelanguage.googleapis.com/v1beta/openai
+          model: <model>
+        env:
+          FACTLOCK_PRICE: <in>,<out>   # USD per million input and output tokens, so the budget is accurate
+```
+
+Don't depend on a single one. If your Claude Code token stops working in CI, set `backend: anthropic` with an API key: the first run on the new backend asks everything once, and after that each commit again pays only for what changed. See [Backends](backends.md) for how each one counts cost.
+
 ### The first run
 
 The first run on the default branch checks everything, inside `budget-usd`. If the budget runs out first, the remaining files are reported as unknown, and the next run continues where this one stopped: answers already paid for are kept. Raise `budget-usd` for the first run if you want it done in one go; `npx factlock run --dry-run` locally tells you how many calls it needs.
