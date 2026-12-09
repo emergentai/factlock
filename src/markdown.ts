@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileDep } from './facts.ts';
 import { isTextFile, listFiles, matchesGlobs } from './files.ts';
 import { askLLM } from './llm/ask.ts';
+import { scannerCheck } from './scanner.ts';
 import type { Check, Extractor, Finding, Severity, Target, TargetInputs } from './types.ts';
 import { hashValue } from './util.ts';
 
@@ -51,6 +52,10 @@ export interface MarkdownCheckDef {
   message: string | null;
   /** For pattern checks: hide the matched text in messages (for secrets). */
   redact: boolean;
+  /** Scanner checks: a command that prints SARIF (or writes the `sarif` files). */
+  run: string | null;
+  /** Scanner checks: SARIF files to read, relative to the root. */
+  sarif: string[];
   /** The rule (LLM checks) or the explanation shown as the fix hint (pattern checks). */
   body: string;
 }
@@ -154,7 +159,12 @@ export function parseMarkdownCheck(root: string, rel: string): MarkdownCheckDef 
   const id = typeof d.id === 'string' ? d.id : path.basename(rel).replace(/\.md$/i, '');
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(id))
     throw new Error(`${where}: id '${id}' may use only letters, digits, '.', '_' and '-'`);
+  const run = typeof d.run === 'string' && d.run.trim() ? d.run.trim() : null;
+  const sarif = strings(d.sarif, `${where}: sarif`);
+  const scanner = !!run || sarif.length > 0;
+  // A scanner decides which files it looks at: by default every file may carry its alerts.
   const files = strings(d.files, `${where}: files`);
+  if (!files.length && scanner) files.push('**/*');
   if (!files.length) throw new Error(`${where}: needs "files", e.g. files: ["src/**/*.ts"]`);
   const severity = (d.severity ?? 'medium') as Severity;
   if (!['high', 'medium', 'low'].includes(severity))
@@ -163,13 +173,15 @@ export function parseMarkdownCheck(root: string, rel: string): MarkdownCheckDef 
   if (!['read', 'none'].includes(tools)) throw new Error(`${where}: tools must be read or none`);
   const pattern = typeof d.pattern === 'string' ? d.pattern : null;
   const flags = typeof d.flags === 'string' ? d.flags : '';
+  if (scanner && pattern)
+    throw new Error(`${where}: use either run/sarif (a scanner whose alerts are triaged) or pattern, not both`);
   if (pattern) {
     try {
       new RegExp(pattern, flags);
     } catch (e) {
       throw new Error(`${where}: pattern is not a valid regular expression: ${(e as Error).message}`);
     }
-  } else if (!body) throw new Error(`${where}: write the rule below the front matter`);
+  } else if (!body && !scanner) throw new Error(`${where}: write the rule below the front matter`);
   return {
     id,
     file: rel,
@@ -184,6 +196,8 @@ export function parseMarkdownCheck(root: string, rel: string): MarkdownCheckDef 
     flags,
     message: typeof d.message === 'string' ? d.message : null,
     redact: d.redact === true,
+    run,
+    sarif,
     body,
   };
 }
@@ -326,6 +340,7 @@ export function markdownCheck(def: MarkdownCheckDef, root: string): Check {
         return false;
       }
     })();
+  if (def.run || def.sarif.length) return scannerCheck(def, applies);
   return def.pattern ? patternCheck(def, applies) : llmCheck(def, applies);
 }
 
@@ -469,6 +484,8 @@ function patternCheck(def: MarkdownCheckDef, applies: (t: Target) => boolean): C
 
 /** TypeScript source for a markdown check, written out in full so it can be edited as code. */
 export function ejectMarkdownCheck(def: MarkdownCheckDef): string {
+  if (def.run || def.sarif.length)
+    throw new Error(`${def.id} is a scanner check (run/sarif): eject supports rule and pattern checks only`);
   const name = def.id.replace(/[^A-Za-z0-9]+(.)/g, (_, c: string) => c.toUpperCase()).replace(/^[^A-Za-z_]/, '_$&');
   const j = (v: unknown) => JSON.stringify(v, null, 2);
   if (def.pattern)

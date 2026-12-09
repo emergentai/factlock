@@ -30,9 +30,10 @@ Writing a good rule:
 - **Ask for proof.** Findings must cite lines; the rule should say which lines prove a violation.
 - **Choose `tools` deliberately.** `none` is cheapest and fully predictable. `read` lets the model open callers, middleware or the code a doc describes; every file it opens becomes a dependency, so the answer is re-asked when any of them changes.
 - **Use `pattern:` when a regex decides it** (secrets, banned APIs, TODO format). Pattern checks are free and run without an LLM. Add `redact: true` for secrets.
+- **Use `run:` or `sarif:` when a scanner already finds the candidates** (Semgrep, CodeQL, Gitleaks, any SARIF tool). The model then triages each alert once (real, false positive, uncertain) instead of reviewing every file. See docs/scanners.md.
 - Editing a check's text re-asks every file it covers. Changing `files` does not.
 
-Starters: `npx factlock init --template security,docs,api,secrets,todo`. To outgrow markdown, `npx factlock eject <id>` writes the same check as TypeScript.
+Starters: `npx factlock init --template security,claude-security-review,semgrep,codeql,docs,api,secrets,todo`. `factlock report --format html` writes a readable page of every open issue. To outgrow markdown, `npx factlock eject <id>` writes the same check as TypeScript.
 
 ## Commands
 
@@ -63,4 +64,4 @@ Budget: `--budget-usd` is a hard cap for the run, shared by parallel workers. Ba
     budget-usd: 2
 ```
 
-The action caches the store between runs, posts one sticky PR comment (new, fixed, waived, spend avoided), annotates the diff, and uploads SARIF to code scanning. Give the job `pull-requests: write` and `security-events: write`.
+The action caches the store between runs, posts one sticky PR comment (new, fixed, waived, spend avoided), annotates the diff, and uploads SARIF to code scanning. Give the job `pull-requests: write`, `security-events: write` and `actions: read`.

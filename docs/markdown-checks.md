@@ -9,7 +9,7 @@ factlock/
   no-secrets.md
 ```
 
-`npx factlock init` writes three starters. `npx factlock init --template security,docs,api,secrets,todo` picks them.
+`npx factlock init` writes three starters. `npx factlock init --template security,claude-security-review,semgrep,codeql,docs,api,secrets,todo` picks them.
 
 ## The format
 
@@ -43,6 +43,8 @@ The front matter says which files the check covers. The body is the rule, in pla
 | `flags` | | Regex flags for `pattern`, e.g. `i`. |
 | `message` | the description | With `pattern`: the finding message. |
 | `redact` | `false` | With `pattern`: replace the match with `****` in messages. Use it for secrets. |
+| `run` | | A command that prints SARIF: the check becomes a [scanner check](scanners.md). The model triages each alert instead of reviewing each file. |
+| `sarif` | | SARIF files to read (`*` allowed in the file name), written by an earlier step. With `run`, read after the command. |
 
 Files git ignores are never covered, and neither are binary files.
 

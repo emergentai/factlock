@@ -13,7 +13,7 @@ Every slow step is an **extractor**, and its output is a **Fact** stored with th
 | `src/types.ts` | The whole vocabulary: `Target`, `Check`, `Extractor`, `Dep`, `Fact`, `Finding`, `Waiver`. Start here. |
 | `src/runner.ts` | `execute()`: one run, from target Facts to recorded results. |
 | `src/facts.ts` | The run's Fact view, dependency helpers (`fileDep`, `sliceDep`, `pinnedDep`), and `DepChecker`, which decides whether a stored Fact is still valid. |
-| `src/store.ts` | The SQLite index and the blob files. |
+| `src/store.ts` | The SQLite index and the blob files, and importing another store's Facts. |
 | `src/waivers.ts` | Waivers (with expiry) and the baseline file. |
 | `src/llm/worker.ts` | What every backend shares: worker arguments and results, budget reservation, prices. |
 | `src/llm/ask.ts` | `runWorker` (dispatch to a backend, inside the budget) and `askLLM` (a worker call as a ready-to-store extractor result). |
@@ -21,6 +21,7 @@ Every slow step is an **extractor**, and its output is a **Fact** stored with th
 | `src/llm/api.ts` | The `anthropic` and `openai` backends: factlock's own agent loop with read-only tools sandboxed to the root. |
 | `src/llm/evidence.ts` | Which files a worker saw, and which of its citations cannot be trusted. |
 | `src/markdown.ts` | Markdown checks: parsing `factlock/*.md`, the LLM and pattern checks built from them, and `eject`. |
+| `src/scanner.ts` | Scanner checks (`run:` / `sarif:`): reading SARIF into alerts with line-independent ids, running the scanner, and the per-alert triage. |
 | `src/files.ts` | Listing a project's files (what git doesn't ignore) and globs. |
 | `src/report.ts` | Markdown and JSON reports, and `explain`. |
 | `src/output.ts` | SARIF, the pull request summary (what changed against a base run), and GitHub annotations. |

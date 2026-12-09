@@ -19,6 +19,7 @@ import {
   renderSummary,
   toSarif,
 } from './output.ts';
+import { renderHtml } from './html.ts';
 import { ProgressBar } from './progress.ts';
 import { renderExplain, renderReport, type ReportData, reportData } from './report.ts';
 import { DEFAULT_TEMPLATES, README, TEMPLATES, WORKFLOW } from './templates.ts';
@@ -53,6 +54,7 @@ Commands:
   eject <check>         Turn a markdown check into an editable TypeScript check
   runs                  List recent runs
   baseline              Accept the latest run's open findings as existing debt
+  import <dir>          Copy cached answers from another store (e.g. a pull request's)
   gc                    Delete cached Facts that can no longer be used
 
 Run options:
@@ -74,7 +76,7 @@ Run options:
   --quiet               No progress output
 
 Report options:
-  --format <f>          markdown (default) | json | sarif | summary | annotations
+  --format <f>          markdown (default) | json | sarif | summary | annotations | html
   --base-ref <name>     summary/annotations: what changed since the latest run on this branch
   -o, --output <file>   Write to a file instead of stdout
 
@@ -164,7 +166,7 @@ class UsageError extends Error {}
 
 const err = (msg: string) => process.stderr.write(`${msg}\n`);
 
-const FORMATS = ['markdown', 'json', 'sarif', 'summary', 'annotations'] as const;
+const FORMATS = ['markdown', 'json', 'sarif', 'summary', 'annotations', 'html'] as const;
 type Format = (typeof FORMATS)[number];
 
 async function main(argv: string[]): Promise<number> {
@@ -296,6 +298,14 @@ async function main(argv: string[]): Promise<number> {
         err(`Wrote ${n} findings to ${path.relative(process.cwd(), config.baseline)}. Commit it.`);
         return 0;
       });
+    case 'import':
+      return withStore((store) => {
+        const from = rest[0];
+        if (!from) throw new UsageError('usage: factlock import <store directory>');
+        const r = store.importFacts(path.resolve(from));
+        err(`Imported ${r.facts} cached answers from ${from} (${r.skipped} already here).`);
+        return 0;
+      });
     case 'gc':
       return withStore((store) => {
         const live = new Map<string, string>([[TARGET_EXTRACTOR, TARGET_VERSION]]);
@@ -399,6 +409,18 @@ function render(
   if (format === 'json') return JSON.stringify(data, null, 2);
   if (format === 'markdown') return renderReport(data, config.checks);
   const prefix = repoPrefix(config.root);
+  if (format === 'html')
+    return renderHtml(data, {
+      root: config.root,
+      checks: config.checks,
+      // The repository's name: GitHub's, or the directory at the top of the repository.
+      project:
+        process.env.GITHUB_REPOSITORY ??
+        path.basename(path.resolve(config.root, ...(prefix ? prefix.split('/').map(() => '..') : []))),
+      version: VERSION,
+      prefix,
+      link: githubLink(data),
+    });
   if (format === 'sarif')
     return JSON.stringify(
       toSarif(data, {
@@ -415,13 +437,15 @@ function render(
   const base = baseRef ? baseRunFor(store, data.run.id, baseRef) : null;
   const c = changes(store, data, base);
   if (format === 'annotations') return renderAnnotations(c.new, config.root, prefix);
+  return renderSummary(c, config.root, { prefix, link: githubLink(data) });
+}
+
+/** Links to the cited line on GitHub, when running in GitHub Actions. */
+function githubLink(data: ReportData): ((file: string, line: number) => string) | undefined {
   const server = process.env.GITHUB_SERVER_URL;
   const repo = process.env.GITHUB_REPOSITORY;
   const sha = process.env.FACTLOCK_LINK_SHA || data.run.commit;
-  return renderSummary(c, config.root, {
-    prefix,
-    link: server && repo && sha ? (file, line) => `${server}/${repo}/blob/${sha}/${file}#L${line}` : undefined,
-  });
+  return server && repo && sha ? (file, line) => `${server}/${repo}/blob/${sha}/${file}#L${line}` : undefined;
 }
 
 function emit(text: string, file: string | undefined): void {

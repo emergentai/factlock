@@ -391,6 +391,75 @@ export class Store {
     return { facts: drop.length, blobs };
   }
 
+  /**
+   * Copies every Fact of the store in `dir` (and its payload blobs) into this one, skipping
+   * Facts this store already has with the same payload and deps. Run records are not copied.
+   *
+   * This is always safe for the cache: an imported Fact is reused only when every input it
+   * recorded still matches, exactly like one this store produced. Import only from stores you
+   * trust, though: a Fact's payload is taken as given.
+   */
+  importFacts(dir: string): { facts: number; skipped: number } {
+    const file = path.join(dir, 'factlock.db');
+    if (!fs.existsSync(file)) throw new Error(`${dir}: no factlock store (factlock.db) here`);
+    this.db.prepare('ATTACH DATABASE ? AS other').run(file);
+    try {
+      const { user_version: v } = this.db.prepare('PRAGMA other.user_version').get() as {
+        user_version: number;
+      };
+      if (v > SCHEMA_VERSION)
+        throw new Error(`${dir} was written by a newer factlock (schema ${v}); upgrade factlock`);
+      const rows = this.db.prepare('SELECT * FROM other.facts ORDER BY id').all() as Record<
+        string,
+        unknown
+      >[];
+      const depStmt = this.db.prepare(
+        'SELECT type, ref, hash FROM other.fact_deps WHERE fact_id = ? ORDER BY type, ref',
+      );
+      let facts = 0;
+      let skipped = 0;
+      this.tx(() => {
+        const ins = this.db.prepare(
+          'INSERT INTO facts (blob, extractor, extractor_version, subject, producer, model, status, cost_usd, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        );
+        const insDep = this.db.prepare(
+          'INSERT INTO fact_deps (fact_id, type, ref, hash) VALUES (?, ?, ?, ?)',
+        );
+        for (const r of rows) {
+          const blob = r.blob as string;
+          const deps = depStmt.all(r.id as number) as unknown as Dep[];
+          const have = this.facts(
+            r.extractor as string,
+            r.extractor_version as string,
+            r.subject as string,
+          ).some((f) => f.blob === blob && stableStringify(f.deps) === stableStringify(deps));
+          const src = path.join(dir, 'facts', `${blob}.json`);
+          if (have || (!fs.existsSync(this.blobPath(blob)) && !fs.existsSync(src))) {
+            skipped++;
+            continue;
+          }
+          if (!fs.existsSync(this.blobPath(blob))) fs.copyFileSync(src, this.blobPath(blob));
+          const res = ins.run(
+            blob,
+            r.extractor as string,
+            r.extractor_version as string,
+            r.subject as string,
+            r.producer as string,
+            (r.model as string | null) ?? null,
+            r.status as string,
+            (r.cost_usd as number) ?? 0,
+            r.created_at as string,
+          );
+          for (const d of deps) insDep.run(Number(res.lastInsertRowid), d.type, d.ref, d.hash);
+          facts++;
+        }
+      });
+      return { facts, skipped };
+    } finally {
+      this.db.exec('DETACH DATABASE other');
+    }
+  }
+
   // ---------------------------------------------------------------- runs
 
   insertRun(r: RunRow): void {

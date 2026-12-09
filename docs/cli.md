@@ -10,7 +10,7 @@ npx factlock <command> [options]
 
 | Command | What it does |
 |---|---|
-| `factlock init` | Write starter [markdown checks](markdown-checks.md) to `factlock/` and add `.factlock/` to `.gitignore`. `--template a,b` picks them (`security`, `docs`, `api`, `secrets`, `todo`; default `security,docs,secrets`), `--github` also writes `.github/workflows/factlock.yml`, and `--typescript` writes a TypeScript config with a sample check instead (`factlock.config.ts` in a `"type": "module"` package, else `factlock.config.mts`). |
+| `factlock init` | Write starter [markdown checks](markdown-checks.md) to `factlock/` and add `.factlock/` to `.gitignore`. `--template a,b` picks them (`security`, `claude-security-review`, `semgrep`, `codeql`, `docs`, `api`, `secrets`, `todo`; default `security,docs,secrets`), `--github` also writes `.github/workflows/factlock.yml`, and `--typescript` writes a TypeScript config with a sample check instead (`factlock.config.ts` in a `"type": "module"` package, else `factlock.config.mts`). |
 | `factlock run` | Re-run whatever changed, evaluate every check, record the run and print the report. |
 | `factlock report [run]` | Print a recorded run in any `--format`. Defaults to the latest. |
 | `factlock checks` | List every check with the number of targets it covers, whether it uses an LLM, and where it is defined. |
@@ -18,6 +18,7 @@ npx factlock <command> [options]
 | `factlock explain '<finding>'` | Show the evidence behind one finding: the cached results it rests on, the files they read, and the cited lines. |
 | `factlock runs` | List recent runs with their commit, status and LLM cost. |
 | `factlock baseline` | Accept the latest run's open findings as existing debt, in `factlock.baseline.json`. |
+| `factlock import <dir>` | Copy the cached answers of another store (for example a pull request's) into this one. They are reused only where every input they read still matches. |
 | `factlock gc` | Delete cached results that can no longer be used. |
 
 ## Options for `run`
@@ -36,7 +37,7 @@ npx factlock <command> [options]
 | `--base-ref <name>` | | Compare with the latest run recorded on this branch: what is new, what was fixed. Used by `--fail-on new`, summaries and annotations. |
 | `--sarif <file>` | | Also write SARIF 2.1.0 for GitHub code scanning. |
 | `--summary <file>` | | Also write the pull request summary (markdown). |
-| `--format <f>`, `-o <file>` | `markdown` | Print the report as `markdown`, `json`, `sarif`, `summary` or `annotations`, to stdout or a file. |
+| `--format <f>`, `-o <file>` | `markdown` | Print the report as `markdown`, `json`, `sarif`, `summary`, `annotations` or `html`, to stdout or a file. |
 | `--extract-only <ids>` | | Run only these extractors and cache their results, without recording a run. Useful for warming the cache. |
 | `--option key=value` | | Pass a value to your checks as `ctx.options.key`. Repeatable. |
 | `--fail-on <level>` | `confirmed` | When to exit with code 1: on `confirmed` open findings, on `new` confirmed findings (not in the `--base-ref` run, or first seen in this run), on any `open` finding, or `none`. |
@@ -48,7 +49,7 @@ npx factlock <command> [options]
 |---|---|---|
 | `--config <file>` | all | Use this config file (or `factlock/` directory) instead of searching for one. |
 | `--json` | `run`, `report` | Same as `--format json`. |
-| `--format <f>` | `run`, `report` | `markdown`, `json`, `sarif`, `summary` (the PR comment) or `annotations` (GitHub workflow commands). |
+| `--format <f>` | `run`, `report` | `markdown`, `json`, `sarif`, `summary` (the PR comment), `annotations` (GitHub workflow commands) or `html` (a readable page of every open issue). |
 | `--base-ref <name>` | `run`, `report` | For `summary` and `annotations`: what changed relative to the latest run on this branch. |
 | `--run <id>` | `explain` | Explain a finding as of an earlier run. |
 | `--keep <n>` | `gc` | How many cached results to keep per extractor and input. Default `3`. |
@@ -71,6 +72,7 @@ With `--json`, stdout holds the run, a summary per check, every result and every
 | `summary` | A pull request comment or job summary: new and fixed findings first, then cost and the LLM spend reuse avoided. |
 | `sarif` | GitHub code scanning and other SARIF tools. Every result carries a stable fingerprint of its finding id; waived and baselined findings are suppressed. |
 | `annotations` | GitHub Actions: one `::error`/`::warning`/`::notice` per new finding, at the line it cites. |
+| `html` | People: one self-contained page with every open issue, worst first and grouped by check, with how to fix each. No scripts or external files, so it opens anywhere. `npx factlock report --format html -o report.html`. |
 | `json` | Dashboards and scripts. |
 
 ## Exit codes

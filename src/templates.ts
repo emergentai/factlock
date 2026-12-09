@@ -37,6 +37,111 @@ Give the CWE in the message when you know it. Do not report missing hardening, s
 problems that need an attacker who already controls the machine.
 `,
   },
+  'claude-security-review': {
+    file: 'claude-security-review.md',
+    about: "security review adapted from Anthropic's claude-code-security-review, run on every source file instead of the diff",
+    body: `---
+# Adapted from Anthropic's claude-code-security-review (MIT License, Copyright (c) 2025 Anthropic):
+# https://github.com/anthropics/claude-code-security-review. Its review prompt and its
+# false-positive rules, rewritten to review one whole file at a time instead of a pull request's
+# diff, so existing code is reviewed too and each file's answer is cached until it changes.
+description: High-confidence, exploitable security vulnerabilities (adapted from Anthropic's security review)
+files: ${list([CODE])}
+exclude: ${list(NOT_CODE)}
+severity: high
+# read: the model opens callers, middleware and sanitizers to judge exploitability. Every file it
+# opens becomes part of the answer's key, so the answer is re-checked when any of them changes.
+tools: read
+max-usd: 0.75
+---
+You are a senior security engineer reviewing this file for HIGH-CONFIDENCE security
+vulnerabilities with real exploitation potential. This is not a general code review: report
+only security problems, and only ones you are more than 80% confident an attacker can exploit.
+Better to miss a theoretical issue than to report a false positive.
+
+Examine, at least:
+
+- Input validation: SQL, NoSQL, command, template and XXE injection; path traversal in file
+  operations.
+- Authentication and authorization: authentication bypass, privilege escalation, session and
+  JWT flaws, authorization checks that can be bypassed.
+- Crypto and secrets: hardcoded API keys, passwords or tokens; weak algorithms; bad randomness;
+  certificate validation bypasses.
+- Code execution: unsafe deserialization (pickle, YAML), eval of user input, XSS (reflected,
+  stored, DOM).
+- Data exposure: logging secrets or personal data, API responses that leak data, debug output.
+
+First understand the project's security model: open the callers of this code, the middleware
+and guards in front of it, and the sanitization and validation helpers it relies on. Trace
+data from untrusted input to the sensitive operation. Something exploitable only from the local
+network can still be high severity.
+
+Severity: high for directly exploitable bugs that lead to code execution, a data breach or an
+authentication bypass; medium for bugs that need specific conditions but have significant
+impact (report medium only when it is obvious and concrete); low for defense-in-depth issues.
+In each message, name the vulnerability class and give the exploit scenario: which input, sent
+how, does what.
+
+Do not report:
+
+- Denial of service, resource exhaustion, memory or CPU exhaustion, missing rate limiting,
+  infinite loops, regular-expression denial of service.
+- Secrets stored on disk, outdated or missing third-party dependencies.
+- Missing hardening or best practices without a concrete exploit; missing input validation on
+  fields with no proven security impact; theoretical race conditions or timing attacks.
+- Memory-safety issues in memory-safe languages (Rust, Go, Java, Python, JavaScript...).
+- Code that only crashes (an undefined or null value) without a security impact.
+- Open redirects, tabnabbing, XS-Leaks, prototype pollution, log spoofing, injection into log
+  queries, missing or modifiable audit logs.
+- SSRF that controls only the path (it matters only if the host or protocol is controlled), and
+  SSRF or path traversal in client-side code.
+- Attacks that need control of environment variables or CLI flags: those are trusted.
+- Attacks that need guessing a UUID.
+- User-controlled content in an AI prompt.
+- XSS in React or similar frameworks unless the code uses dangerouslySetInnerHTML or a similar
+  escape hatch; missing auth checks in client-side code (the server enforces them).
+- Command injection in shell scripts or GitHub Actions workflows without a concrete path for
+  untrusted input to reach them.
+- Logging of URLs or non-sensitive data. (Logging secrets, credentials, request headers or
+  personal data is a vulnerability.)
+- Test-only code.
+`,
+  },
+  semgrep: {
+    file: 'semgrep.md',
+    about: 'Semgrep alerts, each triaged once by the model: real, false positive or uncertain (needs semgrep)',
+    body: `---
+description: Semgrep alerts that are real problems
+# Runs Semgrep (install it with \`pipx install semgrep\`), then asks the model about each alert
+# once. A verdict is reused until the alert's file, or anything the model read, changes.
+run: semgrep scan --config p/default --sarif --quiet --metrics=off
+exclude: ${list(NOT_CODE)}
+severity: medium
+tools: read
+max-usd: 0.4
+---
+Dismiss alerts in code that only runs in tests, fixtures, examples or build scripts, unless
+untrusted input can reach it.
+`,
+  },
+  codeql: {
+    file: 'codeql.md',
+    about: 'CodeQL alerts, each triaged once by the model (reads the SARIF github/codeql-action wrote)',
+    body: `---
+description: CodeQL alerts that are real problems
+# Reads the SARIF that github/codeql-action/analyze wrote earlier in the job: give that step
+# \`output: codeql-results\`. Then asks the model about each alert once, and reuses the verdict
+# until the alert's file, or anything the model read, changes.
+sarif: codeql-results/*.sarif
+exclude: ${list(NOT_CODE)}
+severity: medium
+tools: read
+max-usd: 0.4
+---
+Dismiss alerts in code that only runs in tests, fixtures, examples or build scripts, unless
+untrusted input can reach it.
+`,
+  },
   docs: {
     file: 'doc-drift.md',
     about: 'documentation drift: docs that no longer match the code',
@@ -135,6 +240,7 @@ other file the model read to judge it, changes.
 | \`tools\` | \`read\`: the model may open other files (they become dependencies). \`none\`: it sees only the file |
 | \`max-usd\` | Spend cap per file |
 | \`pattern\` | A regex instead of a rule: a free code check, no LLM |
+| \`run\` / \`sarif\` | A scanner instead of a rule: a command that prints SARIF, or SARIF files to read. The model triages each alert once |
 | \`redact\` | With \`pattern\`: hide the match in messages (for secrets) |
 
 Run \`npx factlock run\`. Run \`npx factlock eject <id>\` to turn a check into TypeScript you can
@@ -152,6 +258,7 @@ permissions:
   contents: read
   pull-requests: write
   security-events: write # SARIF upload to code scanning
+  actions: read # a merge reuses its pull request's answers
 
 concurrency:
   group: factlock-\${{ github.ref }}

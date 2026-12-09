@@ -1,0 +1,1012 @@
+{
+  "repo": "juice-shop/juice-shop",
+  "older": "f2bdc7b03a6de93ac0be41873c1692f91e2d8cc6",
+  "newer": "9fdb1f8f09d13bf12b18219ace3d8f7c3d77222f",
+  "commits": 83,
+  "first": {
+    "commit": "f2bdc7b03a6de93ac0be41873c1692f91e2d8cc6",
+    "costUsd": 1.9931890999999995,
+    "llmCalls": 68,
+    "reused": 0,
+    "alerts": 68,
+    "real": 27,
+    "uncertain": 0,
+    "dismissed": 41,
+    "untriaged": 0
+  },
+  "second": {
+    "commit": "9fdb1f8f09d13bf12b18219ace3d8f7c3d77222f",
+    "costUsd": 0.6702507000000001,
+    "llmCalls": 9,
+    "reused": 57,
+    "alerts": 66,
+    "real": 25,
+    "uncertain": 0,
+    "dismissed": 41,
+    "untriaged": 0
+  },
+  "verdicts": [
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 23,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The workflow at line 23 uses github/codeql-action/init@v3, a mutable tag, while the checkout step on line 21 is pinned to a SHA. The same applies to autobuild and analyze (lines 34 and 36). If the tag were repointed, attacker code would run in a job with security-events: write. The risk is lower because the action is first-party GitHub and the job's permissions are limited."
+    },
+    {
+      "file": "data/static/codefixes/dbSchemaChallenge_3.ts",
+      "line": 11,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is an OWASP Juice Shop code-fix challenge snippet under data/static/codefixes. It is shown to users as a candidate fix and is never routed or executed. It also has no imports. The query does interpolate req.query.q, but the snippet adds a length cap and a blacklist regex, so it is a fixture and not live application code."
+    },
+    {
+      "file": "routes/logfileServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "The `:file` param is rejected if it contains '/'. Express decodes %2f before that check, so encoded slashes are rejected too. On POSIX that blocks traversal out of `logs/`. A bare `..` resolves to a directory, which sendFile won't serve. Only files inside `logs/` are reachable, and exposing them is the app's intentional accessLogDisclosureChallenge. Backslash traversal might work on Windows, but I didn't verify that."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www-legacy.yml",
+      "line": 36,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is interpolated into run:, but the push trigger is restricted to the master and develop branches. The only other trigger is workflow_dispatch, which needs write access, so no untrusted party controls the value. There is no pull_request trigger."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 160,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "real",
+      "reason": "The internet-facing ALB's port 80 listener forwards straight to the target group and doesn't redirect to HTTPS. Clients can therefore use the app, including sessions and credentials, over cleartext HTTP, and a network attacker could sniff or tamper with that traffic. The TLS-version part of the rule doesn't apply, because an HTTP listener has no ssl_policy and the HTTPS listener uses TLS 1.2+. The missing redirect is the real issue. The file is deployment IaC, not test code, but it belongs to an intentionally vulnerable training app (the vuln-code-snippet markers), which lowers the severity."
+    },
+    {
+      "file": ".github/workflows/update-challenges-ebook.yml",
+      "line": 28,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value is github.ref_name. On push it can only be master or develop, which are fixed names. The only other trigger is workflow_dispatch, which needs write access. Someone with write access could create a branch with shell metacharacters in its name. But they could already edit the workflow on their own branch and read BOT_TOKEN, so injection gives them nothing new. No outside contributor, such as a fork PR author, controls this value."
+    },
+    {
+      "file": ".github/workflows/update-challenges-ebook.yml",
+      "line": 23,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is the branch name. The push trigger only fires for master and develop, so those values are fixed. The only other path is workflow_dispatch, which needs write access to the repo. A user with write access can already edit the workflow on their own branch and read secrets, so a crafted branch name gives them nothing new. Outside contributors can't set the ref name."
+    },
+    {
+      "file": "data/static/users.yml",
+      "line": 151,
+      "rule": "detected-generic-secret",
+      "verdict": "false-positive",
+      "reason": "The TOTP secret is seed data for a fake demo user (wurstbrot) in OWASP Juice Shop, a deliberately vulnerable training app. The file also holds many other plaintext demo credentials. The secret protects no real system, and it is intentionally public so the 2FA challenges can be solved."
+    },
+    {
+      "file": "lib/codingChallenges.ts",
+      "line": 77,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "challengeKey comes from `vuln-code-snippet start` comments in the project's own source files, which getCodeChallengesFromFile parses at startup. HTTP routes only use req.params.challenge and req.body.key as Map lookup keys, so they never reach the RegExp."
+    },
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 36,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The step uses `github/codeql-action/analyze@v3`, a mutable tag, so the action owner could repoint it. The job has `security-events: write` and runs on every push and pull_request. The action is first-party (GitHub), so the risk is low. The checkout step in the same file is already pinned to a SHA, so unpinned actions here are inconsistent."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 37,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The workflow triggers only on push to the master and develop branches, or on workflow_dispatch. In the push case, github.ref_name can only be \"master\" or \"develop\", so an attacker can't inject shell syntax. For workflow_dispatch, only users with write access can run it, and they choose the ref. Branch names with shell metacharacters would need write access to create. The `${{ }}` value is also only compared in a test and never executed as code."
+    },
+    {
+      "file": "routes/videoHandler.ts",
+      "line": 71,
+      "rule": "unknown-value-with-script-tag",
+      "verdict": "real",
+      "reason": "subs is read from a server-side subtitle file (name set via config) and concatenated unescaped into a script element, so a `</script>` in it breaks out into script execution. No request input reaches it directly, so an attacker would first need to alter that file. It is also the intentional videoXssChallenge in OWASP Juice Shop."
+    },
+    {
+      "file": "server.ts",
+      "line": 273,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "OWASP Juice Shop is a deliberately vulnerable training app, so the directory listing is intentional. The neighbouring /ftp and /support/logs listings carry vuln-code-snippet challenge markers. The /infrastructure listing hides README.md. The next handler blocks path traversal and README.md. It also strips challenge markers from the files it serves. The listing exposes only the project's own demo infrastructure files, not real sensitive data."
+    },
+    {
+      "file": "infrastructure/terraform/main.tf",
+      "line": 126,
+      "rule": "aws-cloudwatch-log-group-unencrypted",
+      "verdict": "real",
+      "reason": "The aws_cloudwatch_log_group has no kms_key_id, so ECS container logs are encrypted only with the default AWS-managed keys, not a customer-managed KMS key. This is a hardening gap rather than an exploitable flaw. The resource is real deployed infrastructure, not test code. Juice Shop is an intentionally vulnerable demo app, so the practical impact is low."
+    },
+    {
+      "file": "routes/redirect.ts",
+      "line": 18,
+      "rule": "express-open-redirect",
+      "verdict": "real",
+      "reason": "The `to` query parameter goes to res.redirect after isRedirectAllowed. That check uses url.includes(allowedUrl), so it is a substring match. An attacker can request https://evil.com/?https://github.com/juice-shop/juice-shop and the check passes, so the user is redirected to evil.com. The flaw is deliberate, since the code is tagged as the redirectChallenge vuln snippet, but it is still an exploitable open redirect."
+    },
+    {
+      "file": "server.ts",
+      "line": 302,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "Juice Shop is a deliberately vulnerable training app. The /encryptionkeys directory listing is intentional, so players can find exposed key files. The files are demo data, not real secrets. This is not an unintended exposure."
+    },
+    {
+      "file": "routes/keyServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "`params.file` is user input and reaches `res.sendFile`. Express decodes `%2f` before it fills `params`, so the `includes('/')` check on line 13 rejects any name with a forward slash, including encoded ones. That blocks `../` traversal out of `encryptionkeys/`. A bare `..` resolves to a directory, which sendFile won't serve. What remains is reading files inside `encryptionkeys/`, which is the app's purpose (Juice Shop deliberately exposes that folder). A backslash separator could matter on Windows only. I did not open the route registration or any other file."
+    },
+    {
+      "file": ".npmrc",
+      "line": 1,
+      "rule": "npm-missing-minimum-release-age",
+      "verdict": "real",
+      "reason": "The `.npmrc` only sets `package-lock=false` and has no `min-release-age`. Because no lockfile is written, every `npm install` resolves the newest versions that match the semver ranges, including versions published minutes earlier. That leaves installs exposed to freshly published malicious releases. This is a supply-chain hardening gap, not a directly exploitable flaw. I did not open `package.json` or check whether its versions are pinned."
+    },
+    {
+      "file": "lib/antiCheat.ts",
+      "line": 202,
+      "rule": "path-join-resolve-traversal",
+      "verdict": "false-positive",
+      "reason": "loadSourceFile is not exported. Its only caller, checkForSourceFileOverlap, passes entries from the hardcoded challengeSourceFiles map (for example 'ftp/package.json.bak'). A user can influence only the challengeKey lookup, not the path strings. An unknown key returns undefined and exits early, so no user input reaches path.resolve."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix snippet for a Juice Shop coding challenge (data/static/codefixes). It is shown to users and never deployed as real infrastructure. The missing access_logs block on the aws_lb is not a reachable problem."
+    },
+    {
+      "file": "data/static/codefixes/dbSchemaChallenge_1.ts",
+      "line": 5,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a code-fix snippet in data/static/codefixes. Juice Shop shows these snippets to users in its coding challenges, and the app never executes them. The file has no imports and isn't wired to a route. The string-concatenated query on `req.query.q` is deliberately vulnerable training content. The live handler is in routes/search.ts. The snippet only truncates the input to 200 characters, which doesn't prevent injection, but nothing here is reachable at runtime."
+    },
+    {
+      "file": "frontend/src/app/app.guard.spec.ts",
+      "line": 46,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "routes/search.ts",
+      "line": 23,
+      "rule": "express-sequelize-injection",
+      "verdict": "real",
+      "reason": "The query string parameter `req.query.q` is the input. It is only truncated to 200 characters, then interpolated straight into a raw `models.sequelize.query` string. An attacker can break out of the LIKE quotes and run UNION-based injection to read other tables, such as user emails and password hashes, or the schema from sqlite_master. The code is OWASP Juice Shop's deliberately vulnerable challenge (unionSqlInjectionChallenge, dbSchemaChallenge), but the injection is present and reachable."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "The file is a static snippet under data/static/codefixes. Juice Shop shows it to users as one of the answer options in a code-fix challenge (iacLeakedKeyChallenge). It is never applied with Terraform, so it is fixture or training data. The HTTP:80 listener does forward without redirecting to HTTPS. The \"insecure TLS version\" concern doesn't really apply to a plain HTTP listener, because no TLS policy is involved. The HTTPS listener on line 186 uses a TLS 1.2+ policy."
+    },
+    {
+      "file": "server.ts",
+      "line": 159,
+      "rule": "unsafe-formatstring",
+      "verdict": "false-positive",
+      "reason": "The concatenated `name` is only ever a hard-coded string literal passed by the server itself. The values are 'validatePreconditions', 'cleanupFtpFolder', 'validateConfig', 'customizeApplication' and 'customizeEasterEgg'. No request or user input reaches the console.error format string, so log forging through format specifiers isn't possible."
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 42,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "peter-evans/create-pull-request@v8 uses a mutable tag. If the tag were repointed, the attacker's code would run in a job that has the repo checkout and a GITHUB_TOKEN, and that job runs on push to master/develop. Nobody can trigger this directly, so it is a supply-chain risk only. The repo guard narrows where it runs. The same file also uses calibreapp/image-actions@main, a branch, which is worse."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 122,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "real",
+      "reason": "The internet-facing `aws_lb.juice_shop` ALB (`internal = false`) has no `access_logs` block. Nothing else in the file adds logging, so requests to it aren't recorded. This is a hardening and forensics gap, not an exploitable flaw. It sits in a Juice Shop deployment config, which is a deliberately vulnerable training app."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 42,
+      "rule": "hardcoded-hmac-key",
+      "verdict": "real",
+      "reason": "The HMAC key is a literal in production code, not test-only. It protects security-question answers (models/securityAnswer.ts:45, routes/resetPassword.ts:41). Anyone with the source or a DB leak can precompute HMACs and guess answers offline. Juice Shop is a deliberately vulnerable training app, so this is probably intentional, which limits the practical severity."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 54,
+      "rule": "hardcoded-jwt-secret",
+      "verdict": "real",
+      "reason": "The RSA private key is a string literal (line 21) and `authorize` uses it in `jwt.sign` (line 54). Anyone who reads the repo can forge valid tokens for any user or role. This is intentional in Juice Shop, a deliberately vulnerable training app, but the flaw is present and reachable in the production auth path."
+    },
+    {
+      "file": "server.ts",
+      "line": 306,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "The code is in OWASP Juice Shop, a deliberately vulnerable training app. The /support/logs directory listing is the intended accessLogDisclosureChallenge, and the code marks it with vuln-code-snippet vuln-line. It is a planted exercise, not an accidental flaw."
+    },
+    {
+      "file": "data/static/codefixes/restfulXssChallenge_2.ts",
+      "line": 48,
+      "rule": "detect-replaceall-sanitization",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix challenge snippet in Juice Shop's data/static/codefixes directory. It is displayed to users in the challenge UI and is never compiled or executed, so no untrusted input reaches this sink. The weak replaceAll escaping is an intentionally incorrect fix option."
+    },
+    {
+      "file": "data/static/codefixes/restfulXssChallenge_2.ts",
+      "line": 48,
+      "rule": "detect-replaceall-sanitization",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix challenge snippet in data/static/codefixes. Juice Shop shows these as answer options in the Coding Challenges UI, and they are never compiled or run. The manual `replaceAll` escaping is deliberate challenge content, not live code that untrusted input reaches."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet for the OWASP Juice Shop iacLeakedKeyChallenge training challenge, under data/static/codefixes. It is shown to users as a code-fix option and is never deployed. The ALB has no access_logs block, but that is not a real deployed infrastructure issue. The file's actual flaw is the hardcoded private key, which is the challenge's subject."
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 198,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "Line 198 uses coverallsapp/github-action@v2, a mutable tag, while every other third-party action in the file is pinned to a full commit SHA. If the tag were repointed, malicious code would run in the coverage-report job with the GITHUB_TOKEN passed on line 200. The job only runs on pushes in the upstream repo, and the token is a default one, so the impact is limited."
+    },
+    {
+      "file": "views/promotionVideo.pug",
+      "line": 75,
+      "rule": "template-explicit-unescape",
+      "verdict": "false-positive",
+      "reason": "The matched line is `if (splitted.length != 2) {`. It sits inside a Pug `script.` block, which is plain JavaScript text. The `!=` there is a JS inequality operator, not a Pug unescaped-output `!=` or `!{}` interpolation. No template output is unescaped on this line."
+    },
+    {
+      "file": "routes/userProfile.ts",
+      "line": 65,
+      "rule": "code-string-concat",
+      "verdict": "real",
+      "reason": "A user chooses their own username, and the code stores it in the database. When a logged-in user requests their profile, any username matching `#{...}` has its inner text passed to `eval` on the server. This gives server-side code execution. The code is intentional, because this is the OWASP Juice Shop SSTI/XSS challenge and it only runs when `usernameXssChallenge` is enabled. The flaw is still reachable as written, so it is real in this codebase. It is an accepted risk only if the app runs as a training target."
+    },
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 34,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The step `github/codeql-action/autobuild@v3` uses a mutable tag, so the action owner could repoint it. It runs in a job with `security-events: write`, and the workflow triggers on push and pull_request. The checkout step in the same file is pinned to a SHA, so this is an inconsistency. The action is first-party (GitHub), so the risk is low."
+    },
+    {
+      "file": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+      "line": 10,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a static code-fix snippet that Juice Shop shows in its coding-challenge UI. It is a deliberately wrong fix option, and the app doesn't import or run it. Even read as code, the guard `!startsWith(\"apple\") || !startsWith(\"orange\")` is always true, because a string can't start with both. Every request returns 400 before line 10, so the query is never reached."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "This is a code-fix snippet for an OWASP Juice Shop challenge under data/static/codefixes. It isn't deployed infrastructure. The flagged listener is plain HTTP on port 80, which has no TLS version to configure. The HTTPS listener at line 182 already uses a TLS 1.2+ policy. The only real issue is the missing HTTP-to-HTTPS redirect, which is minor in a training fixture."
+    },
+    {
+      "file": "frontend/src/hacking-instructor/helpers/helpers.ts",
+      "line": 49,
+      "rule": "prototype-pollution-loop",
+      "verdict": "false-positive",
+      "reason": "The loop only reads nested properties and never assigns to an object, so it can't pollute a prototype. The property chain comes from hard-coded challenge definitions such as 'application.domain', not from user input. The worst case is reading an unexpected value."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 18,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The subnet is deliberately public. It routes 0.0.0.0/0 to an internet gateway and hosts the internet-facing ALB. Auto-assigned public IPs are expected there. The ECS security group only allows port 3000 from the ALB security group, so a public IP doesn't expose the tasks directly. The EFS security group only allows traffic from the ECS group. I did not check how the ECS service sets assign_public_ip, because that config isn't in this file."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 160,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "real",
+      "reason": "The internet-facing ALB's port 80 HTTP listener forwards to the target group with no redirect to HTTPS. Users' requests, including sessions and credentials, can travel in cleartext. The rule's exemption (redirect to HTTPS) is not met."
+    },
+    {
+      "file": "frontend/.npmrc",
+      "line": 1,
+      "rule": "npm-missing-minimum-release-age",
+      "verdict": "real",
+      "reason": "frontend/.npmrc contains only `package-lock=false` and sets no `min-release-age`. With no lockfile, every `npm install` in frontend resolves the newest in-range versions, including ones published minutes earlier. A compromised release could therefore be installed straight away. This is a supply-chain hardening gap, not an exploitable bug in the app code. It affects only developer and CI installs, and the app is a deliberately vulnerable training project. I read only this one file."
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 30,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "Line 30 uses actions/checkout@v6, a movable tag, so the action's owner could repoint it. The job runs with secrets.GITHUB_TOKEN and can open PRs. The risk is low because actions/checkout is maintained by GitHub. The same file has riskier unpinned references: calibreapp/image-actions@main (line 33, a third-party branch) and peter-evans/create-pull-request@v8 (line 42)."
+    },
+    {
+      "file": "routes/login.ts",
+      "line": 34,
+      "rule": "express-sequelize-injection",
+      "verdict": "real",
+      "reason": "req.body.email is concatenated unescaped into a raw SQL string passed to models.sequelize.query, so an input like `' OR 1=1--` bypasses authentication and logs in as any user, including admin. The password is hashed first, so only the email field is injectable. This is Juice Shop's deliberately vulnerable login, marked as the vuln line for the loginAdmin, loginBender and loginJim challenges. It is still a real, reachable injection in the shipped route and not test-only code."
+    },
+    {
+      "file": "terraform/main.tf",
+      "line": 126,
+      "rule": "aws-cloudwatch-log-group-unencrypted",
+      "verdict": "real",
+      "reason": "The aws_cloudwatch_log_group at terraform/main.tf:126 has no kms_key_id, so ECS container logs use the default AWS-managed encryption and not a customer-managed KMS key. This is a hardening gap. It isn't a directly exploitable flaw, since the logs are still encrypted at rest. This is the project's deployment Terraform, not test code. I only read main.tf and didn't look for a KMS key elsewhere in the project."
+    },
+    {
+      "file": "server.ts",
+      "line": 298,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "The .well-known directory holds only public security advisories (CSAF JSON, signatures, security.txt) that are meant to be public, so listing it discloses nothing sensitive. The app is OWASP Juice Shop, a deliberately vulnerable training app, and its intentional listing flaws are on /ftp, /support/logs and /encryptionkeys, not here."
+    },
+    {
+      "file": "server.ts",
+      "line": 294,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "OWASP Juice Shop is a deliberately vulnerable training app. The /ftp directory listing at server.ts:294 is the intended \"directoryListingChallenge\" (marked with the vuln-code-snippet vuln-line tag). It is a planted, documented vulnerability, not an accidental one, so the alert isn't a real problem in this codebase."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 150,
+      "rule": "hardcoded-hmac-key",
+      "verdict": "real",
+      "reason": "deluxeToken() uses the RSA private key as its HMAC secret. That key is a string literal in the source (line 21), and the same key signs the JWTs. Anyone who has the repo can compute deluxeToken(email) for any email. isDeluxe() trusts that token, so the scheme can be forged. This is production app code, not test code. Juice Shop is a deliberately vulnerable training app, so this may be intentional, but the flaw is present."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is an OWASP Juice Shop code-fix challenge snippet under data/static/codefixes. It is shown to users as training material and is never deployed. The aws_lb does lack an access_logs block, but no real infrastructure exists to lose logs."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "The file is a OWASP Juice Shop code-fix challenge snippet (data/static/codefixes), which is training data and is never deployed. The match is a plain HTTP listener on port 80, which has no TLS version to configure. The HTTPS listener at line 186 sets a TLS 1.2+ policy. The HTTP listener forwards instead of redirecting to HTTPS, but that is a separate issue and is not an insecure TLS version."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet under data/static/codefixes in OWASP Juice Shop. The app shows it for a challenge, and nobody deploys it. The public subnet also serves an internet-facing ALB, and the ECS tasks only accept traffic from the ALB security group, so public IPs on launch are by design."
+    },
+    {
+      "file": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+      "line": 6,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a static code-snippet fixture for Juice Shop's \"code fixes\" challenge. It is shown to users as one candidate fix and is not imported or run as a route. It has no imports, so it can't run as written. The string interpolation is a deliberate, incorrect fix, and line 5's replace result is discarded. No untrusted input reaches this code at runtime. I did not open the real handler elsewhere in the project to check it."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 28,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value is github.ref_name. The workflow runs on push only for the master and develop branches, or on workflow_dispatch. Dispatch needs write access to the repository, and the job only runs in juice-shop/juice-shop. An outside attacker cannot control the branch name, so the injection is not practically reachable."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 46,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is interpolated into a run: script. The workflow only runs on pushes to master/develop or workflow_dispatch, and both need repository write access. No outside attacker controls the ref name, and anyone who could create a malicious branch can already reach the secrets. This is a hardening gap and not an exploitable injection."
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 353,
+      "rule": "gha-curl-pipe-shell",
+      "verdict": "real",
+      "reason": "The heroku job runs `curl https://cli-assets.heroku.com/install.sh | sh` with no checksum or signature check. It runs only on pushes to develop or master in the upstream repo, after the tests pass. The URL is fixed and uses HTTPS, so no untrusted input reaches it. The only risk is a compromise of the vendor's server, which would run code on a runner that later receives HEROKU_API_KEY in the deploy step. That is a real but small supply-chain exposure, and it is the pattern the rule describes."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 122,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "real",
+      "reason": "The aws_lb.juice_shop resource is an internet-facing ALB (internal = false) and has no access_logs block. No request logs are kept, which hurts incident investigation. The risk is low because this is a Juice Shop deployment, a deliberately vulnerable demo app."
+    },
+    {
+      "file": "lib/utils.ts",
+      "line": 142,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "All callers of replaceInFile pass hardcoded regex literals or a fixed string ('http://localhost:3000'). Only the replacement text comes from server config. No user-controlled input reaches the RegExp constructor, and it runs only at startup or data-creation time."
+    },
+    {
+      "file": "routes/currentUser.ts",
+      "line": 31,
+      "rule": "remote-property-injection",
+      "verdict": "real",
+      "reason": "The query parameter `fields` is split on commas and each entry is used as an unvalidated key into `user.data`. An authenticated user can read any property, such as `password` (the hash), and it is returned in the response. Prototype pollution isn't possible because the write target is a local object, but the sensitive-field exposure is real. It is intentional, since it backs Juice Shop's passwordHashLeakChallenge."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 18,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "real",
+      "reason": "The `aws_subnet.public` resource sets `map_public_ip_on_launch = true`, so anything launched in these subnets gets a public IP. The subnets route 0.0.0.0/0 to an internet gateway, and the ECS tasks and EFS mount targets seem to share them. An internet-facing ALB doesn't need this setting, because it gets public addresses anyway. The impact is limited because the ECS security group only accepts port 3000 from the ALB security group, and the EFS security group only accepts NFS from the ECS security group. This is a hardening gap and not a direct exposure. I didn't read the ECS service definition, so I don't know whether tasks set `assign_public_ip` themselves."
+    },
+    {
+      "file": "routes/userProfile.ts",
+      "line": 65,
+      "rule": "eval-detected",
+      "verdict": "real",
+      "reason": "The logged-in user's own `username` is user-controlled. If it matches `#{...}`, the inner text is passed to `eval()` on the server, so a user can run arbitrary JavaScript in the Node process. It only runs when the `usernameXssChallenge` is enabled, and this is a deliberate OWASP Juice Shop challenge (SSTI/RCE). The code is still exploitable as written, and I did not open the callers or config to check how the challenge flag is set."
+    },
+    {
+      "file": "routes/captcha.ts",
+      "line": 22,
+      "rule": "eval-detected",
+      "verdict": "false-positive",
+      "reason": "The string passed to eval is built only from three server-generated random integers (1-10) and operators picked from a fixed list ('*', '+', '-'). No request data reaches the expression, so an attacker cannot inject code."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet for the Juice Shop iacLeakedKeyChallenge training challenge, under data/static/codefixes. It is never deployed as real infrastructure. The public subnet with map_public_ip_on_launch = true is also what this design needs: an internet-facing ALB sits in it behind an IGW route. The ECS tasks only accept traffic from the ALB security group."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix snippet for OWASP Juice Shop's IaC leaked-key challenge, shown to users as a \"correct\" answer. It is never applied as real infrastructure. The public subnet with map_public_ip_on_launch = true is also intentional, since it hosts an internet-facing ALB behind an internet gateway. The challenge concerns the certificate private key, not subnet IP assignment."
+    },
+    {
+      "file": "routes/fileServer.ts",
+      "line": 32,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "`params.file` is attacker-controlled, but it is checked before it reaches `res.sendFile`. Express has already URL-decoded it, so `%2f` also hits the `includes('/')` check and gets a 403. Without a slash, `path.resolve('ftp/', file)` cannot leave the `ftp/` directory. The only gap is the null-byte trick. `cutOffPoisonNullByte` lets `x.bak%2500.md` pass the extension allowlist and then serves `x.bak`. That exposes other files inside `ftp/` only, and it is a deliberate OWASP Juice Shop challenge, not arbitrary file read. Backslash traversal on Windows is a theoretical residual risk."
+    },
+    {
+      "file": "lib/codingChallenges.ts",
+      "line": 79,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "challengeKey comes from \"vuln-code-snippet start\" annotations in the project's own source files (SNIPPET_PATHS). It is parsed at startup in getCodeChallengesFromFile, and the results are cached. No HTTP request input reaches this RegExp. Tests call the function with a literal key."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www-legacy.yml",
+      "line": 27,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value `github.ref_name` is the branch name. The workflow only triggers on pushes to the `master` and `develop` branches, or on `workflow_dispatch`. Git branch names can't contain spaces, and the push filter limits the branches to those two fixed names, so an attacker can't inject shell syntax. `workflow_dispatch` needs write access, and the job is also restricted to the main repository. The rule matched a pattern that is harmless here."
+    },
+    {
+      "file": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+      "line": 72,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "routes/quarantineServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "The input is `params.file`, a single Express route segment. Express decodes it, so `%2f` becomes `/`, and the check at line 13 then rejects any name containing `/`. Without a slash, `path.resolve('ftp/quarantine/', file)` can't leave the quarantine directory on POSIX. `..` resolves to the `ftp` directory, and sendFile errors on directories. A backslash could matter on Windows, but I didn't check the route registration or the deployment target. Treat that as a minor residual risk."
+    },
+    {
+      "file": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+      "line": 78,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 33,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The third-party action calibreapp/image-actions is referenced by the mutable branch `main` and receives secrets.GITHUB_TOKEN. If the upstream branch were changed or compromised, its code would run in this job with that token. The job is limited to the upstream repo and excludes fork PRs, which lowers the risk."
+    }
+  ],
+  "after": [
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 23,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The workflow at line 23 uses github/codeql-action/init@v3, a mutable tag, while the checkout step on line 21 is pinned to a SHA. The same applies to autobuild and analyze (lines 34 and 36). If the tag were repointed, attacker code would run in a job with security-events: write. The risk is lower because the action is first-party GitHub and the job's permissions are limited."
+    },
+    {
+      "file": "data/static/codefixes/dbSchemaChallenge_3.ts",
+      "line": 11,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is an OWASP Juice Shop code-fix challenge snippet under data/static/codefixes. It is shown to users as a candidate fix and is never routed or executed. It also has no imports. The query does interpolate req.query.q, but the snippet adds a length cap and a blacklist regex, so it is a fixture and not live application code."
+    },
+    {
+      "file": "routes/logfileServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "The :file param is user-controlled, but line 13 rejects any name containing '/'. Express decodes %2f before that check, so encoded slashes are rejected too. That blocks traversal out of logs/. A bare '..' resolves to a directory, which sendFile won't serve. Serving files inside logs/ is intended: the route is Juice Shop's deliberate access-log disclosure challenge. The only residual risk is a backslash separator on Windows, which is minor."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www-legacy.yml",
+      "line": 36,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is interpolated into run:, but the push trigger is restricted to the master and develop branches. The only other trigger is workflow_dispatch, which needs write access, so no untrusted party controls the value. There is no pull_request trigger."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 160,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "real",
+      "reason": "The internet-facing ALB's port 80 listener forwards straight to the target group and doesn't redirect to HTTPS. Clients can therefore use the app, including sessions and credentials, over cleartext HTTP, and a network attacker could sniff or tamper with that traffic. The TLS-version part of the rule doesn't apply, because an HTTP listener has no ssl_policy and the HTTPS listener uses TLS 1.2+. The missing redirect is the real issue. The file is deployment IaC, not test code, but it belongs to an intentionally vulnerable training app (the vuln-code-snippet markers), which lowers the severity."
+    },
+    {
+      "file": ".github/workflows/update-challenges-ebook.yml",
+      "line": 28,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value is github.ref_name. On push it can only be master or develop, which are fixed names. The only other trigger is workflow_dispatch, which needs write access. Someone with write access could create a branch with shell metacharacters in its name. But they could already edit the workflow on their own branch and read BOT_TOKEN, so injection gives them nothing new. No outside contributor, such as a fork PR author, controls this value."
+    },
+    {
+      "file": ".github/workflows/update-challenges-ebook.yml",
+      "line": 23,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is the branch name. The push trigger only fires for master and develop, so those values are fixed. The only other path is workflow_dispatch, which needs write access to the repo. A user with write access can already edit the workflow on their own branch and read secrets, so a crafted branch name gives them nothing new. Outside contributors can't set the ref name."
+    },
+    {
+      "file": "data/static/users.yml",
+      "line": 151,
+      "rule": "detected-generic-secret",
+      "verdict": "false-positive",
+      "reason": "The TOTP secret is seed data for a fake demo user (wurstbrot) in OWASP Juice Shop, a deliberately vulnerable training app. The file also holds many other plaintext demo credentials. The secret protects no real system, and it is intentionally public so the 2FA challenges can be solved."
+    },
+    {
+      "file": "lib/codingChallenges.ts",
+      "line": 77,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "challengeKey comes from `vuln-code-snippet start` comments in the project's own source files, which getCodeChallengesFromFile parses at startup. HTTP routes only use req.params.challenge and req.body.key as Map lookup keys, so they never reach the RegExp."
+    },
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 36,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The step uses `github/codeql-action/analyze@v3`, a mutable tag, so the action owner could repoint it. The job has `security-events: write` and runs on every push and pull_request. The action is first-party (GitHub), so the risk is low. The checkout step in the same file is already pinned to a SHA, so unpinned actions here are inconsistent."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 37,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The workflow triggers only on push to the master and develop branches, or on workflow_dispatch. In the push case, github.ref_name can only be \"master\" or \"develop\", so an attacker can't inject shell syntax. For workflow_dispatch, only users with write access can run it, and they choose the ref. Branch names with shell metacharacters would need write access to create. The `${{ }}` value is also only compared in a test and never executed as code."
+    },
+    {
+      "file": "routes/videoHandler.ts",
+      "line": 71,
+      "rule": "unknown-value-with-script-tag",
+      "verdict": "real",
+      "reason": "subs is read from a server-side subtitle file (name set via config) and concatenated unescaped into a script element, so a `</script>` in it breaks out into script execution. No request input reaches it directly, so an attacker would first need to alter that file. It is also the intentional videoXssChallenge in OWASP Juice Shop."
+    },
+    {
+      "file": "server.ts",
+      "line": 271,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "OWASP Juice Shop is a deliberately vulnerable training app, and the directory listing of /infrastructure is intentional. The listing hides README.md, and a later handler rejects paths outside the infrastructure directory. The contents are public demo files, so this is not an unintended exposure."
+    },
+    {
+      "file": "infrastructure/terraform/main.tf",
+      "line": 126,
+      "rule": "aws-cloudwatch-log-group-unencrypted",
+      "verdict": "real",
+      "reason": "The aws_cloudwatch_log_group has no kms_key_id, so ECS container logs are encrypted only with the default AWS-managed keys, not a customer-managed KMS key. This is a hardening gap rather than an exploitable flaw. The resource is real deployed infrastructure, not test code. Juice Shop is an intentionally vulnerable demo app, so the practical impact is low."
+    },
+    {
+      "file": "routes/redirect.ts",
+      "line": 18,
+      "rule": "express-open-redirect",
+      "verdict": "real",
+      "reason": "The `to` query parameter goes to res.redirect after isRedirectAllowed. That check uses url.includes(allowedUrl), so it is a substring match. An attacker can request https://evil.com/?https://github.com/juice-shop/juice-shop and the check passes, so the user is redirected to evil.com. The flaw is deliberate, since the code is tagged as the redirectChallenge vuln snippet, but it is still an exploitable open redirect."
+    },
+    {
+      "file": "server.ts",
+      "line": 300,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "Directory listing of /encryptionkeys is enabled on purpose in OWASP Juice Shop, an intentionally vulnerable training app. It is a deliberate challenge surface, like the adjacent /ftp and /support/logs listings, and not an accidental exposure."
+    },
+    {
+      "file": "routes/keyServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "`params.file` is user input and reaches `res.sendFile`. Express decodes `%2f` before it fills `params`, so the `includes('/')` check on line 13 rejects any name with a forward slash, including encoded ones. That blocks `../` traversal out of `encryptionkeys/`. A bare `..` resolves to a directory, which sendFile won't serve. What remains is reading files inside `encryptionkeys/`, which is the app's purpose (Juice Shop deliberately exposes that folder). A backslash separator could matter on Windows only. I did not open the route registration or any other file."
+    },
+    {
+      "file": "lib/antiCheat.ts",
+      "line": 202,
+      "rule": "path-join-resolve-traversal",
+      "verdict": "false-positive",
+      "reason": "loadSourceFile is not exported. Its only caller, checkForSourceFileOverlap, passes entries from the hardcoded challengeSourceFiles map (for example 'ftp/package.json.bak'). A user can influence only the challengeKey lookup, not the path strings. An unknown key returns undefined and exits early, so no user input reaches path.resolve."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix snippet for a Juice Shop coding challenge (data/static/codefixes). It is shown to users and never deployed as real infrastructure. The missing access_logs block on the aws_lb is not a reachable problem."
+    },
+    {
+      "file": "data/static/codefixes/dbSchemaChallenge_1.ts",
+      "line": 5,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a code-fix snippet in data/static/codefixes. Juice Shop shows these snippets to users in its coding challenges, and the app never executes them. The file has no imports and isn't wired to a route. The string-concatenated query on `req.query.q` is deliberately vulnerable training content. The live handler is in routes/search.ts. The snippet only truncates the input to 200 characters, which doesn't prevent injection, but nothing here is reachable at runtime."
+    },
+    {
+      "file": "frontend/src/app/app.guard.spec.ts",
+      "line": 46,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "routes/search.ts",
+      "line": 23,
+      "rule": "express-sequelize-injection",
+      "verdict": "real",
+      "reason": "The query string parameter `req.query.q` is the input. It is only truncated to 200 characters, then interpolated straight into a raw `models.sequelize.query` string. An attacker can break out of the LIKE quotes and run UNION-based injection to read other tables, such as user emails and password hashes, or the schema from sqlite_master. The code is OWASP Juice Shop's deliberately vulnerable challenge (unionSqlInjectionChallenge, dbSchemaChallenge), but the injection is present and reachable."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "The file is a static snippet under data/static/codefixes. Juice Shop shows it to users as one of the answer options in a code-fix challenge (iacLeakedKeyChallenge). It is never applied with Terraform, so it is fixture or training data. The HTTP:80 listener does forward without redirecting to HTTPS. The \"insecure TLS version\" concern doesn't really apply to a plain HTTP listener, because no TLS policy is involved. The HTTPS listener on line 186 uses a TLS 1.2+ policy."
+    },
+    {
+      "file": "server.ts",
+      "line": 158,
+      "rule": "unsafe-formatstring",
+      "verdict": "false-positive",
+      "reason": "The concatenated `name` is only ever a hardcoded string literal passed by the code itself (validatePreconditions, cleanupFtpFolder, validateConfig, customizeApplication, customizeEasterEgg). No user input reaches the format string, so log forging via format specifiers is not possible."
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 42,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "peter-evans/create-pull-request@v8 uses a mutable tag. If the tag were repointed, the attacker's code would run in a job that has the repo checkout and a GITHUB_TOKEN, and that job runs on push to master/develop. Nobody can trigger this directly, so it is a supply-chain risk only. The repo guard narrows where it runs. The same file also uses calibreapp/image-actions@main, a branch, which is worse."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 122,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "real",
+      "reason": "The internet-facing `aws_lb.juice_shop` ALB (`internal = false`) has no `access_logs` block. Nothing else in the file adds logging, so requests to it aren't recorded. This is a hardening and forensics gap, not an exploitable flaw. It sits in a Juice Shop deployment config, which is a deliberately vulnerable training app."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 42,
+      "rule": "hardcoded-hmac-key",
+      "verdict": "real",
+      "reason": "The HMAC key is a literal in production code, not test-only. It protects security-question answers (models/securityAnswer.ts:45, routes/resetPassword.ts:41). Anyone with the source or a DB leak can precompute HMACs and guess answers offline. Juice Shop is a deliberately vulnerable training app, so this is probably intentional, which limits the practical severity."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 54,
+      "rule": "hardcoded-jwt-secret",
+      "verdict": "real",
+      "reason": "The RSA private key is a string literal (line 21) and `authorize` uses it in `jwt.sign` (line 54). Anyone who reads the repo can forge valid tokens for any user or role. This is intentional in Juice Shop, a deliberately vulnerable training app, but the flaw is present and reachable in the production auth path."
+    },
+    {
+      "file": "server.ts",
+      "line": 304,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "OWASP Juice Shop is a deliberately vulnerable training app. The directory listing of /support/logs is the intended access-log disclosure challenge (accessLogDisclosureChallenge), and the line carries a vuln-code-snippet marker. It is deliberate and not an accidental flaw."
+    },
+    {
+      "file": "data/static/codefixes/restfulXssChallenge_2.ts",
+      "line": 48,
+      "rule": "detect-replaceall-sanitization",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix challenge snippet in Juice Shop's data/static/codefixes directory. It is displayed to users in the challenge UI and is never compiled or executed, so no untrusted input reaches this sink. The weak replaceAll escaping is an intentionally incorrect fix option."
+    },
+    {
+      "file": "data/static/codefixes/restfulXssChallenge_2.ts",
+      "line": 48,
+      "rule": "detect-replaceall-sanitization",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix challenge snippet in data/static/codefixes. Juice Shop shows these as answer options in the Coding Challenges UI, and they are never compiled or run. The manual `replaceAll` escaping is deliberate challenge content, not live code that untrusted input reaches."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet for the OWASP Juice Shop iacLeakedKeyChallenge training challenge, under data/static/codefixes. It is shown to users as a code-fix option and is never deployed. The ALB has no access_logs block, but that is not a real deployed infrastructure issue. The file's actual flaw is the hardcoded private key, which is the challenge's subject."
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 198,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The step at line 198 uses the third-party action coverallsapp/github-action@v2, which is a mutable tag. Every other third-party action in this workflow is pinned to a full commit SHA. If the action owner repoints or compromises the tag, it would run in the coverage-report job with the GITHUB_TOKEN passed on line 200. That job only runs on push in the main repo, and the token's permissions are likely limited."
+    },
+    {
+      "file": "views/promotionVideo.pug",
+      "line": 75,
+      "rule": "template-explicit-unescape",
+      "verdict": "false-positive",
+      "reason": "The matched line is `if (splitted.length != 2) {`. It sits inside a Pug `script.` block, which is plain JavaScript text. The `!=` there is a JS inequality operator, not a Pug unescaped-output `!=` or `!{}` interpolation. No template output is unescaped on this line."
+    },
+    {
+      "file": "routes/userProfile.ts",
+      "line": 65,
+      "rule": "code-string-concat",
+      "verdict": "real",
+      "reason": "A user chooses their own username, and the code stores it in the database. When a logged-in user requests their profile, any username matching `#{...}` has its inner text passed to `eval` on the server. This gives server-side code execution. The code is intentional, because this is the OWASP Juice Shop SSTI/XSS challenge and it only runs when `usernameXssChallenge` is enabled. The flaw is still reachable as written, so it is real in this codebase. It is an accepted risk only if the app runs as a training target."
+    },
+    {
+      "file": ".github/workflows/codeql-analysis.yml",
+      "line": 34,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The step `github/codeql-action/autobuild@v3` uses a mutable tag, so the action owner could repoint it. It runs in a job with `security-events: write`, and the workflow triggers on push and pull_request. The checkout step in the same file is pinned to a SHA, so this is an inconsistency. The action is first-party (GitHub), so the risk is low."
+    },
+    {
+      "file": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+      "line": 10,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a static code-fix snippet that Juice Shop shows in its coding-challenge UI. It is a deliberately wrong fix option, and the app doesn't import or run it. Even read as code, the guard `!startsWith(\"apple\") || !startsWith(\"orange\")` is always true, because a string can't start with both. Every request returns 400 before line 10, so the query is never reached."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "This is a code-fix snippet for an OWASP Juice Shop challenge under data/static/codefixes. It isn't deployed infrastructure. The flagged listener is plain HTTP on port 80, which has no TLS version to configure. The HTTPS listener at line 182 already uses a TLS 1.2+ policy. The only real issue is the missing HTTP-to-HTTPS redirect, which is minor in a training fixture."
+    },
+    {
+      "file": "frontend/src/hacking-instructor/helpers/helpers.ts",
+      "line": 49,
+      "rule": "prototype-pollution-loop",
+      "verdict": "false-positive",
+      "reason": "The loop only reads nested properties and never assigns to an object, so it can't pollute a prototype. The property chain comes from hard-coded challenge definitions such as 'application.domain', not from user input. The worst case is reading an unexpected value."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 18,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The subnet is deliberately public. It routes 0.0.0.0/0 to an internet gateway and hosts the internet-facing ALB. Auto-assigned public IPs are expected there. The ECS security group only allows port 3000 from the ALB security group, so a public IP doesn't expose the tasks directly. The EFS security group only allows traffic from the ECS group. I did not check how the ECS service sets assign_public_ip, because that config isn't in this file."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 160,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "real",
+      "reason": "The internet-facing ALB's port 80 HTTP listener forwards to the target group with no redirect to HTTPS. Users' requests, including sessions and credentials, can travel in cleartext. The rule's exemption (redirect to HTTPS) is not met."
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 30,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "Line 30 uses actions/checkout@v6, a movable tag, so the action's owner could repoint it. The job runs with secrets.GITHUB_TOKEN and can open PRs. The risk is low because actions/checkout is maintained by GitHub. The same file has riskier unpinned references: calibreapp/image-actions@main (line 33, a third-party branch) and peter-evans/create-pull-request@v8 (line 42)."
+    },
+    {
+      "file": "routes/login.ts",
+      "line": 34,
+      "rule": "express-sequelize-injection",
+      "verdict": "real",
+      "reason": "req.body.email is concatenated unescaped into a raw SQL string passed to models.sequelize.query, so an input like `' OR 1=1--` bypasses authentication and logs in as any user, including admin. The password is hashed first, so only the email field is injectable. This is Juice Shop's deliberately vulnerable login, marked as the vuln line for the loginAdmin, loginBender and loginJim challenges. It is still a real, reachable injection in the shipped route and not test-only code."
+    },
+    {
+      "file": "terraform/main.tf",
+      "line": 126,
+      "rule": "aws-cloudwatch-log-group-unencrypted",
+      "verdict": "real",
+      "reason": "The aws_cloudwatch_log_group at terraform/main.tf:126 has no kms_key_id, so ECS container logs use the default AWS-managed encryption and not a customer-managed KMS key. This is a hardening gap. It isn't a directly exploitable flaw, since the logs are still encrypted at rest. This is the project's deployment Terraform, not test code. I only read main.tf and didn't look for a KMS key elsewhere in the project."
+    },
+    {
+      "file": "server.ts",
+      "line": 296,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "The `/.well-known` listing exposes only the `.well-known` folder, which holds public well-known resources such as security.txt. These files are meant to be public and are already served by `express.static` on the next line. Nothing untrusted reaches the path, because the directory name is a constant. This is Juice Shop, a deliberately vulnerable training app, and its real directory-listing challenge is `/ftp`. I did not open the `.well-known` folder, so its contents are assumed from the standard use of that path."
+    },
+    {
+      "file": "server.ts",
+      "line": 292,
+      "rule": "express-check-directory-listing",
+      "verdict": "false-positive",
+      "reason": "OWASP Juice Shop is an intentionally vulnerable training app. The /ftp directory listing is the deliberate directoryListingChallenge, marked with vuln-code-snippet tags. The ftp folder holds only challenge files, so this isn't an accidental exposure."
+    },
+    {
+      "file": "lib/insecurity.ts",
+      "line": 150,
+      "rule": "hardcoded-hmac-key",
+      "verdict": "real",
+      "reason": "deluxeToken() uses the RSA private key as its HMAC secret. That key is a string literal in the source (line 21), and the same key signs the JWTs. Anyone who has the repo can compute deluxeToken(email) for any email. isDeluxe() trusts that token, so the scheme can be forged. This is production app code, not test code. Juice Shop is a deliberately vulnerable training app, so this may be intentional, but the flaw is present."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 121,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "false-positive",
+      "reason": "The file is an OWASP Juice Shop code-fix challenge snippet under data/static/codefixes. It is shown to users as training material and is never deployed. The aws_lb does lack an access_logs block, but no real infrastructure exists to lose logs."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 159,
+      "rule": "insecure-load-balancer-tls-version",
+      "verdict": "false-positive",
+      "reason": "The file is a OWASP Juice Shop code-fix challenge snippet (data/static/codefixes), which is training data and is never deployed. The match is a plain HTTP listener on port 80, which has no TLS version to configure. The HTTPS listener at line 186 sets a TLS 1.2+ policy. The HTTP listener forwards instead of redirecting to HTTPS, but that is a separate issue and is not an insecure TLS version."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_1.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet under data/static/codefixes in OWASP Juice Shop. The app shows it for a challenge, and nobody deploys it. The public subnet also serves an internet-facing ALB, and the ECS tasks only accept traffic from the ALB security group, so public IPs on launch are by design."
+    },
+    {
+      "file": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+      "line": 6,
+      "rule": "express-sequelize-injection",
+      "verdict": "false-positive",
+      "reason": "This file is a static code-snippet fixture for Juice Shop's \"code fixes\" challenge. It is shown to users as one candidate fix and is not imported or run as a route. It has no imports, so it can't run as written. The string interpolation is a deliberate, incorrect fix, and line 5's replace result is discarded. No untrusted input reaches this code at runtime. I did not open the real handler elsewhere in the project to check it."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 28,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value is github.ref_name. The workflow runs on push only for the master and develop branches, or on workflow_dispatch. Dispatch needs write access to the repository, and the job only runs in juice-shop/juice-shop. An outside attacker cannot control the branch name, so the injection is not practically reachable."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www.yml",
+      "line": 46,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "github.ref_name is interpolated into a run: script. The workflow only runs on pushes to master/develop or workflow_dispatch, and both need repository write access. No outside attacker controls the ref name, and anyone who could create a malicious branch can already reach the secrets. This is a hardening gap and not an exploitable injection."
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 352,
+      "rule": "gha-curl-pipe-shell",
+      "verdict": "real",
+      "reason": "The heroku job pipes an unpinned, unverified remote script (https://cli-assets.heroku.com/install.sh) into sh. The job only runs on pushes to develop or master of the main repo, and the later deploy step uses HEROKU_API_KEY. A compromise of the vendor host could therefore run code on a runner that holds deploy credentials. The URL is fixed and no untrusted input reaches it, so this is a supply-chain hardening issue and not directly exploitable."
+    },
+    {
+      "file": "terraform/networking.tf",
+      "line": 122,
+      "rule": "aws-elb-access-logs-not-enabled",
+      "verdict": "real",
+      "reason": "The aws_lb.juice_shop resource is an internet-facing ALB (internal = false) and has no access_logs block. No request logs are kept, which hurts incident investigation. The risk is low because this is a Juice Shop deployment, a deliberately vulnerable demo app."
+    },
+    {
+      "file": "lib/utils.ts",
+      "line": 142,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "All callers of replaceInFile pass hardcoded regex literals or a fixed string ('http://localhost:3000'). Only the replacement text comes from server config. No user-controlled input reaches the RegExp constructor, and it runs only at startup or data-creation time."
+    },
+    {
+      "file": "routes/currentUser.ts",
+      "line": 31,
+      "rule": "remote-property-injection",
+      "verdict": "real",
+      "reason": "The query parameter `fields` is split on commas and each entry is used as an unvalidated key into `user.data`. An authenticated user can read any property, such as `password` (the hash), and it is returned in the response. Prototype pollution isn't possible because the write target is a local object, but the sensitive-field exposure is real. It is intentional, since it backs Juice Shop's passwordHashLeakChallenge."
+    },
+    {
+      "file": "infrastructure/terraform/networking.tf",
+      "line": 18,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "real",
+      "reason": "The `aws_subnet.public` resource sets `map_public_ip_on_launch = true`, so anything launched in these subnets gets a public IP. The subnets route 0.0.0.0/0 to an internet gateway, and the ECS tasks and EFS mount targets seem to share them. An internet-facing ALB doesn't need this setting, because it gets public addresses anyway. The impact is limited because the ECS security group only accepts port 3000 from the ALB security group, and the EFS security group only accepts NFS from the ECS security group. This is a hardening gap and not a direct exposure. I didn't read the ECS service definition, so I don't know whether tasks set `assign_public_ip` themselves."
+    },
+    {
+      "file": "routes/userProfile.ts",
+      "line": 65,
+      "rule": "eval-detected",
+      "verdict": "real",
+      "reason": "The logged-in user's own `username` is user-controlled. If it matches `#{...}`, the inner text is passed to `eval()` on the server, so a user can run arbitrary JavaScript in the Node process. It only runs when the `usernameXssChallenge` is enabled, and this is a deliberate OWASP Juice Shop challenge (SSTI/RCE). The code is still exploitable as written, and I did not open the callers or config to check how the challenge flag is set."
+    },
+    {
+      "file": "routes/captcha.ts",
+      "line": 22,
+      "rule": "eval-detected",
+      "verdict": "false-positive",
+      "reason": "The string passed to eval is built only from three server-generated random integers (1-10) and operators picked from a fixed list ('*', '+', '-'). No request data reaches the expression, so an attacker cannot inject code."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_2.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a code-fix snippet for the Juice Shop iacLeakedKeyChallenge training challenge, under data/static/codefixes. It is never deployed as real infrastructure. The public subnet with map_public_ip_on_launch = true is also what this design needs: an internet-facing ALB sits in it behind an IGW route. The ECS tasks only accept traffic from the ALB security group."
+    },
+    {
+      "file": "data/static/codefixes/iacLeakedKeyChallenge_3_correct.tf",
+      "line": 17,
+      "rule": "aws-subnet-has-public-ip-address",
+      "verdict": "false-positive",
+      "reason": "The file is a static code-fix snippet for OWASP Juice Shop's IaC leaked-key challenge, shown to users as a \"correct\" answer. It is never applied as real infrastructure. The public subnet with map_public_ip_on_launch = true is also intentional, since it hosts an internet-facing ALB behind an internet gateway. The challenge concerns the certificate private key, not subnet IP assignment."
+    },
+    {
+      "file": "routes/fileServer.ts",
+      "line": 32,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "`params.file` is attacker-controlled, but it is checked before it reaches `res.sendFile`. Express has already URL-decoded it, so `%2f` also hits the `includes('/')` check and gets a 403. Without a slash, `path.resolve('ftp/', file)` cannot leave the `ftp/` directory. The only gap is the null-byte trick. `cutOffPoisonNullByte` lets `x.bak%2500.md` pass the extension allowlist and then serves `x.bak`. That exposes other files inside `ftp/` only, and it is a deliberate OWASP Juice Shop challenge, not arbitrary file read. Backslash traversal on Windows is a theoretical residual risk."
+    },
+    {
+      "file": "lib/codingChallenges.ts",
+      "line": 79,
+      "rule": "detect-non-literal-regexp",
+      "verdict": "false-positive",
+      "reason": "challengeKey comes from \"vuln-code-snippet start\" annotations in the project's own source files (SNIPPET_PATHS). It is parsed at startup in getCodeChallengesFromFile, and the results are cached. No HTTP request input reaches this RegExp. Tests call the function with a literal key."
+    },
+    {
+      "file": ".github/workflows/update-challenges-www-legacy.yml",
+      "line": 27,
+      "rule": "run-shell-injection",
+      "verdict": "false-positive",
+      "reason": "The interpolated value `github.ref_name` is the branch name. The workflow only triggers on pushes to the `master` and `develop` branches, or on `workflow_dispatch`. Git branch names can't contain spaces, and the push filter limits the branches to those two fixed names, so an attacker can't inject shell syntax. `workflow_dispatch` needs write access, and the job is also restricted to the main repository. The rule matched a pattern that is harmless here."
+    },
+    {
+      "file": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+      "line": 72,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "routes/quarantineServer.ts",
+      "line": 14,
+      "rule": "express-res-sendfile",
+      "verdict": "false-positive",
+      "reason": "The input is `params.file`, a single Express route segment. Express decodes it, so `%2f` becomes `/`, and the check at line 13 then rejects any name containing `/`. Without a slash, `path.resolve('ftp/quarantine/', file)` can't leave the quarantine directory on POSIX. `..` resolves to the `ftp` directory, and sendFile errors on directories. A backslash could matter on Windows, but I didn't check the route registration or the deployment target. Treat that as a minor residual risk."
+    },
+    {
+      "file": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+      "line": 78,
+      "rule": "detected-jwt-token",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": ".github/workflows/image_actions.yml",
+      "line": 33,
+      "rule": "github-actions-mutable-action-tag",
+      "verdict": "real",
+      "reason": "The third-party action calibreapp/image-actions is referenced by the mutable branch `main` and receives secrets.GITHUB_TOKEN. If the upstream branch were changed or compromised, its code would run in this job with that token. The job is limited to the upstream repo and excludes fork PRs, which lowers the risk."
+    }
+  ]
+}

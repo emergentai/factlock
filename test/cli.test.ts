@@ -63,6 +63,33 @@ describe('cli: todo-issues example', () => {
     ]);
   });
 
+  it('import brings in another store\'s answers, so the next run reuses them', () => {
+    const pr = example('todo-issues');
+    expect(cli(pr, ['run', '--quiet']).code).toBe(1);
+    const main = example('todo-issues');
+    const imported = cli(main, ['import', path.join(pr, '.factlock')]);
+    expect(imported.code).toBe(0);
+    expect(imported.err).toMatch(/Imported [1-9]\d* cached answers/);
+    expect(cli(main, ['run']).err).toContain('2 Facts reused');
+    expect(cli(main, ['import', path.join(pr, '.factlock')]).err).toContain('Imported 0 cached answers');
+  });
+
+  it('report --format html is one self-contained page with every open issue, escaped', () => {
+    const dir = example('todo-issues');
+    fs.appendFileSync(path.join(dir, 'src/lib/math.ts'), '// TODO: <script>alert(1)</script>\n');
+    cli(dir, ['run', '--quiet']);
+    const r = cli(dir, ['report', '--format', 'html', '-o', 'report.html'], { GITHUB_REPOSITORY: 'acme/app', GITHUB_SERVER_URL: 'https://github.com', FACTLOCK_LINK_SHA: 'abc123' });
+    expect(r.code).toBe(0);
+    const html = fs.readFileSync(path.join(dir, 'report.html'), 'utf8');
+    expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
+    expect(html).toContain('<title>acme/app: 2 open issues · factlock</title>');
+    expect(html).toContain('TODO: handle SIGTERM gracefully');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).not.toMatch(/<script|<link|src=/i);
+    expect(html).toContain('href="https://github.com/acme/app/blob/abc123/src/server.ts#L');
+    expect(html).toContain('How to fix:');
+  });
+
   it('exits 2 with one line on a usage error', () => {
     const dir = example('todo-issues');
     const r = cli(dir, ['run', '--checks', 'nope']);

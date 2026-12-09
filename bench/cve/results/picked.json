@@ -1,0 +1,255 @@
+[
+  {
+    "cve": "CVE-2016-10735",
+    "repository": "https://github.com/twbs/bootstrap.git",
+    "pre": "ba6a6f13691000ffaf22ef8e731513737659447f",
+    "post": "bcad4bcb5f5a9ef079b2883a48a698b35261e083",
+    "weakness": {
+      "file": "js/src/util.js",
+      "line": 120
+    },
+    "explanation": "DOM text reinterpreted as HTML",
+    "cwes": [
+      "CWE-079",
+      "CWE-116"
+    ],
+    "files": 24,
+    "ageDays": 160
+  },
+  {
+    "cve": "CVE-2017-0931",
+    "repository": "https://github.com/guardian/html-janitor.git",
+    "pre": "8c99e653a36a85edd740e756d7371ee47a9aee45",
+    "post": "0f60a4243f38b81cede9d5742aeccac2a95d0bcb",
+    "weakness": {
+      "file": "src/html-janitor.js",
+      "line": 43
+    },
+    "explanation": "Client-side cross-site scripting",
+    "cwes": [
+      "CWE-079",
+      "CWE-116"
+    ],
+    "files": 1,
+    "ageDays": 1819
+  },
+  {
+    "cve": "CVE-2017-1000219",
+    "repository": "https://github.com/KyleRoss/windows-cpu.git",
+    "pre": "da656c1a9d5edbf4e8bf0640f349aeb714a4f1a0",
+    "post": "b75e19aa2f7459a9506bceb577ba2341fe273117",
+    "weakness": {
+      "file": "index.js",
+      "line": 82
+    },
+    "explanation": "Unsafe shell command constructed from library input",
+    "cwes": [
+      "CWE-078",
+      "CWE-088"
+    ],
+    "files": 1,
+    "ageDays": 1213
+  },
+  {
+    "cve": "CVE-2017-1000427",
+    "repository": "https://github.com/markedjs/marked.git",
+    "pre": "38f1727ffee0820975677027b8968bc1954e6637",
+    "post": "cd2f6f5b7091154c5526e79b5f3bfb4d15995a51",
+    "weakness": {
+      "file": "lib/marked.js",
+      "line": 878
+    },
+    "explanation": "Incomplete URL scheme check",
+    "cwes": [
+      "CWE-020"
+    ],
+    "files": 3,
+    "ageDays": 728
+  },
+  {
+    "cve": "CVE-2017-1001004",
+    "repository": "https://github.com/josdejong/typed-function.git",
+    "pre": "9a8cac3cb8ae89fd0a9b3ae2dfde27cd1aa5a60a",
+    "post": "6478ef4f2c3f3c2d9f2c820e2db4b4ba3425e6fe",
+    "weakness": {
+      "file": "typed-function.js",
+      "line": 1118
+    },
+    "explanation": "Code injection",
+    "cwes": [
+      "CWE-094",
+      "CWE-079",
+      "CWE-116"
+    ],
+    "files": 9,
+    "ageDays": 943
+  },
+  {
+    "cve": "CVE-2017-10910",
+    "repository": "https://github.com/mqttjs/MQTT.js.git",
+    "pre": "800a4ddaaec80f3289b1aa249bf67584588611ff",
+    "post": "403ba53b838f2d319a0c0505a045fe00239e9923",
+    "weakness": {
+      "file": "lib/client.js",
+      "line": 267
+    },
+    "explanation": "Resource exhaustion",
+    "cwes": [
+      "CWE-770"
+    ],
+    "files": 21,
+    "ageDays": 464
+  },
+  {
+    "cve": "CVE-2017-15010",
+    "repository": "https://github.com/salesforce/tough-cookie.git",
+    "pre": "fcc8abfa3d3cab4f99da38f3f3749b1b186eb5a4",
+    "post": "f1ed420a6a92ea7a5418df6e39e676556bc0c71d",
+    "weakness": {
+      "file": "lib/cookie.js",
+      "line": 61
+    },
+    "explanation": "Polynomial regular expression used on uncontrolled data",
+    "cwes": [
+      "CWE-730",
+      "CWE-400"
+    ],
+    "files": 7,
+    "ageDays": 565
+  },
+  {
+    "cve": "CVE-2017-16003",
+    "repository": "https://github.com/felixrieseberg/windows-build-tools.git",
+    "pre": "3a97ea156d07aaccca101ed8f0a1606eea8dfc2d",
+    "post": "9835d33e68f2cb5e4d148e954bb3ed0221d98e90",
+    "weakness": {
+      "file": "src/download.js",
+      "line": 38
+    },
+    "explanation": "Download of sensitive file through insecure connection",
+    "cwes": [
+      "CWE-829"
+    ],
+    "files": 10,
+    "ageDays": 176
+  },
+  {
+    "cve": "CVE-2017-16014",
+    "repository": "https://github.com/http-party/node-http-proxy.git",
+    "pre": "0c71119ee58ee84068120be72308ecb28cb3e532",
+    "post": "0e36912906640fdb007e0492b75c3f6a7b580ec6",
+    "weakness": {
+      "file": "lib/node-http-proxy.js",
+      "line": 225
+    },
+    "explanation": "Server crash",
+    "cwes": [
+      "CWE-730"
+    ],
+    "files": 22,
+    "ageDays": 12
+  },
+  {
+    "cve": "CVE-2017-16023",
+    "repository": "https://github.com/sindresorhus/decamelize.git",
+    "pre": "18479821851414d91ad3d42d8560adff5969da4b",
+    "post": "76d47d8de360afb574da2e34db87430ce11094e0",
+    "weakness": {
+      "file": "index.js",
+      "line": 8
+    },
+    "explanation": "Regular expression injection",
+    "cwes": [
+      "CWE-730",
+      "CWE-400"
+    ],
+    "files": 2,
+    "ageDays": 58
+  },
+  {
+    "cve": "CVE-2017-16026",
+    "repository": "https://github.com/request/request.git",
+    "pre": "85f8235c061f8d0d1697066290a34f43120cb77f",
+    "post": "3d31d4526fa4d4e4f59b89cabe194fb671063cdb",
+    "weakness": {
+      "file": "lib/multipart.js",
+      "line": 71
+    },
+    "explanation": "Resource exhaustion",
+    "cwes": [
+      "CWE-770"
+    ],
+    "files": 12,
+    "ageDays": 350
+  },
+  {
+    "cve": "CVE-2017-16028",
+    "repository": "https://github.com/jonschlinkert/randomatic.git",
+    "pre": "833f31a5aac0b8c2ddd3ae23ab41a0145c2974d0",
+    "post": "4a526959b3a246ae8e4a82f9c182180907227fe1",
+    "weakness": {
+      "file": "index.js",
+      "line": 81
+    },
+    "explanation": "Insecure randomness",
+    "cwes": [
+      "CWE-338"
+    ],
+    "files": 7,
+    "ageDays": 63
+  },
+  {
+    "cve": "CVE-2017-16029",
+    "repository": "https://github.com/henrytseng/hostr.git",
+    "pre": "5827ba48fd4a08c26604b97798c57d45fe1cd51e",
+    "post": "789a00047459fd80b6f0a9701a1378a47fb73ba8",
+    "weakness": {
+      "file": "lib/routes/statics.js",
+      "line": 31
+    },
+    "explanation": "Uncontrolled data used in path expression",
+    "cwes": [
+      "CWE-022",
+      "CWE-023",
+      "CWE-036",
+      "CWE-073",
+      "CWE-099"
+    ],
+    "files": 7,
+    "ageDays": 575
+  },
+  {
+    "cve": "CVE-2017-16030",
+    "repository": "https://github.com/3rd-Eden/useragent.git",
+    "pre": "50be8cbd7e3b9cbfeaab041de726b5438d07672e",
+    "post": "b18cf7c2a13c994ea8d6d0d132feef4eb8193c36",
+    "weakness": {
+      "file": "lib/regexps.js",
+      "line": 887
+    },
+    "explanation": "Polynomial regular expression used on uncontrolled data",
+    "cwes": [
+      "CWE-730",
+      "CWE-400"
+    ],
+    "files": 9,
+    "ageDays": 1515
+  },
+  {
+    "cve": "CVE-2017-16034",
+    "repository": "https://github.com/soyuka/pidusage.git",
+    "pre": "e3660d8a8e5e61afad9b02af67356a1e239d6bde",
+    "post": "b70eca15f7ca7f1b82a15f8a5d4bb48737f5a89d",
+    "weakness": {
+      "file": "lib/stats.js",
+      "line": 103
+    },
+    "explanation": "Unsafe shell command constructed from library input",
+    "cwes": [
+      "CWE-078",
+      "CWE-088"
+    ],
+    "files": 3,
+    "ageDays": 537
+  }
+]

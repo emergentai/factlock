@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Fixed
+
+- **Pull requests compare with the base branch as it is now.** The action used to restore a pull request's own store on every later push, so "new" kept meaning "new since main looked like this when the pull request was opened": a bug merged into main by another pull request showed up as new here. Every pull request run now starts from the base branch's newest store and adds the answers its own earlier runs paid for.
+- **A merge no longer pays twice.** The branch a pull request merges into can't read the pull request's cache, so the push that merged it asked again about every file the pull request had already paid for. Pull request runs now also upload their answers as an artifact (`factlock-store-pr<number>`, kept 14 days), and the push that merges a pull request from this repository imports them. Needs `actions: read` in the workflow's permissions; `factlock init --github` now adds it. Pull requests from forks are never imported.
+
+### Added
+
+- **An HTML report of every open issue**: `factlock report --format html` writes one self-contained page, worst first and grouped by check, with how to fix each, in plain words. The action attaches it to every run as the artifact `factlock-report` and links it from the job summary and the pull request comment (input `html`, default on). It needs no GitHub Code Security, so private repositories on any plan get a view of everything open.
+- **Scanner checks: Semgrep, CodeQL or any SARIF tool, triaged.** A markdown check with `run:` (a command that prints SARIF) or `sarif:` (files an earlier step wrote) runs the scanner every run for free, then asks the model about each alert once: `real` (a confirmed finding), `uncertain` (unconfirmed) or `false-positive` (dismissed, and counted in the report). A verdict is cached against the alert and every file the model read. Alert ids come from the scanner's line-independent fingerprints. `--template semgrep` and `--template codeql` start one. See [docs/scanners.md](docs/scanners.md).
+- **`--template claude-security-review`**: the review prompt and false-positive rules of Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT), adapted to review every whole source file instead of a pull request's diff. See THIRD_PARTY_NOTICES.md.
+- `factlock import <dir>` copies the cached answers of another store into this one. An imported answer is reused only when every input it recorded still matches.
+
 ## [0.2.2] - 2026-12-08
 
 ### Fixed
@@ -72,7 +86,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/emergentai/factlock/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/emergentai/factlock/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/emergentai/factlock/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/emergentai/factlock/compare/v0.1.2...v0.2.0
