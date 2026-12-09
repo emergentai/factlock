@@ -4,11 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
 ### Added
 
 - **Five checks to copy** in [`examples/checks`](examples/checks): personal data in logs, undocumented environment variables, error responses that leak internals, migrations unsafe on a live database, and API routes without tests. The README's new "Pick a check" table lists them with the built-in templates.
 - README: a sample report you can open without a key, an honest comparison with Anthropic's Claude Security plugin, and a "Choosing a backend" section in [docs/ci.md](docs/ci.md) with an example for each backend.
-
 - **A precision benchmark** ([BENCHMARKS.md](BENCHMARKS.md#precision-on-the-owasp-benchmark)): on 435 labelled OWASP Benchmark tests, 87% of the default `security` check's flags were really vulnerable, at about $0.04 per real finding.
 
 ### Security
@@ -97,7 +98,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/emergentai/factlock/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/emergentai/factlock/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/emergentai/factlock/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/emergentai/factlock/compare/v0.2.0...v0.2.1
