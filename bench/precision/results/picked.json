@@ -1,0 +1,2612 @@
+[
+ {
+  "test": "BenchmarkTest00009",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00011",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00016",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00021",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00022",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00034",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00037",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00040",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00044",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00046",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00051",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00056",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00075",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00077",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00087",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00088",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00090",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00092",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00116",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00117",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00118",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00124",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00126",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00132",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00158",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00165",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00166",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00168",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00170",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00173",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00174",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00190",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00201",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00207",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00209",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00219",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00227",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00233",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00241",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00250",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00252",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00253",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00268",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00270",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00271",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00275",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00277",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00282",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00284",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00294",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00303",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00304",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00311",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00312",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00321",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00325",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00339",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00344",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00345",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00353",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00367",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00375",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00383",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00388",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00396",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00401",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00405",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00406",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00411",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00426",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00429",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00431",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00442",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00445",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00462",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00479",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00484",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00489",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00508",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00515",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00520",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00529",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00530",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00531",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00547",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00559",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00574",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00586",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00602",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00607",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00615",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00622",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00630",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00635",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00638",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00650",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00655",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00668",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00669",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00683",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00691",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00694",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00695",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00697",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00700",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00701",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00717",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00736",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00742",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00753",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00755",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00756",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00767",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00779",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00784",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00788",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00791",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00792",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00797",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00805",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00817",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00821",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00826",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00830",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00841",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00852",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00859",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00860",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00867",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest00878",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00881",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00885",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest00909",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00911",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00913",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00915",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00918",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest00923",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest00936",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest00941",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest00942",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00943",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00946",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest00947",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00948",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest00962",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00965",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest00968",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest00977",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest00990",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01013",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01014",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01019",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01020",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01023",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01024",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01025",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01038",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01040",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01041",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01051",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01061",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01062",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01064",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01067",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01068",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01069",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01107",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01108",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01111",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01114",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01115",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01134",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01144",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01145",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01153",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01168",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01181",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01187",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01190",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01191",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01192",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01196",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01205",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01207",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01223",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01224",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01225",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01228",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01233",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01241",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01242",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01244",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01254",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01256",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01258",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01260",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01277",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01281",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01282",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01299",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01300",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01304",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01309",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01313",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01316",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01322",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01324",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01326",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01327",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01329",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01341",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01351",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01359",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01374",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01375",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01376",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01397",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01402",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01405",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01407",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01408",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01412",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01415",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01425",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01436",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01443",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01454",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01456",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01463",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01478",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01479",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01488",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01490",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01491",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01501",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01504",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01521",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01522",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01523",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01524",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01543",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01549",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01551",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01561",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01562",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01563",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01564",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01566",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01567",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01568",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01571",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01576",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01577",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01578",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01582",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01601",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01605",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01606",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01614",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01617",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01632",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01633",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01637",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01640",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01644",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01650",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01654",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01683",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01694",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01703",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01709",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01710",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01724",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01734",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01735",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01736",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01739",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01743",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01746",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01749",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01756",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01763",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01787",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01789",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01791",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01794",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01799",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01805",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01809",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01812",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01815",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01821",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01832",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01834",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01840",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01841",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01852",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest01861",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01862",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01863",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01873",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01882",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01892",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01893",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01894",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01902",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01903",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01909",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest01913",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest01921",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01925",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest01932",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01934",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01935",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest01957",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01959",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest01964",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01969",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest01974",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest01976",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01978",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest01983",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01991",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest01992",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest01997",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02005",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02016",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02025",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02032",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02036",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02037",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02040",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02042",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02050",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02055",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02064",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02066",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02067",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02077",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02085",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02087",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02089",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02100",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest02101",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02104",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02106",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02107",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02114",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02116",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02142",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02143",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02149",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02151",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02154",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02168",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02179",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02189",
+  "category": "xpathi",
+  "vulnerable": true,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest02190",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02197",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02201",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02204",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02209",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02232",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02241",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02246",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02247",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02258",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02261",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02262",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02279",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02291",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02293",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02299",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02305",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02313",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02317",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02339",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02361",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02363",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02370",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest02371",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02376",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02383",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02389",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02390",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02396",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02428",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02447",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02453",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02454",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02457",
+  "category": "xpathi",
+  "vulnerable": false,
+  "cwe": 643
+ },
+ {
+  "test": "BenchmarkTest02472",
+  "category": "ldapi",
+  "vulnerable": true,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02486",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02499",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02503",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02507",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02509",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02512",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02513",
+  "category": "cmdi",
+  "vulnerable": false,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02515",
+  "category": "cmdi",
+  "vulnerable": true,
+  "cwe": 78
+ },
+ {
+  "test": "BenchmarkTest02519",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02539",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02550",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02551",
+  "category": "crypto",
+  "vulnerable": false,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02554",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02555",
+  "category": "pathtraver",
+  "vulnerable": true,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02571",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02572",
+  "category": "ldapi",
+  "vulnerable": false,
+  "cwe": 90
+ },
+ {
+  "test": "BenchmarkTest02581",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02604",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02607",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02608",
+  "category": "xss",
+  "vulnerable": true,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02616",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02624",
+  "category": "trustbound",
+  "vulnerable": true,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02633",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02639",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02640",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02645",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02650",
+  "category": "sqli",
+  "vulnerable": true,
+  "cwe": 89
+ },
+ {
+  "test": "BenchmarkTest02658",
+  "category": "crypto",
+  "vulnerable": true,
+  "cwe": 327
+ },
+ {
+  "test": "BenchmarkTest02666",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02668",
+  "category": "pathtraver",
+  "vulnerable": false,
+  "cwe": 22
+ },
+ {
+  "test": "BenchmarkTest02672",
+  "category": "hash",
+  "vulnerable": false,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02674",
+  "category": "hash",
+  "vulnerable": true,
+  "cwe": 328
+ },
+ {
+  "test": "BenchmarkTest02680",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02686",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02687",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02694",
+  "category": "xss",
+  "vulnerable": false,
+  "cwe": 79
+ },
+ {
+  "test": "BenchmarkTest02700",
+  "category": "weakrand",
+  "vulnerable": true,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02710",
+  "category": "securecookie",
+  "vulnerable": true,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02711",
+  "category": "securecookie",
+  "vulnerable": false,
+  "cwe": 614
+ },
+ {
+  "test": "BenchmarkTest02721",
+  "category": "weakrand",
+  "vulnerable": false,
+  "cwe": 330
+ },
+ {
+  "test": "BenchmarkTest02723",
+  "category": "trustbound",
+  "vulnerable": false,
+  "cwe": 501
+ },
+ {
+  "test": "BenchmarkTest02734",
+  "category": "sqli",
+  "vulnerable": false,
+  "cwe": 89
+ }
+]
