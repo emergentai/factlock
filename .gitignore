@@ -4,3 +4,4 @@ coverage/
 .factlock/
 *.log
 .DS_Store
+docs/launch/
