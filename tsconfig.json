@@ -15,5 +15,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "examples", "bench"]
+  "include": ["src", "test", "examples", "bench"],
+  "exclude": ["bench/*/data", "**/.factlock"]
 }

@@ -107,6 +107,41 @@ Do not report:
 - Test-only code.
 `,
   },
+  semgrep: {
+    file: 'semgrep.md',
+    about: 'Semgrep alerts, each triaged once by the model: real, false positive or uncertain (needs semgrep)',
+    body: `---
+description: Semgrep alerts that are real problems
+# Runs Semgrep (install it with \`pipx install semgrep\`), then asks the model about each alert
+# once. A verdict is reused until the alert's file, or anything the model read, changes.
+run: semgrep scan --config p/default --sarif --quiet --metrics=off
+exclude: ${list(NOT_CODE)}
+severity: medium
+tools: read
+max-usd: 0.4
+---
+Dismiss alerts in code that only runs in tests, fixtures, examples or build scripts, unless
+untrusted input can reach it.
+`,
+  },
+  codeql: {
+    file: 'codeql.md',
+    about: 'CodeQL alerts, each triaged once by the model (reads the SARIF github/codeql-action wrote)',
+    body: `---
+description: CodeQL alerts that are real problems
+# Reads the SARIF that github/codeql-action/analyze wrote earlier in the job: give that step
+# \`output: codeql-results\`. Then asks the model about each alert once, and reuses the verdict
+# until the alert's file, or anything the model read, changes.
+sarif: codeql-results/*.sarif
+exclude: ${list(NOT_CODE)}
+severity: medium
+tools: read
+max-usd: 0.4
+---
+Dismiss alerts in code that only runs in tests, fixtures, examples or build scripts, unless
+untrusted input can reach it.
+`,
+  },
   docs: {
     file: 'doc-drift.md',
     about: 'documentation drift: docs that no longer match the code',
@@ -205,6 +240,7 @@ other file the model read to judge it, changes.
 | \`tools\` | \`read\`: the model may open other files (they become dependencies). \`none\`: it sees only the file |
 | \`max-usd\` | Spend cap per file |
 | \`pattern\` | A regex instead of a rule: a free code check, no LLM |
+| \`run\` / \`sarif\` | A scanner instead of a rule: a command that prints SARIF, or SARIF files to read. The model triages each alert once |
 | \`redact\` | With \`pattern\`: hide the match in messages (for secrets) |
 
 Run \`npx factlock run\`. Run \`npx factlock eject <id>\` to turn a check into TypeScript you can

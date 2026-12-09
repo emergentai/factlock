@@ -133,7 +133,9 @@ export function renderReport(
         L.push(`- \`${f.id}\`${f.supersededBy ? ` → superseded by \`${f.supersededBy}\`` : ''}`);
       L.push('');
     }
-    const ms = data.measurements.filter((m) => m.check === c.check);
+    const scanner = scannerTotals(data.measurements, c.check);
+    if (scanner) L.push(scanner, '');
+    const ms = data.measurements.filter((m) => m.check === c.check && !m.metric.startsWith('scanner.'));
     if (ms.length) {
       L.push('| Target | Metric | Value | Window |', '|---|---|---:|---|');
       for (const m of ms)
@@ -145,6 +147,24 @@ export function renderReport(
     'Run `factlock explain \'<finding>\'` for the evidence behind a finding.',
   );
   return L.join('\n');
+}
+
+/**
+ * One line for a scanner check: what the scanner reported and what triage made of it, e.g.
+ * "Semgrep OSS: 12 alerts, 9 dismissed as false positives, 2 real, 1 uncertain."
+ */
+export function scannerTotals(ms: ReportData['measurements'], check: string): string | null {
+  const mine = ms.filter((m) => m.check === check && m.metric.startsWith('scanner.'));
+  if (!mine.length) return null;
+  const sum = (k: string) => mine.filter((m) => m.metric === `scanner.${k}`).reduce((a, m) => a + m.value, 0);
+  const parts = [
+    `${sum('alerts')} alerts`,
+    `${sum('dismissed')} dismissed as false positives`,
+    `${sum('real')} real`,
+    sum('uncertain') ? `${sum('uncertain')} uncertain` : '',
+    sum('untriaged') ? `${sum('untriaged')} not triaged` : '',
+  ].filter(Boolean);
+  return `${mine[0]!.source}: ${parts.join(', ')}.`;
 }
 
 // ---------------------------------------------------------------- explain

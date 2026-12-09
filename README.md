@@ -14,7 +14,7 @@
 [![Node](https://img.shields.io/node/v/factlock.svg)](https://github.com/emergentai/factlock/blob/main/package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/emergentai/factlock/blob/main/LICENSE)
 
-[Quick start](#quick-start) · [Use cases](#three-things-to-run-on-every-commit) · [GitHub](#on-github) · [Checks](#write-a-check) · [Benchmarks](#benchmarks) · [Docs](https://github.com/emergentai/factlock/blob/main/docs/README.md)
+[Quick start](#quick-start) · [Use cases](#four-things-to-run-on-every-commit) · [GitHub](#on-github) · [Checks](#write-a-check) · [Benchmarks](#benchmarks) · [Docs](https://github.com/emergentai/factlock/blob/main/docs/README.md)
 
 </div>
 
@@ -68,13 +68,15 @@ Run it again and nothing is asked. Edit one file and only that file is asked aga
 
 In Claude Code, `/plugin install factlock --marketplace emergentai/factlock` adds `/factlock:audit` and `/factlock:new-check`, and teaches Claude to write and triage checks.
 
-## Three things to run on every commit
+## Four things to run on every commit
 
 **1. A whole-repo security sweep.** `factlock/security.md` reviews every source file for exploitable bugs. The first run reviews everything; after that a commit costs one call per file it changed. This is the [jq benchmark](#benchmarks): five of jq's own security fixes in the replay window fixed problems factlock had already reported.
 
 Already use Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review)? It reviews a pull request's diff, so a bug in code nobody touches is never looked at. `npx factlock init --template claude-security-review` adapts its review prompt and false-positive rules to review every whole source file, with each answer cached until the file, or anything the model read to judge it, changes.
 
 **2. An audit of every API operation.** Authentication, authorization on the specific resource, input validation, pagination and rate limits, for every route or resolver. `npx factlock init --template api` starts from one markdown check; [`examples/api-audit`](examples/api-audit/factlock.config.ts) makes every operation (`DELETE /projects/:id`) its own target with its own history, and re-judges it when its handler or any middleware it relies on changes. factlock was extracted from a tool that does this for a large GraphQL API.
+
+**4. Semgrep or CodeQL alerts, triaged.** Static analyzers are free and noisy. `npx factlock init --template semgrep` (or `codeql`) runs the scanner and asks the model about each alert once: real, false positive, or uncertain, with the lines that prove it. The verdict is kept until the alert's code changes, so a warm run triages nothing, and the alerts that remain are the ones worth reading. Any SARIF tool works: see [Scanner checks](docs/scanners.md).
 
 **3. Docs that drift from the code.** `factlock/doc-drift.md` checks each page's commands, flags, defaults, paths and examples against the code. The model opens the files a page describes, and those files become part of the answer's key, so a page is re-checked when the page changes **or when the code it describes changes**, and never otherwise. No other tool targets this.
 
@@ -183,6 +185,7 @@ What a single repository's CI can't do is a shared, org-wide layer: one result s
 | | |
 |---|---|
 | [Markdown checks](docs/markdown-checks.md) | The format, what is cached, and writing rules that work. |
+| [Scanner checks](docs/scanners.md) | Triage Semgrep, CodeQL or any SARIF tool: each alert asked about once. |
 | [Running in CI](docs/ci.md) | The GitHub Action, any other CI, and adopting on an existing codebase. |
 | [Backends](docs/backends.md) | Claude Code, the Claude API, OpenAI-compatible APIs, and the budget. |
 | [Writing checks](docs/writing-checks.md) | TypeScript checks: extractors, dependencies, stages, findings, tests. |

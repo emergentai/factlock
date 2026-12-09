@@ -11,6 +11,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **Scanner checks: Semgrep, CodeQL or any SARIF tool, triaged.** A markdown check with `run:` (a command that prints SARIF) or `sarif:` (files an earlier step wrote) runs the scanner every run for free, then asks the model about each alert once: `real` (a confirmed finding), `uncertain` (unconfirmed) or `false-positive` (dismissed, and counted in the report). A verdict is cached against the alert and every file the model read. Alert ids come from the scanner's line-independent fingerprints. `--template semgrep` and `--template codeql` start one. See [docs/scanners.md](docs/scanners.md).
 - **`--template claude-security-review`**: the review prompt and false-positive rules of Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT), adapted to review every whole source file instead of a pull request's diff. See THIRD_PARTY_NOTICES.md.
 - `factlock import <dir>` copies the cached answers of another store into this one. An imported answer is reused only when every input it recorded still matches.
 

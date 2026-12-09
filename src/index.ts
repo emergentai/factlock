@@ -51,6 +51,8 @@ export {
   MARKDOWN_DIR,
 } from './markdown.ts';
 export type { MarkdownAnswer, MarkdownCheckDef, MarkdownFact } from './markdown.ts';
+export { parseSarif, scannerCheck, triagePrompt, TRIAGE_SCHEMA } from './scanner.ts';
+export type { Alert, ScanFact, ScannerCheckDef, Triage, Verdict } from './scanner.ts';
 export { listFiles, globToRegExp, matchesGlobs, isTextFile } from './files.ts';
 export type { ReportData, CheckSummary } from './report.ts';
 export { askLLM, askClaude, runWorker, runClaude, safeName } from './llm/ask.ts';
