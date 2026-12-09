@@ -6,9 +6,9 @@ factlock does not make an LLM check smarter: how well a check finds problems dep
 - a rerun on the same inputs is free and gives the same answer;
 - every finding keeps its history, so you can see when it appeared and when it was fixed.
 
-This page tests those claims by replaying a real project's history, the way CI would have run.
+This page tests those claims by replaying a real project's history, the way CI would have run. Two more benchmarks test the starter checks factlock ships for security: [Anthropic's security review on 15 real CVEs](#anthropics-security-review-on-15-real-cves) and [Semgrep alerts, triaged](#semgrep-alerts-triaged). How well those find problems is the prompt's and the model's doing, not factlock's, but you should know before you run them.
 
-Everything here can be reproduced from [`bench/replay`](bench/replay/). The raw outputs are committed in [`bench/replay/results`](bench/replay/results/), one folder per project.
+Everything here can be reproduced from [`bench/`](bench/). The raw outputs are committed next to each script, in `bench/*/results`.
 
 | Project | Language | Files reviewed | Status |
 |---|---|---:|---|
@@ -75,6 +75,41 @@ The "lines sent" prediction matched the measured cost saving to the point on bot
 
 The replays cost $3.35 (Express) and $4.47 (Fastify), cold runs included. Per-commit data is in `results/<project>/replay.json` and `log.txt`.
 
+## Anthropic's security review on 15 real CVEs
+
+**Setup.** [`bench/cve`](bench/cve/) takes CVEs from the [OpenSSF CVE Benchmark](https://github.com/ossf-cve-benchmark/ossf-cve-benchmark), a set of real JavaScript vulnerabilities, each with the commit before its fix, the fix, and the vulnerable line. It picks the first 15 in the benchmark's order whose project has at most 25 source files (so a whole review stays cheap), then runs `--template claude-security-review` (Claude Sonnet 5.5) on the code just before the fix, and again on the fix with the same store, the way CI would. A CVE counts as **found** when a finding cites a line within 10 lines of the vulnerable one. It also runs Semgrep (`p/javascript` and `p/nodejs`) with triage on the same code.
+
+| | Result |
+|---|---|
+| CVEs found, of the 9 the review's rules cover | **8** (89%) |
+| CVEs found, of all 15 | 9 |
+| Found CVEs whose finding went away after the fix | 7 of 9 |
+| Vulnerable lines more than a year old when fixed | 9 of 15 |
+| Cost: first full review / after the fix commit | $3.27 (140 calls) / $1.19 (37 calls) |
+| Semgrep: alerts at any of the 15 CVEs | 0 (2 alerts in all, both dismissed by triage) |
+
+- **What it missed.** Six of the 15 are denial of service (ReDoS, resource exhaustion, a crash). Anthropic's rules tell the review to skip those, so it did; it still reported one of them. The one in-scope miss is CVE-2017-1001004, a code injection.
+- **Line age.** A reviewer that reads only pull request diffs never looks at a line written before it was adopted. Nine of these 15 bugs sat in their code for more than a year, 4 of them more than 2 years. That is the case for reviewing whole files, and the reason the review needs a cache to be affordable.
+- **Two findings stayed after the fix** (CVE-2017-16003, CVE-2017-16029): the fix narrowed the problem without removing what the model objected to. They are not necessarily wrong.
+
+**Limits.** These are old CVEs (2016–2017), and the model may have seen them: one finding even names its CVE number. 15 is a small sample, limited to small packages, and "within 10 lines" is a loose match; we read every hit, and each describes the actual vulnerability. The review also reported other findings in these projects that we have not graded, so this measures recall, not precision. Per-CVE results, with every finding, are in [`bench/cve/results`](bench/cve/results/). The run cost $4.46.
+
+## Semgrep alerts, triaged
+
+**Setup.** [`bench/triage`](bench/triage/) runs `--template semgrep` (Semgrep `p/default`, each alert judged by Claude Sonnet 5.5) on a project at one commit, then again at a later commit with the same store.
+
+| Project | Alerts | Real | Dismissed | Cost | Later commit | Asked again | Cost |
+|---|---:|---:|---:|---:|---|---:|---:|
+| [Express](https://github.com/expressjs/express) | 45 | 2 | 43 | $0.53 | 30 commits later | 2 of 45 | $0.02 |
+| [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | 68 | 27 | 41 | $1.99 | 83 commits later | 9 of 66 | $0.67 |
+
+- **Express**: 43 of the 45 alerts are in `examples/`, demo apps with placeholder secrets and default cookie settings; triage dismissed all of them, most with a second reason (for example, `escapeHtml()` already wraps the input, or the library's default is the safe one). The 2 kept are a missing Dependabot cooldown, which is real but minor.
+- **Juice Shop** is deliberately insecure, so it has real bugs to find. Triage kept its SQL injections in login and search, the `eval` of a username, the open redirect, the hard-coded JWT and HMAC keys, and, more debatably, infrastructure hygiene such as unpinned actions and unencrypted log groups. It dismissed alerts in its code-fix challenge snippets (never run), path checks that do block traversal, and an `eval` of server-generated numbers.
+- **Where triage leans on context.** A few Juice Shop dismissals rest on "this is a training app, the hole is intentional", which is true there and would be wrong in yours. Triage follows the check's body, so say what counts in your repository.
+- **The cache.** At the later commit, only alerts whose code changed were judged again; the rest kept their verdicts at no cost.
+
+**Limits.** Two projects. We read every verdict, not a labeled set, so these are not precision and recall numbers. Every verdict and its reason are in [`bench/triage/results`](bench/triage/results/).
+
 ## Stability
 
 [`analyze.mjs`](bench/replay/analyze.mjs) also counts, at every step, the findings that appeared or disappeared, split by whether the commit changed the finding's file. Across all 117 replayed commits of the three projects, **every one of the 347 finding changes was on a file the commit changed; 0 were on an unchanged file.** That is by construction: an unchanged file's answer is reused byte for byte. What a model says when it re-reviews a changed file is not stable, and factlock does not claim it is; it confines that churn to the files a change touched.
@@ -87,6 +122,13 @@ cd bench/replay
 
 node plan.mjs fastify                                # free: predict calls and lines from git history
 node replay.mjs fastify 40 && node analyze.mjs fastify   # paid: run the review at every commit
+```
+
+```bash
+cd bench/cve
+node cve.mjs select 15 && node cve.mjs run && node cve.mjs report      # paid, about $4.50
+cd ../triage
+node triage.mjs expressjs/express <older> <newer> && node triage.mjs report   # paid; needs semgrep
 ```
 
 The project is `jq`, `express` or `fastify` ([`projects.mjs`](bench/replay/projects.mjs) pins the commit each replay ends at, so windows match the ones reported here). Results go to `results/<project>/`, and each project keeps its own cache in `.factlock/<project>/`.
