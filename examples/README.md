@@ -34,7 +34,7 @@ node ../../dist/cli.js run --dry-run
 node ../../dist/cli.js run --budget-usd 1
 ```
 
-Each example has its own `.gitignore` for `.factlock/`, so nothing you run here ends up in the repository.
+Each runnable example has its own `.gitignore` for `.factlock/`, so nothing you run here ends up in the repository. (`checks` is files to copy, not a project to run.)
 
 ## Contributing an example
 
