@@ -80,7 +80,7 @@ Already use Anthropic's [claude-code-security-review](https://github.com/anthrop
 
 **3. Docs that drift from the code.** `factlock/doc-drift.md` checks each page's commands, flags, defaults, paths and examples against the code. The model opens the files a page describes, and those files become part of the answer's key, so a page is re-checked when the page changes **or when the code it describes changes**, and never otherwise. No other tool targets this.
 
-Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) has them all, and `npx factlock init --template security,claude-security-review,api,docs,secrets,todo` picks.
+Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) has them all, and `npx factlock init --template security,claude-security-review,semgrep,codeql,api,docs,secrets,todo` picks.
 
 ## On GitHub
 
@@ -172,7 +172,7 @@ What this does not show: factlock doesn't make a review smarter. Recall depends 
 ## When not to use it
 
 - **For a rule a linter can decide.** ESLint, Semgrep or your compiler will run it faster. (A `pattern` check is fine for a regex.)
-- **As your PR reviewer.** It ships five starter checks, not a reviewer. Use it next to one.
+- **As your PR reviewer.** It ships eight starter checks, not a reviewer. Use it next to one.
 - **If you need exploit validation.** Unconfirmed means the evidence didn't hold up; confirmed means the cited lines exist and were read, not that the bug is exploitable.
 
 ## Open source, and what comes next

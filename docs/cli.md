@@ -10,7 +10,7 @@ npx factlock <command> [options]
 
 | Command | What it does |
 |---|---|
-| `factlock init` | Write starter [markdown checks](markdown-checks.md) to `factlock/` and add `.factlock/` to `.gitignore`. `--template a,b` picks them (`security`, `claude-security-review`, `docs`, `api`, `secrets`, `todo`; default `security,docs,secrets`), `--github` also writes `.github/workflows/factlock.yml`, and `--typescript` writes a TypeScript config with a sample check instead (`factlock.config.ts` in a `"type": "module"` package, else `factlock.config.mts`). |
+| `factlock init` | Write starter [markdown checks](markdown-checks.md) to `factlock/` and add `.factlock/` to `.gitignore`. `--template a,b` picks them (`security`, `claude-security-review`, `semgrep`, `codeql`, `docs`, `api`, `secrets`, `todo`; default `security,docs,secrets`), `--github` also writes `.github/workflows/factlock.yml`, and `--typescript` writes a TypeScript config with a sample check instead (`factlock.config.ts` in a `"type": "module"` package, else `factlock.config.mts`). |
 | `factlock run` | Re-run whatever changed, evaluate every check, record the run and print the report. |
 | `factlock report [run]` | Print a recorded run in any `--format`. Defaults to the latest. |
 | `factlock checks` | List every check with the number of targets it covers, whether it uses an LLM, and where it is defined. |

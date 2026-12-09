@@ -9,7 +9,7 @@ factlock/
   no-secrets.md
 ```
 
-`npx factlock init` writes three starters. `npx factlock init --template security,docs,api,secrets,todo` picks them.
+`npx factlock init` writes three starters. `npx factlock init --template security,claude-security-review,semgrep,codeql,docs,api,secrets,todo` picks them.
 
 ## The format
 
