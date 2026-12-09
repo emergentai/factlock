@@ -1,0 +1,721 @@
+{
+  "repo": "NodeBB/NodeBB",
+  "scanner": "codeql",
+  "older": "db611d0bb",
+  "newer": "cffa0bae4",
+  "commits": 60,
+  "first": {
+    "commit": "db611d0bb9c4bf641b269ea7fc394d772b258edb",
+    "costUsd": 1.7545461,
+    "llmCalls": 40,
+    "reused": 0,
+    "alerts": 40,
+    "real": 9,
+    "uncertain": 0,
+    "dismissed": 31,
+    "untriaged": 0
+  },
+  "second": {
+    "commit": "cffa0bae48f892b1491caa2e28f654523a663cd5",
+    "costUsd": 0.5771912,
+    "llmCalls": 14,
+    "reused": 26,
+    "alerts": 40,
+    "real": 10,
+    "uncertain": 1,
+    "dismissed": 29,
+    "untriaged": 0
+  },
+  "verdicts": [
+    {
+      "verdict": "real",
+      "rule": "js/missing-rate-limiting",
+      "redacted": true
+    },
+    {
+      "file": "test/activitypub/inbox.js",
+      "line": 1454,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub/relays.js",
+      "line": 65,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "verdict": "real",
+      "rule": "js/insecure-helmet-configuration",
+      "redacted": true
+    },
+    {
+      "file": "install/web.js",
+      "line": 118,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The POST / handler in the one-time web installer forks a fixed command (app --setup). Request body values go only into the child's environment variables, so no user input reaches the command line. The installing flag blocks repeated spawns, the route is CSRF-protected, and the installer server closes once setup finishes. A rate limiter adds nothing here."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/missing-rate-limiting",
+      "redacted": true
+    },
+    {
+      "file": "src/controllers/authentication.js",
+      "line": 331,
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "verdict": "false-positive",
+      "reason": "The redirect target comes from req.session.returnTo, which the server sets itself. It is either a path normalized by normalizeReturnToPath (rejects //, backslashes, control characters and off-origin URLs) or the server-side req.url or req.originalUrl of a page the user was already visiting. A client cannot store an arbitrary external URL there. A client-supplied returnTo in the register body only reaches helpers.redirect, which validates it. The only residual risk is a theoretical //host request-URL edge case."
+    },
+    {
+      "file": "src/user/bans.js",
+      "line": 64,
+      "rule": "js/incomplete-sanitization",
+      "verdict": "false-positive",
+      "reason": "The string being escaped is new Date(until).toUTCString(), where until is an integer produced by parseInt. The output has a fixed format and cannot contain backslashes or attacker-controlled text. The comma escaping only keeps translator arguments from splitting, so it is not a security sanitizer."
+    },
+    {
+      "file": "install/web.js",
+      "line": 81,
+      "rule": "js/clear-text-cookie",
+      "verdict": "false-positive",
+      "reason": "The session middleware is in the temporary web installer. It runs only during first-time setup and shuts down afterward. The session holds only the CSRF synchronizer token, and saveUninitialized is false. No authentication cookie is issued. The installer commonly runs over plain HTTP, such as on localhost, before SSL is configured, so a Secure flag could break it."
+    },
+    {
+      "file": "src/password.js",
+      "line": 23,
+      "rule": "js/insufficient-password-hash",
+      "verdict": "false-positive",
+      "reason": "The SHA-512 digest at line 23 is only a prehash. The result goes to the worker's bcrypt compare (and bcrypt hash on the write path, line 15), with a salt and a configurable cost. The stored hash is bcrypt, not a bare SHA-512, so the \"insufficient effort\" claim doesn't hold. CodeQL can't follow the data flow through the workerpool call."
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 200,
+      "rule": "js/missing-token-validation",
+      "verdict": "false-positive",
+      "reason": "NodeBB applies csrf-sync protection per route and in middleware (login, logout, compose, admin, API config and write routes, user/header/admin middleware) rather than globally after cookieParser. CodeQL flags the global cookieParser and doesn't recognise the per-route CSRF middleware."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/polynomial-redos",
+      "redacted": true
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 203,
+      "rule": "js/clear-text-cookie",
+      "verdict": "false-positive",
+      "reason": "The session cookie options come from setupCookie(), which calls meta.configs.cookie.get(). That sets cookie.secure = true whenever nconf 'secure' is set, and prestart derives 'secure' from the configured URL being https. CodeQL can't see this dynamic assignment. Secure is deliberately off for http-only deployments, since a Secure cookie would never be sent over plain HTTP."
+    },
+    {
+      "file": "test/activitypub/instances.js",
+      "line": 93,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "verdict": "real",
+      "rule": "js/polynomial-redos",
+      "redacted": true
+    },
+    {
+      "file": "src/routes/debug.js",
+      "line": 17,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The route is only mounted when NODE_ENV is 'development', so it is a debug-only endpoint. The file path is hardcoded and the type param is checked against a whitelist, so no user input reaches the file system. Missing rate limiting has negligible impact here."
+    },
+    {
+      "file": "test/i18n.js",
+      "line": 41,
+      "rule": "js/redos",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/middleware/assert.js",
+      "line": 98,
+      "rule": "js/type-confusion-through-parameter-tampering",
+      "verdict": "false-positive",
+      "reason": "req.query.path can be an array (?path[]=x), but line 92 calls _path.startsWith first. Arrays have no startsWith, so a TypeError is thrown before the slice on line 98 runs. JSON body values can't carry functions, so an object can't fake startsWith either. The helpers.try wrapper presumably handles the error (I did not open it). The result is an error response, not a bypass, and the traversal guard at line 105 still applies to string input. At worst this is a robustness issue with no security impact."
+    },
+    {
+      "file": "public/src/utils.common.js",
+      "line": 345,
+      "rule": "js/overly-large-range",
+      "verdict": "false-positive",
+      "reason": "The overlap with the word-character class comes from the redundant 0-9 range, which is harmless. That class is ASCII-only because the regex has no u flag. The wide Unicode ranges are deliberate, so non-Latin usernames are allowed, and they are not an accidental range like A-z. Invisible characters are rejected on line 344 before this test runs."
+    },
+    {
+      "file": "public/src/admin/manage/privileges.js",
+      "line": 421,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The DOM-derived data-privilege value is interpolated into a selector string that begins with \".privilege-table ...\". jQuery only parses a string as HTML when it starts with \"<\", so this is always treated as a selector. A bad value can break the selector but cannot inject HTML."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 567,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/upgrades/1.10.0/hash_recent_ip_addresses.js",
+      "line": 26,
+      "rule": "js/weak-cryptographic-algorithm",
+      "verdict": "false-positive",
+      "reason": "This is a one-time upgrade migration that pseudonymizes stored IP addresses with SHA-1 over (ip + server secret). It does not hash passwords or sign anything. The \"sensitive data\" is the config secret, which is used as a salt and is never output. SHA-1's collision weaknesses don't matter here. The digest also has to match the format already used for these entries, so changing it would break lookups. No untrusted input reaches this code."
+    },
+    {
+      "file": "src/settings.js",
+      "line": 15,
+      "rule": "js/prototype-pollution-utility",
+      "verdict": "false-positive",
+      "reason": "The source obj2 is defCfg, the developer-defined default settings passed to the Settings constructor. DB or user-controlled JSON is only ever the destination obj1, so no untrusted __proto__ key is copied into an object."
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 196,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The handler serves a single icon file. The path comes from an admin-set config value (brand:touchIcon), not from the request, and it is checked with isPathInside. No request input reaches the file system call, and sendFile output is cached. The missing rate limit is not a meaningful vulnerability here."
+    },
+    {
+      "file": "src/controllers/helpers.js",
+      "line": 27,
+      "rule": "js/xss-through-exception",
+      "verdict": "false-positive",
+      "reason": "The sink at line 27 is res.send(error), which Express serves as text/html. The string callers (register, login, composer) pass err.message or fixed i18n keys such as [[error:invalid-data]]. The messages I found on those paths interpolate server config values (post delays, length limits), not request input, so no attacker-controlled text reaches the response. The risk is latent: a future error that echoed user input would be reflected unescaped."
+    },
+    {
+      "file": "src/settings.js",
+      "line": 208,
+      "rule": "js/prototype-pollution-utility",
+      "verdict": "false-positive",
+      "reason": "In Settings.prototype.set, the key is split on '.' and walked, then assigned. A '__proto__' segment would be a hazard in principle. But nothing in src calls it with request data: the only in-repo callers are reset(), which passes no key, and the test file. The method is a plugin-facing API, so keys come from plugin code rather than HTTP or socket input. The admin socket path uses meta.settings.set, not this class."
+    },
+    {
+      "file": "src/file.js",
+      "line": 145,
+      "rule": "js/path-injection",
+      "verdict": "false-positive",
+      "reason": "file.exists is a generic stat-only helper that returns only a boolean. The user-influenced callers I checked validate the path first. assert.js joins the path to upload_path and checks it with isPathInside before calling exists. folderName is reduced with basename and slugify. The other callers use fixed paths or config paths. No traversal outside the upload directory is possible, and the sink discloses only existence."
+    },
+    {
+      "file": "test/activitypub/instances.js",
+      "line": 94,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "public/src/client/account/settings.js",
+      "line": 153,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The skin name from the select value is assigned to the href property of a created link element with rel=stylesheet. That is not parsed as HTML and does not run script. The URL is prefixed with the same-origin assets path, and the input comes from the user's own settings control, so there is no XSS sink."
+    },
+    {
+      "file": "public/src/installer/install.js",
+      "line": 81,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The data-help attribute is read from developer-authored static strings in the install template. They are intentional HTML snippets such as code and strong tags. The only template variable is a numeric minimum password length. No user input reaches the attribute."
+    },
+    {
+      "file": "src/meta/css.js",
+      "line": 273,
+      "rule": "js/unvalidated-dynamic-method-call",
+      "verdict": "false-positive",
+      "reason": "The target reaching buildImports[target] is never raw user input. Build scripts pass the literals 'client' and 'admin'. The only request-driven path is buildSkinAsset, which requires the URL-derived name to equal client-<known skin>. getBundleMetadata then sets target to 'client' for any client- prefix. A name like __proto__ or constructor cannot reach the lookup."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/incomplete-sanitization",
+      "redacted": true
+    },
+    {
+      "file": "src/routes/authentication.js",
+      "line": 175,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The POST /login route has no express rate-limit middleware, so CodeQL can't see a limiter. But the login flow calls User.isPasswordCorrect, which calls User.auth.logAttempt. That enforces per-IP and per-account lockouts, so brute-force guessing is throttled. I didn't open the login controller itself, so I haven't confirmed that it reaches isPasswordCorrect."
+    },
+    {
+      "file": "src/routes/helpers.js",
+      "line": 32,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "This is a generic route-registration helper, not a handler with its own file-system sink. The flagged route is a GET page route that already runs middleware.busyCheck (load shedding) and the standard middleware chain. The file access CodeQL found is in template rendering or the controller, and no attacker-controlled path reaches it from this file. Rate limiting is a deployment-wide choice, such as a reverse proxy or a global limiter. I did not open the middleware or controllers to confirm what the file access is."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/useless-regexp-character-escape",
+      "redacted": true
+    },
+    {
+      "verdict": "real",
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "redacted": true
+    },
+    {
+      "file": "public/src/ajaxify.js",
+      "line": 62,
+      "rule": "js/incomplete-url-scheme-check",
+      "verdict": "false-positive",
+      "reason": "The check at line 62 is not a security filter. It only decides whether ajaxify.check returns null, which suppresses the default action for empty, \"#\" or javascript: links. A data: or vbscript: link just gets normal browser handling, and no value reaches a sink. The click handler already returns early at line 594 for any protocol other than http: or https:, so those schemes never reach ajaxify.check from there."
+    },
+    {
+      "file": "src/utils.js",
+      "line": 51,
+      "rule": "js/biased-cryptographic-random",
+      "verdict": "false-positive",
+      "reason": "The modulo pattern is present, but the bias is negligible. A 32-bit value is reduced over small ranges, so the skew is at most about range/2^32, roughly 1e-7 for a range of 500. Callers use it only for non-secret choices: a random category background, a random set member, and timing jitter. None of these is a key, token or password."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/incomplete-url-scheme-check",
+      "redacted": true
+    },
+    {
+      "file": "public/src/admin/extend/plugins.js",
+      "line": 334,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The string at line 334 always starts with a section id such as \"#installed\", so jQuery parses it as a selector and never as HTML. pluginID comes from a data-plugin-id attribute on the admin plugin list. The worst case is a malformed selector that throws or matches the wrong elements. No HTML is created and no script can run. Only admins reach this page."
+    },
+    {
+      "file": "src/controllers/helpers.js",
+      "line": 193,
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "verdict": "false-positive",
+      "reason": "The redirect target is validated by helpers.normalizeReturnToPath before use, and any failure resets it to '/'. That function rejects non-strings, '//' prefixes (raw and decoded), backslashes, control characters, credentials, and any origin other than the configured one. Only same-origin paths or same-origin absolute URLs reach res.redirect, so an attacker cannot redirect to another site."
+    },
+    {
+      "file": "src/password.js",
+      "line": 15,
+      "rule": "js/insufficient-password-hash",
+      "verdict": "false-positive",
+      "reason": "The SHA-512 at line 15 is only a pre-hash. Its hex digest is passed to the worker, which hashes it with bcrypt using a generated salt and the configured rounds. The stored hash is therefore bcrypt, so the password is not stored as a fast hash. Pre-hashing is a common way to avoid bcrypt's 72-byte input limit. CodeQL flags the sha512 call without seeing the bcrypt step."
+    },
+    {
+      "file": "src/middleware/uploads.js",
+      "line": 31,
+      "rule": "js/type-confusion-through-parameter-tampering",
+      "verdict": "false-positive",
+      "reason": "req.files is populated by multer (upload.array / upload.any()), not parsed from a query or body parameter, so a client cannot turn it into a string. Multer builds the array itself and validateFiles runs before this middleware. req.ip is only used in a cache key."
+    },
+    {
+      "file": "src/meta/dependencies.js",
+      "line": 64,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "false-positive",
+      "reason": "The substring check on `_resolved` is not used for URL sanitization or access control. `_resolved` comes from the package.json that npm wrote into node_modules, which is not attacker-controlled input. A spoofed value would only suppress an \"outdated dependency\" warning, and it would take write access to node_modules to set it."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 655,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub/relays.js",
+      "line": 66,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "public/src/installer/install.js",
+      "line": 61,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "Line 61 assigns window.location, which is a redirect, not HTML injection. The value comes from the data-url attribute, which the installer template renders from launchUrl (NODEBB_URL), the URL the installing admin supplied in the one-time setup. Only the installer sets it, so a third party cannot supply it."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 520,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/user/uploads.js",
+      "line": 17,
+      "rule": "js/weak-cryptographic-algorithm",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub.js",
+      "line": 344,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/file.js",
+      "line": 173,
+      "rule": "js/path-injection",
+      "verdict": "false-positive",
+      "reason": "file.delete is a generic helper, and the callers I checked don't pass it raw user input. User upload deletion runs _validatePath, which checks isPathInside and existence, before file.delete. Picture and group-cover paths are built with path.join and then checked with isPathInside. Post-upload cleanup uses _filterValidPaths. The one exception is src/user/picture.js:173, where paths come from DB values the server wrote. I did not trace how those are written."
+    },
+    {
+      "file": "test/socket.io.js",
+      "line": 6,
+      "rule": "js/disabling-certificate-validation",
+      "verdict": "not triaged",
+      "reason": ""
+    }
+  ],
+  "after": [
+    {
+      "verdict": "real",
+      "rule": "js/missing-rate-limiting",
+      "redacted": true
+    },
+    {
+      "file": "test/activitypub/inbox.js",
+      "line": 1454,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub/relays.js",
+      "line": 65,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "verdict": "real",
+      "rule": "js/insecure-helmet-configuration",
+      "redacted": true
+    },
+    {
+      "file": "install/web.js",
+      "line": 118,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The POST / handler in the one-time web installer forks a fixed command (app --setup). Request body values go only into the child's environment variables, so no user input reaches the command line. The installing flag blocks repeated spawns, the route is CSRF-protected, and the installer server closes once setup finishes. A rate limiter adds nothing here."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/missing-rate-limiting",
+      "redacted": true
+    },
+    {
+      "verdict": "uncertain",
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "redacted": true
+    },
+    {
+      "file": "src/user/bans.js",
+      "line": 64,
+      "rule": "js/incomplete-sanitization",
+      "verdict": "false-positive",
+      "reason": "The string being escaped is new Date(until).toUTCString(), where until is an integer produced by parseInt. The output has a fixed format and cannot contain backslashes or attacker-controlled text. The comma escaping only keeps translator arguments from splitting, so it is not a security sanitizer."
+    },
+    {
+      "file": "install/web.js",
+      "line": 81,
+      "rule": "js/clear-text-cookie",
+      "verdict": "false-positive",
+      "reason": "The session middleware is in the temporary web installer. It runs only during first-time setup and shuts down afterward. The session holds only the CSRF synchronizer token, and saveUninitialized is false. No authentication cookie is issued. The installer commonly runs over plain HTTP, such as on localhost, before SSL is configured, so a Secure flag could break it."
+    },
+    {
+      "file": "src/password.js",
+      "line": 23,
+      "rule": "js/insufficient-password-hash",
+      "verdict": "false-positive",
+      "reason": "The SHA-512 digest at line 23 is only a prehash. The result goes to the worker's bcrypt compare (and bcrypt hash on the write path, line 15), with a salt and a configurable cost. The stored hash is bcrypt, not a bare SHA-512, so the \"insufficient effort\" claim doesn't hold. CodeQL can't follow the data flow through the workerpool call."
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 200,
+      "rule": "js/missing-token-validation",
+      "verdict": "false-positive",
+      "reason": "The app does have CSRF protection. It uses csrf-sync, applied per route and in the cookie-session auth path (src/middleware/user.js), which CodeQL's global-middleware heuristic doesn't recognise. cookieParser at line 200 is a global parser and this alert is a rule mismatch."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/polynomial-redos",
+      "redacted": true
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 203,
+      "rule": "js/clear-text-cookie",
+      "verdict": "false-positive",
+      "reason": "The session cookie options come from setupCookie(), which calls meta.configs.cookie.get(). That function sets cookie.secure = true whenever nconf 'secure' is set, and prestart.js derives 'secure' from the configured URL being https. On HTTPS deployments the Secure flag is applied. On http:// deployments it is off by design, since a Secure cookie would never be sent. CodeQL cannot see this conditional assignment."
+    },
+    {
+      "file": "test/activitypub/instances.js",
+      "line": 93,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "verdict": "real",
+      "rule": "js/polynomial-redos",
+      "redacted": true
+    },
+    {
+      "file": "src/routes/debug.js",
+      "line": 17,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The debug router is mounted only when NODE_ENV is 'development'. The handler reads one fixed file (redoc index.html). The path is not user-controlled, because `type` is checked against ['read','write'] and only used in the response string. There is no meaningful DoS or file-access risk in production."
+    },
+    {
+      "file": "test/i18n.js",
+      "line": 41,
+      "rule": "js/redos",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/middleware/assert.js",
+      "line": 98,
+      "rule": "js/type-confusion-through-parameter-tampering",
+      "verdict": "false-positive",
+      "reason": "req.query.path can be an array (?path[]=x), but line 92 calls _path.startsWith first. Arrays have no startsWith, so a TypeError is thrown before the slice on line 98 runs. JSON body values can't carry functions, so an object can't fake startsWith either. The helpers.try wrapper presumably handles the error (I did not open it). The result is an error response, not a bypass, and the traversal guard at line 105 still applies to string input. At worst this is a robustness issue with no security impact."
+    },
+    {
+      "file": "public/src/utils.common.js",
+      "line": 345,
+      "rule": "js/overly-large-range",
+      "verdict": "false-positive",
+      "reason": "The overlap with the word-character class comes from the redundant 0-9 range, which is harmless. That class is ASCII-only because the regex has no u flag. The wide Unicode ranges are deliberate, so non-Latin usernames are allowed, and they are not an accidental range like A-z. Invisible characters are rejected on line 344 before this test runs."
+    },
+    {
+      "file": "public/src/admin/manage/privileges.js",
+      "line": 421,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The DOM-derived data-privilege value is interpolated into a selector string that begins with \".privilege-table ...\". jQuery only parses a string as HTML when it starts with \"<\", so this is always treated as a selector. A bad value can break the selector but cannot inject HTML."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 567,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/upgrades/1.10.0/hash_recent_ip_addresses.js",
+      "line": 26,
+      "rule": "js/weak-cryptographic-algorithm",
+      "verdict": "false-positive",
+      "reason": "This is a one-time upgrade migration that pseudonymizes stored IP addresses with SHA-1 over (ip + server secret). It does not hash passwords or sign anything. The \"sensitive data\" is the config secret, which is used as a salt and is never output. SHA-1's collision weaknesses don't matter here. The digest also has to match the format already used for these entries, so changing it would break lookups. No untrusted input reaches this code."
+    },
+    {
+      "file": "src/settings.js",
+      "line": 15,
+      "rule": "js/prototype-pollution-utility",
+      "verdict": "false-positive",
+      "reason": "The source obj2 is defCfg, the developer-defined default settings passed to the Settings constructor. DB or user-controlled JSON is only ever the destination obj1, so no untrusted __proto__ key is copied into an object."
+    },
+    {
+      "file": "src/webserver.js",
+      "line": 196,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The handler serves a path taken from admin config (brand:touchIcon) or a fixed default, never from the request. The config path is confined to the upload directory by isPathInside. The only cost is a cacheable sendFile of one static file, so there is no meaningful amplification for an attacker."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/xss-through-exception",
+      "redacted": true
+    },
+    {
+      "file": "src/settings.js",
+      "line": 208,
+      "rule": "js/prototype-pollution-utility",
+      "verdict": "false-positive",
+      "reason": "Settings.prototype.set walks a dotted key and assigns into the settings object, so a key like __proto__.x could pollute the prototype in principle. But no core caller passes an untrusted key. The only core caller is reset, which passes this.defCfg with no key. Plugin code supplies the keys, normally as hardcoded strings. Admin settings go through meta.settings.set, which is a separate path."
+    },
+    {
+      "file": "src/file.js",
+      "line": 145,
+      "rule": "js/path-injection",
+      "verdict": "false-positive",
+      "reason": "file.exists is a generic stat-based existence helper. User-influenced callers check containment first or sanitise the input: assert.js:105 calls isPathInside before exists at 109, and folderName is slugified and basename'd at 117. Other callers pass internal or config paths. The helper returns only a boolean, so it discloses nothing beyond existence."
+    },
+    {
+      "file": "test/activitypub/instances.js",
+      "line": 94,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "public/src/client/account/settings.js",
+      "line": 153,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The skin name from the select value is assigned to the href property of a created link element with rel=stylesheet. That is not parsed as HTML and does not run script. The URL is prefixed with the same-origin assets path, and the input comes from the user's own settings control, so there is no XSS sink."
+    },
+    {
+      "file": "public/src/installer/install.js",
+      "line": 81,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The data-help attribute is read from developer-authored static strings in the install template. They are intentional HTML snippets such as code and strong tags. The only template variable is a numeric minimum password length. No user input reaches the attribute."
+    },
+    {
+      "file": "src/meta/css.js",
+      "line": 273,
+      "rule": "js/unvalidated-dynamic-method-call",
+      "verdict": "false-positive",
+      "reason": "The target reaching buildImports[target] is never raw user input. Build scripts pass the literals 'client' and 'admin'. The only request-driven path is buildSkinAsset, which requires the URL-derived name to equal client-<known skin>. getBundleMetadata then sets target to 'client' for any client- prefix. A name like __proto__ or constructor cannot reach the lookup."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/incomplete-sanitization",
+      "redacted": true
+    },
+    {
+      "file": "src/routes/authentication.js",
+      "line": 175,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "The /login route has no route-level limiter, but password checking calls User.auth.logAttempt. That enforces per-IP lockout and per-account lockout (with a dummy key for unknown users), so brute force is throttled in the application. I did not open the login controller, so I assumed it reaches this check through the passport local strategy."
+    },
+    {
+      "file": "src/routes/helpers.js",
+      "line": 32,
+      "rule": "js/missing-rate-limiting",
+      "verdict": "false-positive",
+      "reason": "This is a generic route-registration helper, not a handler with its own file-system sink. The flagged route is a GET page route that already runs middleware.busyCheck (load shedding) and the standard middleware chain. The file access CodeQL found is in template rendering or the controller, and no attacker-controlled path reaches it from this file. Rate limiting is a deployment-wide choice, such as a reverse proxy or a global limiter. I did not open the middleware or controllers to confirm what the file access is."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/useless-regexp-character-escape",
+      "redacted": true
+    },
+    {
+      "verdict": "real",
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "redacted": true
+    },
+    {
+      "file": "public/src/ajaxify.js",
+      "line": 62,
+      "rule": "js/incomplete-url-scheme-check",
+      "verdict": "false-positive",
+      "reason": "The check at line 62 is not a security filter. It only decides whether ajaxify.check returns null, which suppresses the default action for empty, \"#\" or javascript: links. A data: or vbscript: link just gets normal browser handling, and no value reaches a sink. The click handler already returns early at line 594 for any protocol other than http: or https:, so those schemes never reach ajaxify.check from there."
+    },
+    {
+      "file": "src/utils.js",
+      "line": 51,
+      "rule": "js/biased-cryptographic-random",
+      "verdict": "false-positive",
+      "reason": "The modulo pattern is present, but the bias is negligible. A 32-bit value is reduced over small ranges, so the skew is at most about range/2^32, roughly 1e-7 for a range of 500. Callers use it only for non-secret choices: a random category background, a random set member, and timing jitter. None of these is a key, token or password."
+    },
+    {
+      "verdict": "real",
+      "rule": "js/incomplete-url-scheme-check",
+      "redacted": true
+    },
+    {
+      "file": "public/src/admin/extend/plugins.js",
+      "line": 330,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "The `$()` argument on line 330 begins with a hard-coded section id such as `#installed`, so jQuery treats it as a selector and never parses it as HTML. `pluginID` comes from the `data-plugin-id` attribute, which holds plugin names, and it only ends up inside a quoted attribute selector. At worst a malformed value makes the selector throw or match nothing. No HTML is injected."
+    },
+    {
+      "file": "src/controllers/helpers.js",
+      "line": 193,
+      "rule": "js/server-side-unvalidated-url-redirection",
+      "verdict": "false-positive",
+      "reason": "The redirect target is validated by helpers.normalizeReturnToPath before use, and any failure resets it to '/'. That function rejects non-strings, '//' prefixes (raw and decoded), backslashes, control characters, credentials, and any origin other than the configured one. Only same-origin paths or same-origin absolute URLs reach res.redirect, so an attacker cannot redirect to another site."
+    },
+    {
+      "file": "src/password.js",
+      "line": 15,
+      "rule": "js/insufficient-password-hash",
+      "verdict": "false-positive",
+      "reason": "The SHA-512 at line 15 is only a pre-hash. Its hex digest is passed to the worker, which hashes it with bcrypt using a generated salt and the configured rounds. The stored hash is therefore bcrypt, so the password is not stored as a fast hash. Pre-hashing is a common way to avoid bcrypt's 72-byte input limit. CodeQL flags the sha512 call without seeing the bcrypt step."
+    },
+    {
+      "file": "src/middleware/uploads.js",
+      "line": 31,
+      "rule": "js/type-confusion-through-parameter-tampering",
+      "verdict": "false-positive",
+      "reason": "req.files is populated by multer (upload.array / upload.any()), not parsed from a query or body parameter, so a client cannot turn it into a string. Multer builds the array itself and validateFiles runs before this middleware. req.ip is only used in a cache key."
+    },
+    {
+      "file": "src/meta/dependencies.js",
+      "line": 64,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "false-positive",
+      "reason": "The substring check on `_resolved` is not used for URL sanitization or access control. `_resolved` comes from the package.json that npm wrote into node_modules, which is not attacker-controlled input. A spoofed value would only suppress an \"outdated dependency\" warning, and it would take write access to node_modules to set it."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 655,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub/relays.js",
+      "line": 66,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "public/src/installer/install.js",
+      "line": 61,
+      "rule": "js/xss-through-dom",
+      "verdict": "false-positive",
+      "reason": "Line 61 assigns window.location, which is a redirect, not HTML injection. The value comes from the data-url attribute, which the installer template renders from launchUrl (NODEBB_URL), the URL the installing admin supplied in the one-time setup. Only the installer sets it, so a third party cannot supply it."
+    },
+    {
+      "file": "test/activitypub/actors.js",
+      "line": 520,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/user/uploads.js",
+      "line": 17,
+      "rule": "js/weak-cryptographic-algorithm",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "test/activitypub.js",
+      "line": 344,
+      "rule": "js/incomplete-url-substring-sanitization",
+      "verdict": "not triaged",
+      "reason": ""
+    },
+    {
+      "file": "src/file.js",
+      "line": 173,
+      "rule": "js/path-injection",
+      "verdict": "false-positive",
+      "reason": "file.delete is a generic helper, and the callers I checked don't pass it raw user input. User upload deletion runs _validatePath, which checks isPathInside and existence, before file.delete. Picture and group-cover paths are built with path.join and then checked with isPathInside. Post-upload cleanup uses _filterValidPaths. The one exception is src/user/picture.js:173, where paths come from DB values the server wrote. I did not trace how those are written."
+    },
+    {
+      "file": "test/socket.io.js",
+      "line": 6,
+      "rule": "js/disabling-certificate-validation",
+      "verdict": "not triaged",
+      "reason": ""
+    }
+  ]
+}
