@@ -167,6 +167,10 @@ We replay a project's last 40 commits, running a one-call-per-file Claude securi
 
 Savings grow with the number of files and how evenly changes spread across them: Express has only 7 files, and most of its commits touch its largest one. Across all three replays, every finding that appeared or disappeared was on a file the commit changed. A free predictor from git history (`plan.mjs`) matched the measured savings to the point.
 
+**Anthropic's security review on 15 real CVEs.** On the code just before each fix in the [OpenSSF CVE Benchmark](https://github.com/ossf-cve-benchmark/ossf-cve-benchmark), `--template claude-security-review` found **8 of the 9** CVEs its rules cover (the other 6 are denial of service, which the rules skip). 9 of the 15 vulnerable lines were more than a year old when fixed, so a review of pull request diffs would never have read them. A full review cost $3.27; the fix commit after it, $1.19.
+
+**Semgrep, triaged.** On Express, 43 of 45 Semgrep alerts were dismissed (all in demo apps) for $0.53; 30 commits later, 2 alerts were asked again, for $0.02. On OWASP Juice Shop, a deliberately insecure app, triage kept 27 of 68, including its SQL injections and hard-coded keys.
+
 What this does not show: factlock doesn't make a review smarter. Recall depends on the prompt and the model. In jq's window, five security fixes resolved findings factlock had reported beforehand, and three were not flagged. Re-reviewing a *changed* file can add or drop findings unrelated to the change; factlock confines that churn to changed files and records when each finding first appeared. Method, caveats, per-commit data and a free predictor for your own repository are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## When not to use it
