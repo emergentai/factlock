@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Fixed
 
 - **Pull requests compare with the base branch as it is now.** The action used to restore a pull request's own store on every later push, so "new" kept meaning "new since main looked like this when the pull request was opened": a bug merged into main by another pull request showed up as new here. Every pull request run now starts from the base branch's newest store and adds the answers its own earlier runs paid for.
@@ -84,7 +86,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/emergentai/factlock/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/emergentai/factlock/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/emergentai/factlock/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/emergentai/factlock/compare/v0.1.2...v0.2.0

@@ -188,6 +188,11 @@ async function run(only) {
   }
 }
 
+// Denial-of-service weaknesses (ReDoS, resource exhaustion, crashes): Anthropic's rules tell the
+// review not to report these, so a miss on them is the rules working as written.
+const DOS = new Set(['CWE-400', 'CWE-730', 'CWE-770', 'CWE-1333']);
+const outOfScope = (r) => r.cwes.every((c) => DOS.has(c)) || /crash/i.test(r.explanation);
+
 function report() {
   const rows = fs
     .readdirSync(RESULTS)
@@ -197,6 +202,8 @@ function report() {
   const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '–');
   const n = rows.length;
   const reviewHit = rows.filter((r) => r.before.review.hits.length).length;
+  const inScope = rows.filter((r) => !outOfScope(r));
+  const inScopeHit = inScope.filter((r) => r.before.review.hits.length).length;
   const reviewFixed = rows.filter((r) => r.before.review.hits.length && r.after.review.resolvedHits >= r.before.review.hits.length).length;
   const semAlerts = rows.reduce((a, r) => a + r.before.semgrep.alerts, 0);
   const semReal = rows.reduce((a, r) => a + r.before.semgrep.real, 0);
@@ -208,15 +215,15 @@ function report() {
   const calls = (k) => rows.reduce((a, r) => a + r[k].llmCalls, 0);
   const old = rows.filter((r) => r.ageDays != null && r.ageDays > 365).length;
   L.push(`# CVE benchmark: ${n} CVEs from the OpenSSF CVE Benchmark`, '');
-  L.push(`- Security review (claude-security-review) reported the CVE (a finding within ${NEAR} lines of it) before the fix: **${reviewHit} of ${n}** (${pct(reviewHit, n)}); the finding resolved after the fix in ${reviewFixed} of those.`);
+  L.push(`- Security review (claude-security-review) reported the CVE (a finding within ${NEAR} lines of it) before the fix: **${inScopeHit} of the ${inScope.length}** CVEs its rules cover (${pct(inScopeHit, inScope.length)}), and ${reviewHit} of all ${n}. The other ${n - inScope.length} are denial of service (ReDoS, resource exhaustion, crashes), which Anthropic's rules exclude. The finding resolved after the fix in ${reviewFixed} of the ${reviewHit} hits.`);
   L.push(`- Semgrep: ${semAlerts} alerts before the fix. Triage: ${semReal} real, ${semUncertain} uncertain, ${semDismissed} dismissed (${pct(semDismissed, semAlerts)}). Semgrep flagged the CVE in ${semHit} of ${n}; triage kept it (real or uncertain) in ${semKept} of those ${semHit}.`);
   L.push(`- Cost: first full review $${cost('before').toFixed(2)} (${calls('before')} LLM calls); after the fix commit, with the cache, $${cost('after').toFixed(2)} (${calls('after')} calls).`);
   L.push(`- ${old} of ${rows.filter((r) => r.ageDays != null).length} vulnerable lines were more than a year old when fixed: a reviewer of diffs adopted in that year never reads them.`, '');
-  L.push('| CVE | Files | Line age (days) | Review hit | Fixed → resolved | Semgrep alerts | Real / uncertain / dismissed | Semgrep hit (verdict) | $ before | $ after |', '|---|---:|---:|---|---|---:|---|---|---:|---:|');
+  L.push('| CVE | Kind | Files | Line age (days) | Review hit | Fixed → resolved | Semgrep alerts | Real / uncertain / dismissed | Semgrep hit (verdict) | $ before | $ after |', '|---|---|---:|---:|---|---|---:|---|---|---:|---:|');
   for (const r of rows.sort((a, b) => (a.cve < b.cve ? -1 : 1))) {
     const s = r.before.semgrep;
     L.push(
-      `| ${r.cve} | ${r.files} | ${r.ageDays ?? '?'} | ${r.before.review.hits.length ? 'yes' : 'no'} | ${r.before.review.hits.length ? (r.after.review.resolvedHits ? 'yes' : 'no') : '–'} | ${s.alerts} | ${s.real} / ${s.uncertain} / ${s.dismissed} | ${s.hits.length ? s.hits.map((h) => h.verdict).join(', ') : 'no'} | ${r.before.costUsd.toFixed(2)} | ${r.after.costUsd.toFixed(2)} |`,
+      `| ${r.cve} | ${r.explanation}${outOfScope(r) ? ' (DoS: excluded by the rules)' : ''} | ${r.files} | ${r.ageDays ?? '?'} | ${r.before.review.hits.length ? 'yes' : 'no'} | ${r.before.review.hits.length ? (r.after.review.resolvedHits ? 'yes' : 'no') : '–'} | ${s.alerts} | ${s.real} / ${s.uncertain} / ${s.dismissed} | ${s.hits.length ? s.hits.map((h) => h.verdict).join(', ') : 'no'} | ${r.before.costUsd.toFixed(2)} | ${r.after.costUsd.toFixed(2)} |`,
     );
   }
   console.log(L.join('\n'));
