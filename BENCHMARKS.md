@@ -6,7 +6,7 @@ factlock does not make an LLM check smarter: how well a check finds problems dep
 - a rerun on the same inputs is free and gives the same answer;
 - every finding keeps its history, so you can see when it appeared and when it was fixed.
 
-This page tests those claims by replaying a real project's history, the way CI would have run. Two more benchmarks test the starter checks factlock ships for security: [Anthropic's security review on 15 real CVEs](#anthropics-security-review-on-15-real-cves) and [Semgrep and CodeQL alerts, triaged](#semgrep-and-codeql-alerts-triaged). How well those find problems is the prompt's and the model's doing, not factlock's, but you should know before you run them.
+This page tests those claims by replaying a real project's history, the way CI would have run. Three more benchmarks test the starter checks factlock ships for security: [precision on the OWASP Benchmark](#precision-on-the-owasp-benchmark), [Anthropic's security review on 15 real CVEs](#anthropics-security-review-on-15-real-cves) and [Semgrep and CodeQL alerts, triaged](#semgrep-and-codeql-alerts-triaged). How well those find problems is the prompt's and the model's doing, not factlock's, but you should know before you run them.
 
 Everything here can be reproduced from [`bench/`](bench/). The raw outputs are committed next to each script, in `bench/*/results`.
 
@@ -75,6 +75,24 @@ The "lines sent" prediction matched the measured cost saving to the point on bot
 
 The replays cost $3.35 (Express) and $4.47 (Fastify), cold runs included. Per-commit data is in `results/<project>/replay.json` and `log.txt`.
 
+## Precision on the OWASP Benchmark
+
+**Setup.** [`bench/precision`](bench/precision/) takes 435 tests from the [OWASP Benchmark](https://github.com/OWASP-Benchmark/BenchmarkJava) v1.2, small Java servlets that each either really have a vulnerability or only look like they do. Every test is labelled, so every finding can be graded without anyone's judgement. The sample is 20 vulnerable and 20 safe tests from each of its 11 categories (XPath injection has only 15 vulnerable ones), picked with a fixed seed. Each test's URL path names its category (`/sqli-00/`), so that is replaced with a neutral one, and the model never sees the expected results. Each check reviews each file once with Claude Sonnet 5.5. As in OWASP's own scoring, a test counts as flagged when a finding is about the test's category, by CWE or by name.
+
+| Check | Flagged | Really vulnerable (precision) | Vulnerable tests caught | Safe tests flagged | Cost per real finding |
+|---|---:|---:|---:|---:|---:|
+| `security` (default: the model sees only the file) | 188 | 163 (**87%**) | 163 of 215 (76%) | 25 of 220 (11%) | $0.04 |
+| `security` with `tools: read` | 188 | 165 (**88%**) | 165 of 215 (77%) | 23 of 220 (10%) | $0.04 |
+| `claude-security-review` | 156 | 135 (**87%**) | 135 of 215 (63%) | 21 of 220 (10%) | $0.06 |
+
+- **About 7 in 8 flags are real.** All three checks land at 87–88% precision, with about a 10% false positive rate on safe code. Anthropic's prompt flags less and catches less, at the same precision.
+- **Injection is where the false positives are.** Path traversal, command, SQL, XSS, LDAP and XPath injection: 78–91% precision. Weak encryption, hashing and randomness: 91–100%.
+- **Most false positives are one benchmark helper.** 16 of the default check's 25 read input through `SeparateClassRequest.getTheValue()`, which returns a constant instead of the request value. The model assumes it returns the request value, as a method with that name would in real code; with `tools: read` it could have opened the helper, but mostly didn't. They are still counted as false positives.
+- **What it doesn't catch.** No check reports cookies without the Secure flag (the templates exclude missing hardening), and the default check catches only half the weak hashes and a fifth of the trust boundary violations.
+- **The same file, asked twice, can get a different answer.** An earlier run of the default check caught 165 of the 215; this one caught 163. That is why factlock reuses the answer for a file that didn't change.
+
+**Limits.** The OWASP Benchmark is synthetic, single-file Java from 2016, and it is public, so the model may have seen it. Real code has fewer bugs per file, so expect lower precision on your own repository, and tune the check's rule to say what counts there. Cost per real finding is from each check's first, cold run. The `security` and `claude-security-review` runs in the results file came minutes after an earlier identical run and cost less ($1.88 and $2.09) because of the provider's prompt cache. Per-category numbers, every test, its label and every finding are in [`bench/precision/results`](bench/precision/results/). All runs together cost about $26.
+
 ## Anthropic's security review on 15 real CVEs
 
 **Setup.** [`bench/cve`](bench/cve/) takes CVEs from the [OpenSSF CVE Benchmark](https://github.com/ossf-cve-benchmark/ossf-cve-benchmark), a set of real JavaScript vulnerabilities, each with the commit before its fix, the fix, and the vulnerable line. It picks the first 15 in the benchmark's order whose project has at most 25 source files (so a whole review stays cheap), then runs `--template claude-security-review` (Claude Sonnet 5.5) on the code just before the fix, and again on the fix with the same store, the way CI would. A CVE counts as **found** when a finding cites a line within 10 lines of the vulnerable one. It also runs Semgrep (`p/javascript` and `p/nodejs`) with triage on the same code.
@@ -133,6 +151,9 @@ cd bench/cve
 node cve.mjs select 15 && node cve.mjs run && node cve.mjs report      # paid, about $4.50
 cd ../triage
 node triage.mjs expressjs/express <older> <newer> && node triage.mjs report   # paid; needs semgrep
+cd ../precision
+git clone --depth 1 https://github.com/OWASP-Benchmark/BenchmarkJava data/BenchmarkJava
+node precision.mjs select 40 && node precision.mjs run      # paid, about $15 cold
 ```
 
 The project is `jq`, `express` or `fastify` ([`projects.mjs`](bench/replay/projects.mjs) pins the commit each replay ends at, so windows match the ones reported here). Results go to `results/<project>/`, and each project keeps its own cache in `.factlock/<project>/`.

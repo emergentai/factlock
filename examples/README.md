@@ -4,6 +4,7 @@ Each example is a self-contained project with its own `factlock.config.ts` or `f
 
 | Example | What it shows | Needs |
 |---|---|---|
+| [checks](checks) | Five markdown checks to copy into your own `factlock/` directory: personal data in logs, undocumented env vars, leaky error responses, unsafe migrations, routes without tests. | The `claude` CLI signed in. A few cents per file. |
 | [markdown-checks](markdown-checks/factlock) | No code, no config: a doc-drift check (LLM) and a `pattern` check (free) as two markdown files. The doc-drift answer is cached against the doc **and** the source file the model opened to verify it. | The `claude` CLI signed in. Costs a few cents. |
 | [api-audit](api-audit/factlock.config.ts) | A per-operation API audit: a free code stage enumerates every route as its own target (`DELETE /projects/:id`), and an LLM stage judges authentication, authorization, validation and limits for each, opening the middleware it calls. | The `claude` CLI signed in. Costs about $0.15. |
 | [todo-issues](todo-issues/factlock.config.ts) | A code-only check: one cached extractor, a pure `evaluate`, stable finding identities. Free and offline. | Nothing |
@@ -33,7 +34,7 @@ node ../../dist/cli.js run --dry-run
 node ../../dist/cli.js run --budget-usd 1
 ```
 
-Each example has its own `.gitignore` for `.factlock/`, so nothing you run here ends up in the repository.
+Each runnable example has its own `.gitignore` for `.factlock/`, so nothing you run here ends up in the repository. (`checks` is files to copy, not a project to run.)
 
 ## Contributing an example
 
