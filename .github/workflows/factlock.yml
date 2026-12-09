@@ -10,6 +10,7 @@ permissions:
   contents: read
   pull-requests: write
   security-events: write
+  actions: read
 
 concurrency:
   group: factlock-${{ github.ref }}
