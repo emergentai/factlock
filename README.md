@@ -149,7 +149,7 @@ Forks get no secrets: the action then runs the free checks and keeps LLM checks'
 **Security of this action.** It runs on `pull_request`, never `pull_request_target`, so fork code never sees your secrets. It asks only for the permissions listed above, and every action it uses inside is pinned to a commit SHA. The model's workers are read-only. To pin factlock itself, use a commit instead of `v0` and let Dependabot bump it, and set `claude-code-version` to pin the Claude Code CLI too:
 
 ```yaml
-      - uses: emergentai/factlock@62c586a283e39ebb46464a95d13a2bd40d2a608a # v0.3.0
+      - uses: emergentai/factlock@c968fc52049bcf73eaabec9945472b5de7a8f9c7 # v0.3.1
 ```
 
 ## Write a check
