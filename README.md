@@ -72,11 +72,13 @@ In Claude Code, `/plugin install factlock --marketplace emergentai/factlock` add
 
 **1. A whole-repo security sweep.** `factlock/security.md` reviews every source file for exploitable bugs. The first run reviews everything; after that a commit costs one call per file it changed. This is the [jq benchmark](#benchmarks): five of jq's own security fixes in the replay window fixed problems factlock had already reported.
 
+Already use Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review)? It reviews a pull request's diff, so a bug in code nobody touches is never looked at. `npx factlock init --template claude-security-review` adapts its review prompt and false-positive rules to review every whole source file, with each answer cached until the file, or anything the model read to judge it, changes.
+
 **2. An audit of every API operation.** Authentication, authorization on the specific resource, input validation, pagination and rate limits, for every route or resolver. `npx factlock init --template api` starts from one markdown check; [`examples/api-audit`](examples/api-audit/factlock.config.ts) makes every operation (`DELETE /projects/:id`) its own target with its own history, and re-judges it when its handler or any middleware it relies on changes. factlock was extracted from a tool that does this for a large GraphQL API.
 
 **3. Docs that drift from the code.** `factlock/doc-drift.md` checks each page's commands, flags, defaults, paths and examples against the code. The model opens the files a page describes, and those files become part of the answer's key, so a page is re-checked when the page changes **or when the code it describes changes**, and never otherwise. No other tool targets this.
 
-Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) has them all, and `npx factlock init --template security,api,docs,secrets,todo` picks.
+Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) has them all, and `npx factlock init --template security,claude-security-review,api,docs,secrets,todo` picks.
 
 ## On GitHub
 

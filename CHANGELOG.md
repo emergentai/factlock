@@ -11,6 +11,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **`--template claude-security-review`**: the review prompt and false-positive rules of Anthropic's [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT), adapted to review every whole source file instead of a pull request's diff. See THIRD_PARTY_NOTICES.md.
 - `factlock import <dir>` copies the cached answers of another store into this one. An imported answer is reused only when every input it recorded still matches.
 
 ## [0.2.2] - 2026-12-08

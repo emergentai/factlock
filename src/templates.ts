@@ -37,6 +37,76 @@ Give the CWE in the message when you know it. Do not report missing hardening, s
 problems that need an attacker who already controls the machine.
 `,
   },
+  'claude-security-review': {
+    file: 'claude-security-review.md',
+    about: "security review adapted from Anthropic's claude-code-security-review, run on every source file instead of the diff",
+    body: `---
+# Adapted from Anthropic's claude-code-security-review (MIT License, Copyright (c) 2025 Anthropic):
+# https://github.com/anthropics/claude-code-security-review. Its review prompt and its
+# false-positive rules, rewritten to review one whole file at a time instead of a pull request's
+# diff, so existing code is reviewed too and each file's answer is cached until it changes.
+description: High-confidence, exploitable security vulnerabilities (adapted from Anthropic's security review)
+files: ${list([CODE])}
+exclude: ${list(NOT_CODE)}
+severity: high
+# read: the model opens callers, middleware and sanitizers to judge exploitability. Every file it
+# opens becomes part of the answer's key, so the answer is re-checked when any of them changes.
+tools: read
+max-usd: 0.75
+---
+You are a senior security engineer reviewing this file for HIGH-CONFIDENCE security
+vulnerabilities with real exploitation potential. This is not a general code review: report
+only security problems, and only ones you are more than 80% confident an attacker can exploit.
+Better to miss a theoretical issue than to report a false positive.
+
+Examine, at least:
+
+- Input validation: SQL, NoSQL, command, template and XXE injection; path traversal in file
+  operations.
+- Authentication and authorization: authentication bypass, privilege escalation, session and
+  JWT flaws, authorization checks that can be bypassed.
+- Crypto and secrets: hardcoded API keys, passwords or tokens; weak algorithms; bad randomness;
+  certificate validation bypasses.
+- Code execution: unsafe deserialization (pickle, YAML), eval of user input, XSS (reflected,
+  stored, DOM).
+- Data exposure: logging secrets or personal data, API responses that leak data, debug output.
+
+First understand the project's security model: open the callers of this code, the middleware
+and guards in front of it, and the sanitization and validation helpers it relies on. Trace
+data from untrusted input to the sensitive operation. Something exploitable only from the local
+network can still be high severity.
+
+Severity: high for directly exploitable bugs that lead to code execution, a data breach or an
+authentication bypass; medium for bugs that need specific conditions but have significant
+impact (report medium only when it is obvious and concrete); low for defense-in-depth issues.
+In each message, name the vulnerability class and give the exploit scenario: which input, sent
+how, does what.
+
+Do not report:
+
+- Denial of service, resource exhaustion, memory or CPU exhaustion, missing rate limiting,
+  infinite loops, regular-expression denial of service.
+- Secrets stored on disk, outdated or missing third-party dependencies.
+- Missing hardening or best practices without a concrete exploit; missing input validation on
+  fields with no proven security impact; theoretical race conditions or timing attacks.
+- Memory-safety issues in memory-safe languages (Rust, Go, Java, Python, JavaScript...).
+- Code that only crashes (an undefined or null value) without a security impact.
+- Open redirects, tabnabbing, XS-Leaks, prototype pollution, log spoofing, injection into log
+  queries, missing or modifiable audit logs.
+- SSRF that controls only the path (it matters only if the host or protocol is controlled), and
+  SSRF or path traversal in client-side code.
+- Attacks that need control of environment variables or CLI flags: those are trusted.
+- Attacks that need guessing a UUID.
+- User-controlled content in an AI prompt.
+- XSS in React or similar frameworks unless the code uses dangerouslySetInnerHTML or a similar
+  escape hatch; missing auth checks in client-side code (the server enforces them).
+- Command injection in shell scripts or GitHub Actions workflows without a concrete path for
+  untrusted input to reach them.
+- Logging of URLs or non-sensitive data. (Logging secrets, credentials, request headers or
+  personal data is a vulnerability.)
+- Test-only code.
+`,
+  },
   docs: {
     file: 'doc-drift.md',
     about: 'documentation drift: docs that no longer match the code',

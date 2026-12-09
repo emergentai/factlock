@@ -9,6 +9,7 @@ import { runWorker } from '../src/llm/ask.ts';
 import { costOf } from '../src/llm/worker.ts';
 import { ejectMarkdownCheck, parseFrontMatter, parseMarkdownCheck } from '../src/markdown.ts';
 import { tmpDir } from './helpers.ts';
+import { TEMPLATES } from '../src/templates.ts';
 
 const REPO = path.resolve(import.meta.dirname, '..');
 const CLI = path.join(REPO, 'dist', 'cli.js');
@@ -197,6 +198,18 @@ esac
     const checks = cli(root, ['checks']).out;
     expect(checks).toMatch(/no-secrets\s+\d+ targets\s+code/);
     expect(checks).toMatch(/security\s+1 targets\s+LLM/);
+  });
+
+  it('every template is a valid check, and the security review covers source files only', () => {
+    const root = gitRepo({ 'src/a.py': 'x = 1\n', 'tests/test_a.py': 'x = 1\n', 'README.md': '# a\n' });
+    const r = cli(root, ['init', '--template', Object.keys(TEMPLATES).join(',')]);
+    expect(r.code).toBe(0);
+    const checks = cli(root, ['checks']);
+    expect(checks.code).toBe(0);
+    expect(checks.out).toMatch(/claude-security-review\s+1 targets\s+LLM/);
+    const body = fs.readFileSync(path.join(root, 'factlock/claude-security-review.md'), 'utf8');
+    expect(body).toContain('tools: read');
+    expect(body).toContain('anthropics/claude-code-security-review');
   });
 });
 
