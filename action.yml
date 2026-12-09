@@ -48,6 +48,9 @@ inputs:
   annotations:
     description: Annotate the diff with new findings.
     default: 'true'
+  html:
+    description: Write a readable HTML page of every open issue and attach it to the run as the artifact factlock-report.
+    default: 'true'
   cache:
     description: Keep the result store between runs with actions/cache. This is what makes reruns cheap.
     default: 'true'
@@ -80,6 +83,9 @@ outputs:
   summary-file:
     description: Path of the markdown summary.
     value: ${{ steps.run.outputs.summary }}
+  html-file:
+    description: Path of the HTML report.
+    value: ${{ steps.run.outputs.html }}
 
 runs:
   using: composite
@@ -230,6 +236,7 @@ runs:
         CHECKS: ${{ inputs.checks }}
         FAIL_ON: ${{ inputs.fail-on }}
         ANNOTATE: ${{ inputs.annotations }}
+        HTML: ${{ inputs.html }}
       run: |
         set -uo pipefail
         [ -z "$ANTHROPIC_API_KEY" ] && unset ANTHROPIC_API_KEY
@@ -269,6 +276,9 @@ runs:
         if [ "$ANNOTATE" = "true" ]; then
           $FACTLOCK_BIN report --format annotations ${BASE:+--base-ref "$BASE"} || true
         fi
+        if [ "$HTML" = "true" ]; then
+          $FACTLOCK_BIN report --format html -o "$OUT/factlock-report.html" && echo "html=$OUT/factlock-report.html" >> "$GITHUB_OUTPUT"
+        fi
         $FACTLOCK_BIN report --json > "$OUT/report.json"
         node -e '
           const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
@@ -284,6 +294,29 @@ runs:
         ' "$OUT/report.json"
         echo "sarif=$OUT/factlock.sarif" >> "$GITHUB_OUTPUT"
         echo "summary=$OUT/summary.md" >> "$GITHUB_OUTPUT"
+
+    - name: Attach the HTML report
+      id: html
+      if: always() && steps.run.outputs.html != ''
+      uses: actions/upload-artifact@v4
+      continue-on-error: true
+      with:
+        name: factlock-report
+        path: ${{ steps.run.outputs.html }}
+        retention-days: 30
+        overwrite: true
+
+    - name: Link the HTML report from the job summary
+      if: always() && steps.html.outputs.artifact-url != ''
+      shell: bash
+      env:
+        URL: ${{ steps.html.outputs.artifact-url }}
+        SUMMARY: ${{ steps.run.outputs.summary }}
+      run: |
+        line="**[Full report: every open issue, as a readable page]($URL)** (zipped HTML, from this run's artifacts)"
+        echo "$line" >> "$GITHUB_STEP_SUMMARY"
+        # Also in the pull request comment, which is posted next.
+        if [ -f "$SUMMARY" ]; then printf '\n%s\n' "$line" >> "$SUMMARY"; fi
 
     - name: Comment on the pull request
       if: always() && inputs.comment == 'true' && github.event_name == 'pull_request' && steps.run.outputs.summary != ''

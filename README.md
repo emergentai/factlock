@@ -106,6 +106,7 @@ The action keeps the result store in the Actions cache. Every pull request start
 - posts **one sticky comment**: findings this pull request introduced, findings it fixed, what is waived or baselined, the run's cost and the spend reuse avoided;
 - **annotates the diff** at the line each new finding cites;
 - uploads **SARIF** to code scanning, with a stable fingerprint per finding and waived or baselined findings suppressed, so the Security tab's triage and history work as they do for CodeQL;
+- attaches **the full report**: one readable page with every open issue in the repository, worst first, with how to fix each (also `npx factlock report --format html`);
 - fails the job only on **confirmed findings the change introduced** (`fail-on: new`).
 
 Forks get no secrets: the action then runs the free checks and keeps LLM checks' last answers. Every step is also a CLI flag, for any other CI. See [Running in CI](docs/ci.md).

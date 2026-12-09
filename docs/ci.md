@@ -44,8 +44,9 @@ On every run the action:
 4. **Posts one sticky comment** on the pull request: new findings (relative to the base branch), fixed findings, what is waived or baselined, what the run cost, and how much LLM spend reuse avoided. Later pushes edit the same comment.
 5. **Annotates the diff** with each new finding, at the line it cites.
 6. **Uploads SARIF** to GitHub code scanning, so findings appear in the Security tab with GitHub's own triage, dismissal and history. Waived and baselined findings are uploaded as suppressed. (Private repositories need GitHub Code Security for this step; without it the step is skipped with a warning and everything else still works.)
-7. **Writes the job summary** and **saves the store**, even when the job fails.
-8. **Fails the job** on `fail-on`: by default, only confirmed findings this change introduced.
+7. **Attaches the full report**: a readable HTML page of every open issue in the repository, not only this change's, as the artifact `factlock-report`, linked from the job summary and the PR comment. It works on private repositories without GitHub Code Security.
+8. **Writes the job summary** and **saves the store**, even when the job fails.
+9. **Fails the job** on `fail-on`: by default, only confirmed findings this change introduced.
 
 ### Inputs
 
@@ -61,7 +62,7 @@ On every run the action:
 | `checks` | all | Comma-separated check ids. |
 | `fail-on` | `new` | `new`, `confirmed`, `open` or `none`. |
 | `working-directory` | `.` | Where the `factlock/` directory or config lives. |
-| `comment`, `annotations`, `sarif`, `cache` | `true` | Turn a surface off. |
+| `comment`, `annotations`, `sarif`, `html`, `cache` | `true` | Turn a surface off. `html` attaches a readable page of every open issue to the run (artifact `factlock-report`) and links it from the job summary and the PR comment. |
 | `factlock-version` | the action's own | Run a published npm version instead. |
 
 Outputs: `new`, `open`, `cost-usd`, `avoided-usd`, `sarif-file`, `summary-file`.
