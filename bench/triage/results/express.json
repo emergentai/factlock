@@ -1,0 +1,662 @@
+{
+  "repo": "expressjs/express",
+  "older": "ba006766fb964571723138708eacaba0f55759cd",
+  "newer": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "commits": 30,
+  "first": {
+    "commit": "ba006766fb964571723138708eacaba0f55759cd",
+    "costUsd": 0.5329731,
+    "llmCalls": 45,
+    "reused": 0,
+    "alerts": 45,
+    "real": 2,
+    "uncertain": 0,
+    "dismissed": 43,
+    "untriaged": 0
+  },
+  "second": {
+    "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "costUsd": 0.0204058,
+    "llmCalls": 2,
+    "reused": 43,
+    "alerts": 45,
+    "real": 2,
+    "uncertain": 0,
+    "dismissed": 43,
+    "untriaged": 0
+  },
+  "verdicts": [
+    {
+      "file": "examples/web-service/index.js",
+      "line": 89,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "`res.send(user)` sends `userRepos[name]`, a server-side array of objects from a hardcoded table, not the user's input. `name` only picks a key. Express serializes arrays as JSON with `Content-Type: application/json`, so the browser won't render it as HTML. The code is also an example app."
+    },
+    {
+      "file": "examples/resource/index.js",
+      "line": 46,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/. The `res.send` argument is `users[req.params.id]` or a fixed object, and `req.params.id` is only used as an index, never written into the response. Both possible values are objects, so Express sends them as JSON (`application/json`), not HTML. A missing id gives the constant error object. No request input is reflected, so XSS is not possible."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 37,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The user-controlled req.params.uid is passed through escapeHtml() before being concatenated into the res.send() body, so HTML special characters are escaped and no XSS is possible. The file is also an example app."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is demo code under examples/. express-session sets cookie.httpOnly to true by default, so omitting it still gives an HTTP-only cookie. The rule only flags the missing explicit setting."
+    },
+    {
+      "file": "examples/search/index.js",
+      "line": 57,
+      "rule": "unsafe-formatstring",
+      "verdict": "false-positive",
+      "reason": "The code is an example app (examples/search). The query comes from req.params.query and goes into a template literal passed as the first argument to console.error. A `%s` or `%d` in the query could change how that line is formatted in the log. That is only cosmetic log forging in a demo, with no security effect. Express URL-decodes the param, so newlines are possible, but the example does not treat its logs as a trust boundary."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The session cookie uses the default name (connect.sid), but this file is an Express example app (examples/auth) with a hardcoded demo password. It is not production code, and fingerprinting by cookie name is a minor hardening issue that no untrusted input can exploit."
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "line": 8,
+      "rule": "dependabot-missing-cooldown",
+      "verdict": "real",
+      "reason": "The npm entry in .github/dependabot.yml has no `cooldown` block, so Dependabot may propose version updates the day a package version is published. This leaves a small window for malicious or unstable releases. Monthly scheduling and the major-version ignore rule reduce the risk but don't remove it. The github-actions entry at line 3 has the same gap."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is the Express examples/mvc demo app, which is sample code and not production. express-session defaults `path` to '/', which is the safe default, so leaving it unset is harmless. The hardcoded secret is also demo-only."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is the Express example app in examples/auth. It is demo code, not production code. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and is not shared with subdomains. The missing setting does not create an exploitable flaw."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 47,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The only user-controlled input, req.params.uid, is passed through escapeHtml() before being concatenated into the res.send() string, so HTML is escaped. The rest of the string is a constant. The code is also an example app."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The file is a demo in the examples directory. It listens on plain HTTP at localhost:3000 and uses a placeholder secret. The missing `secure` cookie flag is deliberate, since `secure: true` would stop the cookie from being sent over HTTP and break the demo. No production code or untrusted input is involved."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The flagged code is a demo in the examples/ directory of the Express repo. It is not production code and only runs when started manually on localhost:3000 over plain HTTP. The hardcoded secret and missing `secure` flag are normal for a minimal example, and no untrusted input reaches a production sink."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "The code is an example app in examples/mvc, not production code. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and isn't sent to subdomains. The missing attribute is not a vulnerability."
+    },
+    {
+      "file": "examples/params/index.js",
+      "line": 67,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/ and is not part of the library. The written value is built from the hardcoded `users` names. The user-controlled `from` and `to` are converted to integers by `parseInt` in the `app.param` handler, and non-numeric values get a 400 error. The user's input only picks slice indices, so no attacker-controlled string reaches `res.send`."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is the Express examples/mvc demo app, which listens on plain HTTP port 3000 and uses a placeholder secret. It is sample code, not a production deployment. Setting `secure: true` there would stop the demo's sessions from working over HTTP."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is a demo file under examples/ that shows Redis-backed sessions. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and is not sent to subdomains. No untrusted input reaches this configuration, so the missing setting is not a vulnerability."
+    },
+    {
+      "file": "examples/vhost/index.js",
+      "line": 30,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/vhost, a demo app that isn't part of the library or shipped runtime. The rule's pattern is also weakly exploitable here. res.send with a string sets Content-Type to text/html, so a reflected param is technically possible. But the :sub param is a single URL path segment, and the main app is only reached via vhost for example.com. Under the guidance, example code is dismissed."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is an Express example app (examples/auth). express-session sets httpOnly to true by default, so the \"not set\" warning doesn't mean the cookie is exposed to client JavaScript. The code is demo-only, and the hardcoded secret is intentional for illustration."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The file is an example in the Express repo's examples/ directory, not production code. It uses the default session cookie name (connect.sid) and a hardcoded demo secret only to show basic usage. No untrusted input reaches it, and the fingerprinting risk is negligible here."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session. express-session defaults httpOnly to true when no cookie options are set, so the cookie is not exposed to client JavaScript. The code is demo-only and not production code."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the Express example app in examples/cookie-sessions. It is demo code, not production, and the hardcoded secret and default cookie settings are illustrative. cookie-session creates a session cookie that expires when the browser closes by default, and the missing `expires` is a hardening suggestion, not an exploitable flaw."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is the Express demo in examples/cookie-sessions. It is a sample app, not production code. The missing `domain` option only means the cookie is host-only, which is the safer default. No untrusted input reaches this setting."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/auth. express-session already defaults the cookie path to '/', so leaving `path` unset is harmless. The hardcoded secret and plain-text demo credentials are placeholders for a sample, not production code."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The session middleware uses the default cookie name, but this file is a demo in the examples directory and is not production code. Cookie-name fingerprinting is a minor hardening issue, and no untrusted input reaches it."
+    },
+    {
+      "file": "examples/auth/views/login.ejs",
+      "line": 5,
+      "rule": "template-explicit-unescape",
+      "verdict": "false-positive",
+      "reason": "`message` is built from `req.session.error` and `req.session.success`. These are only ever set to fixed strings, plus 'Authenticated as ' + user.name, where `user.name` comes from the hardcoded `tj` user. No request data reaches the unescaped output. The raw HTML is intentional, and the file is an example app."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the Express examples/session demo. It isn't production code. With no `expires` or `maxAge`, express-session issues a browser-session cookie, which is a sensible default. A persistent expiry isn't needed."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 43,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hardcoded session secret is in examples/mvc/index.js, a demo app in the Express examples directory. It is sample code and not a production deployment, and the placeholder value 'some secret here' is not a real credential."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 51,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "Both user-controlled values (req.params.uid and req.params.pid) are wrapped in escapeHtml() before being concatenated into res.send(), so HTML is escaped. The code is also an example app, not production code."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 25,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hard-coded session secret is in examples/auth/index.js, a demo app in the Express examples directory. It uses a placeholder password ('foobar') and an in-memory user store, and is not production code. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "The code is an Express example app (examples/auth). express-session defaults to a session cookie with no expires, which expires when the browser closes. That is the safer default, and a missing `expires` is not a vulnerability. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/mvc, a demo app in the Express repo, not production code. The default cookie name only allows fingerprinting, and the hardcoded secret is also demo-only. Untrusted input doesn't make this exploitable."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/cookie-sessions/index.js, a demo app in the Express examples directory, not production code. The default cookie name only allows fingerprinting, and no untrusted input reaches the call. The hardcoded secret is also demo-only."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is a demo in examples/session/index.js. It uses a hard-coded sample secret and listens on plain HTTP on localhost:3000. It is not production code. Setting `secure: true` would stop the session cookie from working over HTTP, which would break the example. No untrusted input reaches the missing flag in any way that matters here."
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "line": 3,
+      "rule": "dependabot-missing-cooldown",
+      "verdict": "real",
+      "reason": "Neither updates entry (github-actions, npm) in .github/dependabot.yml has a cooldown block, so Dependabot may open PRs for versions published minutes earlier. That leaves the project exposed to freshly published malicious releases. Monthly schedules and the npm ignore of major updates reduce the exposure but don't remove it."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session. It is demo code for the Express repo, not production code. express-session defaults the cookie path to '/', which is the intended behavior here, so the missing `path` setting has no security impact."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/cookie-sessions/index.js, a demo app in the Express repo's examples directory, so it isn't production code. The cookie-session library also defaults httpOnly to true. I didn't open the library source to confirm that default."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "The file is an example app (examples/cookie-sessions) that only demonstrates a session counter. The cookie-session middleware defaults path to '/', so leaving it unset is harmless. No untrusted input reaches the cookie settings. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is a demo in the examples/ directory of the Express repo. Leaving the cookie `domain` unset is the safe default, because the cookie is then host-only. No untrusted input reaches this config, and the hardcoded secret is also example-only."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is the examples/mvc demo app, not production code. express-session also defaults cookie.httpOnly to true, so the session cookie is not exposed to client JavaScript. The rule only flags that the setting isn't explicit. I didn't open the express-session source here, so the default comes from my knowledge of that library."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example script in examples/session. It is not production code. express-session defaults the cookie path to '/', which is the safe value. Leaving `path` unset therefore causes no real weakness, and no untrusted input reaches it."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is an Express example app (examples/auth) that runs on localhost:3000 over plain HTTP. Setting `secure: true` there would stop the session cookie from working at all. The hardcoded secret and the missing cookie flags are demo simplifications, not a production deployment. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 23,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hard-coded session secret 'keyboard cat' is in an example app (examples/session/redis.js) that demonstrates express-session. It is a placeholder and doesn't protect a real deployment. Under the guidance, example-only code is dismissed."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 19,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hardcoded session secret 'keyboard cat' is in an example app (examples/session/index.js) that is a demo for the Express repo. It is not production code and no real credential is exposed. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the examples/mvc demo app, not production code. Omitting `expires`/`maxAge` makes express-session issue a browser-session cookie, which is the intended default for a session cookie. No untrusted input reaches the setting."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session/redis.js, not production code. The missing `expires` makes the cookie a browser-session cookie, which is the safe default and not a vulnerability. No untrusted input is involved."
+    }
+  ],
+  "after": [
+    {
+      "file": "examples/web-service/index.js",
+      "line": 89,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "`res.send(user)` sends `userRepos[name]`, a server-side array of objects from a hardcoded table, not the user's input. `name` only picks a key. Express serializes arrays as JSON with `Content-Type: application/json`, so the browser won't render it as HTML. The code is also an example app."
+    },
+    {
+      "file": "examples/resource/index.js",
+      "line": 46,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/. The `res.send` argument is `users[req.params.id]` or a fixed object, and `req.params.id` is only used as an index, never written into the response. Both possible values are objects, so Express sends them as JSON (`application/json`), not HTML. A missing id gives the constant error object. No request input is reflected, so XSS is not possible."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 37,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The user-controlled req.params.uid is passed through escapeHtml() before being concatenated into the res.send() body, so HTML special characters are escaped and no XSS is possible. The file is also an example app."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is demo code under examples/. express-session sets cookie.httpOnly to true by default, so omitting it still gives an HTTP-only cookie. The rule only flags the missing explicit setting."
+    },
+    {
+      "file": "examples/search/index.js",
+      "line": 57,
+      "rule": "unsafe-formatstring",
+      "verdict": "false-positive",
+      "reason": "The code is an example app (examples/search). The query comes from req.params.query and goes into a template literal passed as the first argument to console.error. A `%s` or `%d` in the query could change how that line is formatted in the log. That is only cosmetic log forging in a demo, with no security effect. Express URL-decodes the param, so newlines are possible, but the example does not treat its logs as a trust boundary."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The session cookie uses the default name (connect.sid), but this file is an Express example app (examples/auth) with a hardcoded demo password. It is not production code, and fingerprinting by cookie name is a minor hardening issue that no untrusted input can exploit."
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "line": 12,
+      "rule": "dependabot-missing-cooldown",
+      "verdict": "real",
+      "reason": "The npm entry in .github/dependabot.yml has no `cooldown` block, so Dependabot can propose a version-update PR for a freshly published (possibly malicious) release right away. Monthly scheduling and the ignore rule for major updates reduce the risk but don't remove it. The github-actions entry also lacks a cooldown. The file is real CI config, not test-only code."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is the Express examples/mvc demo app, which is sample code and not production. express-session defaults `path` to '/', which is the safe default, so leaving it unset is harmless. The hardcoded secret is also demo-only."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is the Express example app in examples/auth. It is demo code, not production code. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and is not shared with subdomains. The missing setting does not create an exploitable flaw."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 47,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The only user-controlled input, req.params.uid, is passed through escapeHtml() before being concatenated into the res.send() string, so HTML is escaped. The rest of the string is a constant. The code is also an example app."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The file is a demo in the examples directory. It listens on plain HTTP at localhost:3000 and uses a placeholder secret. The missing `secure` cookie flag is deliberate, since `secure: true` would stop the cookie from being sent over HTTP and break the demo. No production code or untrusted input is involved."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The flagged code is a demo in the examples/ directory of the Express repo. It is not production code and only runs when started manually on localhost:3000 over plain HTTP. The hardcoded secret and missing `secure` flag are normal for a minimal example, and no untrusted input reaches a production sink."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "The code is an example app in examples/mvc, not production code. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and isn't sent to subdomains. The missing attribute is not a vulnerability."
+    },
+    {
+      "file": "examples/params/index.js",
+      "line": 67,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/ and is not part of the library. The written value is built from the hardcoded `users` names. The user-controlled `from` and `to` are converted to integers by `parseInt` in the `app.param` handler, and non-numeric values get a 400 error. The user's input only picks slice indices, so no attacker-controlled string reaches `res.send`."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is the Express examples/mvc demo app, which listens on plain HTTP port 3000 and uses a placeholder secret. It is sample code, not a production deployment. Setting `secure: true` there would stop the demo's sessions from working over HTTP."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is a demo file under examples/ that shows Redis-backed sessions. Omitting the cookie `domain` is the safe default, because the cookie is then host-only and is not sent to subdomains. No untrusted input reaches this configuration, so the missing setting is not a vulnerability."
+    },
+    {
+      "file": "examples/vhost/index.js",
+      "line": 30,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/vhost, a demo app that isn't part of the library or shipped runtime. The rule's pattern is also weakly exploitable here. res.send with a string sets Content-Type to text/html, so a reflected param is technically possible. But the :sub param is a single URL path segment, and the main app is only reached via vhost for example.com. Under the guidance, example code is dismissed."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is an Express example app (examples/auth). express-session sets httpOnly to true by default, so the \"not set\" warning doesn't mean the cookie is exposed to client JavaScript. The code is demo-only, and the hardcoded secret is intentional for illustration."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The file is an example in the Express repo's examples/ directory, not production code. It uses the default session cookie name (connect.sid) and a hardcoded demo secret only to show basic usage. No untrusted input reaches it, and the fingerprinting risk is negligible here."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session. express-session defaults httpOnly to true when no cookie options are set, so the cookie is not exposed to client JavaScript. The code is demo-only and not production code."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the Express example app in examples/cookie-sessions. It is demo code, not production, and the hardcoded secret and default cookie settings are illustrative. cookie-session creates a session cookie that expires when the browser closes by default, and the missing `expires` is a hardening suggestion, not an exploitable flaw."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is the Express demo in examples/cookie-sessions. It is a sample app, not production code. The missing `domain` option only means the cookie is host-only, which is the safer default. No untrusted input reaches this setting."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/auth. express-session already defaults the cookie path to '/', so leaving `path` unset is harmless. The hardcoded secret and plain-text demo credentials are placeholders for a sample, not production code."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The session middleware uses the default cookie name, but this file is a demo in the examples directory and is not production code. Cookie-name fingerprinting is a minor hardening issue, and no untrusted input reaches it."
+    },
+    {
+      "file": "examples/auth/views/login.ejs",
+      "line": 5,
+      "rule": "template-explicit-unescape",
+      "verdict": "false-positive",
+      "reason": "`message` is built from `req.session.error` and `req.session.success`. These are only ever set to fixed strings, plus 'Authenticated as ' + user.name, where `user.name` comes from the hardcoded `tj` user. No request data reaches the unescaped output. The raw HTML is intentional, and the file is an example app."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the Express examples/session demo. It isn't production code. With no `expires` or `maxAge`, express-session issues a browser-session cookie, which is a sensible default. A persistent expiry isn't needed."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 43,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hardcoded session secret is in examples/mvc/index.js, a demo app in the Express examples directory. It is sample code and not a production deployment, and the placeholder value 'some secret here' is not a real credential."
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "line": 3,
+      "rule": "dependabot-missing-cooldown",
+      "verdict": "real",
+      "reason": "Neither updates entry (github-actions, npm) in .github/dependabot.yml sets a cooldown. Dependabot can open PRs for versions published the same day, so a compromised release could be proposed right away. Monthly schedules and the npm major-version ignore reduce the exposure but don't remove it. Dependabot PRs are still reviewed before merge, so the risk is low."
+    },
+    {
+      "file": "examples/route-map/index.js",
+      "line": 51,
+      "rule": "direct-response-write",
+      "verdict": "false-positive",
+      "reason": "Both user-controlled values (req.params.uid and req.params.pid) are wrapped in escapeHtml() before being concatenated into res.send(), so HTML is escaped. The code is also an example app, not production code."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 25,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hard-coded session secret is in examples/auth/index.js, a demo app in the Express examples directory. It uses a placeholder password ('foobar') and an in-memory user store, and is not production code. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "The code is an Express example app (examples/auth). express-session defaults to a session cookie with no expires, which expires when the browser closes. That is the safer default, and a missing `expires` is not a vulnerability. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/mvc, a demo app in the Express repo, not production code. The default cookie name only allows fingerprinting, and the hardcoded secret is also demo-only. Untrusted input doesn't make this exploitable."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-default-name",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/cookie-sessions/index.js, a demo app in the Express examples directory, not production code. The default cookie name only allows fingerprinting, and no untrusted input reaches the call. The hardcoded secret is also demo-only."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is a demo in examples/session/index.js. It uses a hard-coded sample secret and listens on plain HTTP on localhost:3000. It is not production code. Setting `secure: true` would stop the session cookie from working over HTTP, which would break the example. No untrusted input reaches the missing flag in any way that matters here."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session. It is demo code for the Express repo, not production code. express-session defaults the cookie path to '/', which is the intended behavior here, so the missing `path` setting has no security impact."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "The code is in examples/cookie-sessions/index.js, a demo app in the Express repo's examples directory, so it isn't production code. The cookie-session library also defaults httpOnly to true. I didn't open the library source to confirm that default."
+    },
+    {
+      "file": "examples/cookie-sessions/index.js",
+      "line": 13,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "The file is an example app (examples/cookie-sessions) that only demonstrates a session counter. The cookie-session middleware defaults path to '/', so leaving it unset is harmless. No untrusted input reaches the cookie settings. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 16,
+      "rule": "express-cookie-session-no-domain",
+      "verdict": "false-positive",
+      "reason": "This is a demo in the examples/ directory of the Express repo. Leaving the cookie `domain` unset is the safe default, because the cookie is then host-only. No untrusted input reaches this config, and the hardcoded secret is also example-only."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-httponly",
+      "verdict": "false-positive",
+      "reason": "This is the examples/mvc demo app, not production code. express-session also defaults cookie.httpOnly to true, so the session cookie is not exposed to client JavaScript. The rule only flags that the setting isn't explicit. I didn't open the express-session source here, so the default comes from my knowledge of that library."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-path",
+      "verdict": "false-positive",
+      "reason": "This is an example script in examples/session. It is not production code. express-session defaults the cookie path to '/', which is the safe value. Leaving `path` unset therefore causes no real weakness, and no untrusted input reaches it."
+    },
+    {
+      "file": "examples/auth/index.js",
+      "line": 22,
+      "rule": "express-cookie-session-no-secure",
+      "verdict": "false-positive",
+      "reason": "The code is an Express example app (examples/auth) that runs on localhost:3000 over plain HTTP. Setting `secure: true` there would stop the session cookie from working at all. The hardcoded secret and the missing cookie flags are demo simplifications, not a production deployment. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 23,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hard-coded session secret 'keyboard cat' is in an example app (examples/session/redis.js) that demonstrates express-session. It is a placeholder and doesn't protect a real deployment. Under the guidance, example-only code is dismissed."
+    },
+    {
+      "file": "examples/session/index.js",
+      "line": 19,
+      "rule": "express-session-hardcoded-secret",
+      "verdict": "false-positive",
+      "reason": "The hardcoded session secret 'keyboard cat' is in an example app (examples/session/index.js) that is a demo for the Express repo. It is not production code and no real credential is exposed. The guidance says to dismiss example-only code."
+    },
+    {
+      "file": "examples/mvc/index.js",
+      "line": 40,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is the examples/mvc demo app, not production code. Omitting `expires`/`maxAge` makes express-session issue a browser-session cookie, which is the intended default for a session cookie. No untrusted input reaches the setting."
+    },
+    {
+      "file": "examples/session/redis.js",
+      "line": 20,
+      "rule": "express-cookie-session-no-expires",
+      "verdict": "false-positive",
+      "reason": "This is an example app in examples/session/redis.js, not production code. The missing `expires` makes the cookie a browser-session cookie, which is the safe default and not a vulnerability. No untrusted input is involved."
+    }
+  ]
+}
