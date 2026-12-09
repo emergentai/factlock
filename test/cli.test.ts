@@ -63,6 +63,17 @@ describe('cli: todo-issues example', () => {
     ]);
   });
 
+  it('import brings in another store\'s answers, so the next run reuses them', () => {
+    const pr = example('todo-issues');
+    expect(cli(pr, ['run', '--quiet']).code).toBe(1);
+    const main = example('todo-issues');
+    const imported = cli(main, ['import', path.join(pr, '.factlock')]);
+    expect(imported.code).toBe(0);
+    expect(imported.err).toMatch(/Imported [1-9]\d* cached answers/);
+    expect(cli(main, ['run']).err).toContain('2 Facts reused');
+    expect(cli(main, ['import', path.join(pr, '.factlock')]).err).toContain('Imported 0 cached answers');
+  });
+
   it('exits 2 with one line on a usage error', () => {
     const dir = example('todo-issues');
     const r = cli(dir, ['run', '--checks', 'nope']);

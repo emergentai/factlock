@@ -18,6 +18,7 @@ npx factlock <command> [options]
 | `factlock explain '<finding>'` | Show the evidence behind one finding: the cached results it rests on, the files they read, and the cited lines. |
 | `factlock runs` | List recent runs with their commit, status and LLM cost. |
 | `factlock baseline` | Accept the latest run's open findings as existing debt, in `factlock.baseline.json`. |
+| `factlock import <dir>` | Copy the cached answers of another store (for example a pull request's) into this one. They are reused only where every input they read still matches. |
 | `factlock gc` | Delete cached results that can no longer be used. |
 
 ## Options for `run`

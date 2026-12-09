@@ -63,4 +63,4 @@ Budget: `--budget-usd` is a hard cap for the run, shared by parallel workers. Ba
     budget-usd: 2
 ```
 
-The action caches the store between runs, posts one sticky PR comment (new, fixed, waived, spend avoided), annotates the diff, and uploads SARIF to code scanning. Give the job `pull-requests: write` and `security-events: write`.
+The action caches the store between runs, posts one sticky PR comment (new, fixed, waived, spend avoided), annotates the diff, and uploads SARIF to code scanning. Give the job `pull-requests: write`, `security-events: write` and `actions: read`.

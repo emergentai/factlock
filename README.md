@@ -85,7 +85,7 @@ Each is one markdown file you can edit: [`src/templates.ts`](src/templates.ts) h
 on:
   push: { branches: [main] }
   pull_request:
-permissions: { contents: read, pull-requests: write, security-events: write }
+permissions: { contents: read, pull-requests: write, security-events: write, actions: read }
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -97,7 +97,7 @@ jobs:
           budget-usd: 2
 ```
 
-The action keeps the result store in the Actions cache, so a pull request starts from its base branch's answers and pays only for what it changed. Then it:
+The action keeps the result store in the Actions cache. Every pull request starts from its base branch's newest answers plus its own, so four open pull requests each pay only for what they changed, and when one merges, the push to main reuses what it already paid for. Then it:
 
 - posts **one sticky comment**: findings this pull request introduced, findings it fixed, what is waived or baselined, the run's cost and the spend reuse avoided;
 - **annotates the diff** at the line each new finding cites;

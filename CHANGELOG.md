@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pull requests compare with the base branch as it is now.** The action used to restore a pull request's own store on every later push, so "new" kept meaning "new since main looked like this when the pull request was opened": a bug merged into main by another pull request showed up as new here. Every pull request run now starts from the base branch's newest store and adds the answers its own earlier runs paid for.
+- **A merge no longer pays twice.** The branch a pull request merges into can't read the pull request's cache, so the push that merged it asked again about every file the pull request had already paid for. Pull request runs now also upload their answers as an artifact (`factlock-store-pr<number>`, kept 14 days), and the push that merges a pull request from this repository imports them. Needs `actions: read` in the workflow's permissions; `factlock init --github` now adds it. Pull requests from forks are never imported.
+
+### Added
+
+- `factlock import <dir>` copies the cached answers of another store into this one. An imported answer is reused only when every input it recorded still matches.
+
 ## [0.2.2] - 2026-12-08
 
 ### Fixed

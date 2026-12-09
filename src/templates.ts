@@ -152,6 +152,7 @@ permissions:
   contents: read
   pull-requests: write
   security-events: write # SARIF upload to code scanning
+  actions: read # a merge reuses its pull request's answers
 
 concurrency:
   group: factlock-\${{ github.ref }}

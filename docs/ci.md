@@ -17,6 +17,7 @@ permissions:
   contents: read
   pull-requests: write    # the sticky PR comment
   security-events: write  # SARIF upload to code scanning
+  actions: read           # a merge reuses its pull request's answers
 
 concurrency:
   group: factlock-${{ github.ref }}
@@ -37,13 +38,14 @@ jobs:
 
 On every run the action:
 
-1. **Restores the store** from the newest cache this branch can see. A pull request's first run starts from the base branch's store, so it pays only for what the pull request changed.
-2. **Runs factlock** with the branch recorded on the run (`--ref`), so a pull request can be compared with the latest run on its base branch.
-3. **Posts one sticky comment** on the pull request: new findings (relative to the base branch), fixed findings, what is waived or baselined, what the run cost, and how much LLM spend reuse avoided. Later pushes edit the same comment.
-4. **Annotates the diff** with each new finding, at the line it cites.
-5. **Uploads SARIF** to GitHub code scanning, so findings appear in the Security tab with GitHub's own triage, dismissal and history. Waived and baselined findings are uploaded as suppressed. (Private repositories need GitHub Code Security for this step; without it the step is skipped with a warning and everything else still works.)
-6. **Writes the job summary** and **saves the store**, even when the job fails.
-7. **Fails the job** on `fail-on`: by default, only confirmed findings this change introduced.
+1. **Restores the store.** A pull request always starts from the newest store of its base branch, plus the answers its own earlier runs paid for. So it pays only for what it changed, and "new" means new compared with the base branch as it is now, not as it was when the pull request was opened.
+2. **Reuses what a merged pull request paid for.** On a push that merges a pull request from this repository, the action imports the answers that pull request's last run stored (it uploads them as a 14-day artifact named `factlock-store-pr<number>`). The files the merge brings in were already asked about, so they aren't asked again. This needs `actions: read`; without it the step is skipped. Pull requests from forks are never imported.
+3. **Runs factlock** with the branch recorded on the run (`--ref`), so a pull request can be compared with the latest run on its base branch.
+4. **Posts one sticky comment** on the pull request: new findings (relative to the base branch), fixed findings, what is waived or baselined, what the run cost, and how much LLM spend reuse avoided. Later pushes edit the same comment.
+5. **Annotates the diff** with each new finding, at the line it cites.
+6. **Uploads SARIF** to GitHub code scanning, so findings appear in the Security tab with GitHub's own triage, dismissal and history. Waived and baselined findings are uploaded as suppressed. (Private repositories need GitHub Code Security for this step; without it the step is skipped with a warning and everything else still works.)
+7. **Writes the job summary** and **saves the store**, even when the job fails.
+8. **Fails the job** on `fail-on`: by default, only confirmed findings this change introduced.
 
 ### Inputs
 

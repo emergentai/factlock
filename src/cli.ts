@@ -53,6 +53,7 @@ Commands:
   eject <check>         Turn a markdown check into an editable TypeScript check
   runs                  List recent runs
   baseline              Accept the latest run's open findings as existing debt
+  import <dir>          Copy cached answers from another store (e.g. a pull request's)
   gc                    Delete cached Facts that can no longer be used
 
 Run options:
@@ -294,6 +295,14 @@ async function main(argv: string[]): Promise<number> {
           store.findings(id).filter((f) => f.state === 'open' || f.state === 'baselined'),
         );
         err(`Wrote ${n} findings to ${path.relative(process.cwd(), config.baseline)}. Commit it.`);
+        return 0;
+      });
+    case 'import':
+      return withStore((store) => {
+        const from = rest[0];
+        if (!from) throw new UsageError('usage: factlock import <store directory>');
+        const r = store.importFacts(path.resolve(from));
+        err(`Imported ${r.facts} cached answers from ${from} (${r.skipped} already here).`);
         return 0;
       });
     case 'gc':
