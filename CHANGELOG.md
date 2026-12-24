@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 
 - **A polished terminal.** A short header, colour and ✓ ✗ ○ glyphs, a spinner with a progress bar per stage, a summary box (findings, targets, LLM calls, time, cost) and "What next" hints. `run` and `report` print a terminal report (severity, file:line, one-line reason) instead of markdown when stdout is a terminal and no `--format`, `--json` or `-o` is given.
@@ -104,7 +106,8 @@ First public release, extracted from an internal API audit tool.
 - CLI: `init`, `run`, `report`, `explain`, `runs`, `baseline`, `gc`; markdown and JSON output; `--fail-on` exit codes.
 - Examples: `todo-issues` (code only) and `doc-comments` (LLM).
 
-[Unreleased]: https://github.com/emergentai/factlock/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/emergentai/factlock/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/emergentai/factlock/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/emergentai/factlock/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/emergentai/factlock/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/emergentai/factlock/compare/v0.2.1...v0.2.2
