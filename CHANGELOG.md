@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- **A polished terminal.** A short header, colour and ✓ ✗ ○ glyphs, a spinner with a progress bar per stage, a summary box (findings, targets, LLM calls, time, cost) and "What next" hints. `run` and `report` print a terminal report (severity, file:line, one-line reason) instead of markdown when stdout is a terminal and no `--format`, `--json` or `-o` is given.
+- **Engine check.** `init` and `run` say whether Claude Code is installed and signed in (or which API key they found), and what to do if not. On a terminal, `init` offers to run the dry run next.
+- Pipes, CI, `NO_COLOR`, `TERM=dumb`, `--json`, `--quiet`, and every file or SARIF output are unchanged; `FORCE_COLOR=1` forces the styled output.
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
