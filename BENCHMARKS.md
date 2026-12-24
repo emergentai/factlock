@@ -132,6 +132,10 @@ The replays cost $3.35 (Express) and $4.47 (Fastify), cold runs included. Per-co
 
 **Limits.** Three projects, all JavaScript or TypeScript. We read every verdict, not a labeled set, so these are not precision and recall numbers. Every verdict and its reason are in [`bench/triage/results`](bench/triage/results/).
 
+## What this does not show
+
+factlock doesn't make a review smarter. Recall depends on the prompt and the model. In jq's window, five security fixes resolved findings factlock had reported beforehand, and three were not flagged. Re-reviewing a *changed* file can add or drop findings unrelated to the change; factlock confines that churn to changed files and records when each finding first appeared. Method, caveats, per-commit data and a free predictor for your own repository are in [BENCHMARKS.md](BENCHMARKS.md).
+
 ## Stability
 
 [`analyze.mjs`](bench/replay/analyze.mjs) also counts, at every step, the findings that appeared or disappeared, split by whether the commit changed the finding's file. Across all 117 replayed commits of the three projects, **every one of the 347 finding changes was on a file the commit changed; 0 were on an unchanged file.** That is by construction: an unchanged file's answer is reused byte for byte. What a model says when it re-reviews a changed file is not stable, and factlock does not claim it is; it confines that churn to the files a change touched.
