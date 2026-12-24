@@ -6,6 +6,14 @@ How factlock turns checks into recorded results, and how it stores them. This is
 
 Every slow step is an **extractor**, and its output is a **Fact** stored with the exact inputs it read (**deps**). A run reuses a Fact when all of its deps still match and re-extracts it otherwise. Everything after extraction (`evaluate`, waivers, baseline, history, status) is pure code over the Facts, so it is cheap to change and deterministic to replay. The runner knows nothing about what a check measures: it schedules extraction, caches results and records what checks return.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+    <img src="docs/assets/how-it-works.svg" alt="Your checks feed factlock run, which extracts (reusing every result whose inputs are unchanged), evaluates results into findings, and records them against the last run. Cached results and run history live in .factlock/. The output is a report of new, still open and fixed findings." width="940">
+  </picture>
+</p>
+
+
 ## Source layout
 
 | File | Role |
