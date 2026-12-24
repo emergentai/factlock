@@ -20,7 +20,10 @@ import {
   toSarif,
 } from './output.ts';
 import { renderHtml } from './html.ts';
+import { detect, type EngineStatus, onPath } from './engine.ts';
 import { ProgressBar } from './progress.ts';
+import { renderTerminal } from './terminal.ts';
+import { humanTime, Ui } from './ui.ts';
 import { renderExplain, renderReport, type ReportData, reportData } from './report.ts';
 import { DEFAULT_TEMPLATES, README, TEMPLATES, WORKFLOW } from './templates.ts';
 import {
@@ -214,6 +217,9 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'init') return init(v);
+  // On a terminal with no format asked for, `run` and `report` draw a report for people; pipes,
+  // files and explicit formats get the same text as ever.
+  const forPeople = !v.json && !v.format && !v.output;
 
   const config = await loadConfig(findConfig(process.cwd(), v.config));
   const withStore = async <T>(fn: (s: Store) => Promise<T> | T): Promise<T> => {
@@ -230,12 +236,15 @@ async function main(argv: string[]): Promise<number> {
 
   switch (command) {
     case 'run':
-      return withStore((store) => runCommand(store, config, v, format));
+      return withStore((store) => runCommand(store, config, v, format, forPeople));
     case 'report':
       return withStore((store) => {
         const id = rest[0] ?? store.latestRunId();
         if (!id) throw new UsageError('no runs yet: run `factlock run` first');
-        emit(render(store, config, reportData(store, id), format, v['base-ref'] as string | undefined), v.output as string | undefined);
+        const data = reportData(store, id);
+        const out = new Ui(process.stdout);
+        if (forPeople && out.fancy) process.stdout.write(`${renderTerminal(data, config.checks, out, { root: config.root, prefix: repoPrefix(config.root) })}\n`);
+        else emit(render(store, config, data, format, v['base-ref'] as string | undefined), v.output as string | undefined);
         return 0;
       });
     case 'explain':
@@ -323,18 +332,22 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
-function init(v: Record<string, unknown>): number {
+async function init(v: Record<string, unknown>): Promise<number> {
+  const ui = new Ui(process.stderr);
   const created: string[] = [];
+  const kept: string[] = [];
   const write = (rel: string, text: string) => {
     const file = path.resolve(rel);
     if (fs.existsSync(file)) {
-      err(`Kept ${rel}: it already exists`);
+      kept.push(rel);
+      if (!ui.fancy) err(`Kept ${rel}: it already exists`);
       return;
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
     created.push(rel);
   };
+  if (ui.fancy) err(`${ui.header(VERSION, 'setting up this repo')}\n`);
   if (v.typescript) {
     const existing = CONFIG_NAMES.find((n) => fs.existsSync(path.resolve(n)));
     if (existing) throw new UsageError(`${existing} already exists`);
@@ -360,11 +373,39 @@ function init(v: Record<string, unknown>): number {
     fs.writeFileSync(ignore, `${current}${current && !current.endsWith('\n') ? '\n' : ''}${line}\n`);
     created.push('.gitignore entry for .factlock/');
   }
-  if (created.length) err(`Created ${created.join(', ')}.`);
-  err(
-    'Next: `npx factlock run --dry-run` to see what would be checked, then `npx factlock run`.' +
-      (v.github ? ' Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a repository secret for the workflow.' : ''),
-  );
+  if (ui.fancy) {
+    for (const c of created) err(ui.ok(`Created ${c}`));
+    for (const k of kept) err(ui.todo(`Kept ${k} ${ui.s('(already there)', 'gray')}`));
+    err('');
+  } else if (created.length) err(`Created ${created.join(', ')}.`);
+
+  // What can run the LLM checks here, said plainly, with what to do if nothing can.
+  const engine = detect(undefined);
+  if (ui.fancy) showEngine(ui, engine);
+  else {
+    err(`Engine: ${engine.detail}`);
+    if (engine.state !== 'ready') for (const f of engine.fix) err(`  - ${f}`);
+  }
+  const gh = v.github ? ' Add ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN as a repository secret for the workflow.' : '';
+  if (!ui.fancy) {
+    err(`Next: \`npx factlock run --dry-run\` to see what would be checked, then \`npx factlock run\`.${gh}`);
+    return 0;
+  }
+  err(`\n${ui.s('What next', 'bold')}`);
+  err(`  ${ui.s(ui.g.arrow, 'cyan')} Edit the rules in factlock/*.md ${ui.s('(plain English)', 'gray')}`);
+  err(`  ${ui.s(ui.g.arrow, 'cyan')} npx factlock run --dry-run   ${ui.s('see what would be checked, free', 'gray')}`);
+  err(`  ${ui.s(ui.g.arrow, 'cyan')} npx factlock run             ${ui.s(engine.state === 'missing' ? 'needs an engine first (above)' : 'ask the model and record a run', 'gray')}`);
+  if (gh) err(`\n${ui.warn(gh.trim())}`);
+  if (process.stdin.isTTY && process.stdout.isTTY) {
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stderr });
+    const a = (await rl.question(`\n${ui.s('?', 'cyan', 'bold')} Run the dry run now? ${ui.s('[Y/n]', 'gray')} `)).trim().toLowerCase();
+    rl.close();
+    if (a === '' || a === 'y' || a === 'yes') {
+      err('');
+      return main(['run', '--dry-run']);
+    }
+  }
   return 0;
 }
 
@@ -475,7 +516,9 @@ async function runCommand(
   config: ResolvedConfig,
   v: Record<string, string | boolean | string[] | undefined>,
   format: Format,
+  forPeople = false,
 ): Promise<number> {
+  const t0 = Date.now();
   const failOn = v['fail-on'] as string;
   if (!['confirmed', 'open', 'new', 'none'].includes(failOn))
     throw new UsageError(`--fail-on must be confirmed, open, new or none (got '${failOn}')`);
@@ -492,12 +535,26 @@ async function runCommand(
     options[kv.slice(0, i)] = kv.slice(i + 1);
   }
   const quiet = v.quiet === true;
-  const bar = new ProgressBar();
+  const ui = new Ui(process.stderr);
+  const fancy = ui.fancy && !quiet;
+  const bar = new ProgressBar(ui);
+  const dry = v['dry-run'] === true;
+  const backend = (v.backend as string | undefined) ?? config.backend ?? process.env.FACTLOCK_BACKEND;
+  const usesLlm = checks.some((c) => c.extractors.some((e) => e.producer === 'llm'));
   const log = (msg: string) => {
     if (quiet) return;
+    if (fancy) return prettyLog(ui, msg);
     bar.clear();
     err(msg);
   };
+  if (fancy) {
+    err(`${ui.header(VERSION, dry ? 'dry run: nothing is asked or recorded' : 'checking your repo')}\n`);
+    if (usesLlm) showEngine(ui, detect(backend));
+    else err(`${ui.ok('No LLM checks selected: nothing to sign in to')}`);
+    err('');
+  } else if (!quiet && !dry && usesLlm && (backend ?? 'claude-code') === 'claude-code' && !onPath(process.env.FACTLOCK_CLAUDE_BIN || 'claude')) {
+    err('Warning: Claude Code (`claude`) is not on your PATH, so LLM checks will fail. Install it (npm install -g @anthropic-ai/claude-code) and sign in, or use --backend anthropic with ANTHROPIC_API_KEY.');
+  }
   const head = gitHead(config.root);
   const ref = (v.ref as string | undefined) ?? currentRef(config.root);
   const summary = await execute(store, config.root, {
@@ -505,7 +562,7 @@ async function runCommand(
     targets: await resolveTargets(config),
     scope: list(v.scope as string | undefined) ?? [],
     noCache: v['no-cache'] === true,
-    dryRun: v['dry-run'] === true,
+    dryRun: dry,
     budgetUsd: v['budget-usd'] ? dollars('--budget-usd', v['budget-usd'] as string) : config.budgetUsd,
     concurrency: v.concurrency ? positiveInt('--concurrency', v.concurrency as string) : config.concurrency,
     waivers: loadWaivers(config.waivers),
@@ -522,6 +579,7 @@ async function runCommand(
   });
 
   const byEx = groupBy(summary.extracted, (w) => w.extractor);
+  if (!fancy)
   log(
     `${summary.selected} targets · ${summary.reused} Facts reused · extracted ${[...byEx.entries()].map(([k, w]) => `${k} ${w.length}`).join(', ') || 'nothing'} · ${summary.failed.length} failed · LLM $${summary.llmCostUsd.toFixed(2)}${summary.budgetStopped ? ' (budget stop)' : ''}${summary.avoidedUsd > 0 ? ` · $${summary.avoidedUsd.toFixed(2)} avoided by reuse` : ''}`,
   );
@@ -529,13 +587,23 @@ async function runCommand(
     log(`  failed ${w.length}× ${k}`);
   for (const w of summary.expiredWaivers)
     log(`Expired waiver (${w.expires}, owner ${w.owner}): ${w.check} ${w.targets.join(', ')}`);
+  ui.stop();
 
   if (!summary.runId) {
     if (summary.dryRun) {
       const llm = summary.extracted.filter((w) => w.producer === 'llm');
       if (format === 'json')
         process.stdout.write(`${JSON.stringify({ dryRun: true, extracted: summary.extracted }, null, 2)}\n`);
-      else {
+      else if (fancy) {
+        for (const w of llm) err(`  ${ui.todo(`${w.extractor}  ${ui.s(w.subject, 'gray')}`)}`);
+        err(
+          `\n${ui.box('Dry run', [
+            `${ui.s(String(llm.length), 'bold')} LLM ${llm.length === 1 ? 'call' : 'calls'} would run, ${summary.llmReused} answers reused`,
+            `${summary.selected} targets ${ui.s(ui.g.sep, 'gray')} no tokens spent, nothing recorded`,
+          ])}`,
+        );
+        err(`\n${ui.s('What next', 'bold')}\n  ${ui.s(ui.g.arrow, 'cyan')} npx factlock run   ${ui.s(llm.length ? 'ask the model and record a run' : 'record a run', 'gray')}`);
+      } else {
         for (const w of llm) process.stdout.write(`would ask LLM: ${w.extractor} ${w.subject}\n`);
         log(`Dry run: ${llm.length} LLM ${llm.length === 1 ? 'call' : 'calls'} needed, ${summary.llmReused} answers reused.`);
       }
@@ -544,7 +612,10 @@ async function runCommand(
   }
   const data = reportData(store, summary.runId);
   const baseRef = v['base-ref'] as string | undefined;
-  emit(render(store, config, data, format, baseRef), v.output as string | undefined);
+  const out = new Ui(process.stdout);
+  if (forPeople && out.fancy)
+    process.stdout.write(`${renderTerminal(data, config.checks, out, { root: config.root, prefix: repoPrefix(config.root), elapsedMs: Date.now() - t0 })}\n`);
+  else emit(render(store, config, data, format, baseRef), v.output as string | undefined);
   if (v.sarif) emit(render(store, config, data, 'sarif', baseRef), v.sarif as string);
   if (v.summary) emit(render(store, config, data, 'summary', baseRef), v.summary as string);
 
@@ -560,10 +631,35 @@ async function runCommand(
       log(`First run in this store: ${open.length} open finding(s) recorded as the reference; later runs fail only on new ones.`);
   }
   if (failing.length) {
-    log(`${failing.length} ${failOn === 'open' ? 'open' : failOn === 'new' ? 'new confirmed' : 'confirmed open'} finding(s), e.g. ${findingDisplay(failing[0]!)}`);
+    if (fancy) err(`\n${ui.bad(`${failing.length} ${failOn === 'open' ? 'open' : failOn === 'new' ? 'new confirmed' : 'confirmed open'} finding(s): exiting 1 (change with --fail-on)`)}`);
+    else log(`${failing.length} ${failOn === 'open' ? 'open' : failOn === 'new' ? 'new confirmed' : 'confirmed open'} finding(s), e.g. ${findingDisplay(failing[0]!)}`);
     return 1;
   }
   return 0;
+}
+
+/** Says what engine was found and, when it is not ready, what to do. Goes to stderr. */
+function showEngine(ui: Ui, e: EngineStatus): void {
+  if (e.state === 'ready') err(ui.ok(`Engine: ${e.detail}`));
+  else if (e.state === 'unverified') err(ui.warn(`Engine: ${e.detail}`));
+  else err(ui.bad(`Engine: ${e.detail}`));
+  if (e.state !== 'ready') for (const f of e.fix) err(`    ${ui.s(ui.g.arrow, 'cyan')} ${f}`);
+  if (e.state === 'missing') err(`    ${ui.s('Code-only checks still work; LLM checks need an engine.', 'gray')}`);
+}
+
+/** Restyles the runner's plain log lines for a terminal. Anything unrecognised prints dim. */
+function prettyLog(ui: Ui, msg: string): void {
+  let m: RegExpExecArray | null;
+  if ((m = /^Select: (\d+) of (\d+) targets · checks (.*)$/.exec(msg)))
+    return ui.line(ui.ok(`${m[1]} targets ${ui.s(`· checks ${m[3]}`, 'gray')}`));
+  if ((m = /^Extract stage (\d+)\/(\d+): (.*) · (\d+) to (?:run|extract \(dry run\)), (\d+) reused$/.exec(msg)))
+    return ui.line(`${ui.s('›', 'cyan')} ${ui.s(`Stage ${m[1]}/${m[2]}`, 'bold')}  ${m[3]}  ${ui.s(`${m[4]} to run, ${m[5]} reused`, 'gray')}`);
+  if ((m = /^ {2}stage (\d+)\/(\d+) done in ([\d.]+s)(.*)$/.exec(msg)))
+    return ui.line(ui.ok(`Stage ${m[1]}/${m[2]} done in ${m[3]}${ui.s(m[4]!.replace(/ · LLM (\$[\d.]+) of .*/, ' · $1'), 'gray')}`));
+  if (/^(Dry run: nothing|Evaluate |Recorded run|Extract only)/.test(msg)) return;
+  if (/^ {2}failed /.test(msg) || /^Expired waiver/.test(msg) || /^First run/.test(msg)) return ui.line(ui.warn(msg.trim()));
+  if (/^ {2}\S+ \S+: /.test(msg)) return ui.line(ui.bad(ui.clip(msg, ui.columns - 2)));
+  ui.line(ui.s(msg, 'gray'));
 }
 
 main(process.argv.slice(2)).then(
